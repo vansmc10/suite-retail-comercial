@@ -1,0 +1,114 @@
+<header class="cabecera">
+  <div>
+    <h1>Compras</h1>
+    <p class="resumen">
+      <span class="cifra">{{ total() }}</span>
+      {{ total() === 1 ? 'compra registrada' : 'compras registradas' }}
+    </p>
+  </div>
+
+  @if (permisos().crear) {
+    <a routerLink="/compras/nueva" class="boton boton--principal">Registrar compra</a>
+  }
+</header>
+
+<section class="filtros">
+  <select [(ngModel)]="proveedorId" (change)="alCambiarFiltro()"
+          class="campo" aria-label="Filtrar por proveedor">
+    <option [ngValue]="null">Todos los proveedores</option>
+    @for (p of proveedores(); track p.id) {
+      <option [ngValue]="p.id">{{ p.etiqueta }}</option>
+    }
+  </select>
+
+  <select [(ngModel)]="estado" (change)="alCambiarFiltro()"
+          class="campo" aria-label="Filtrar por estado">
+    <option value="">Todas</option>
+    <option value="registrada">Registradas</option>
+    <option value="anulada">Anuladas</option>
+  </select>
+
+  <label class="fecha"><span>Desde</span>
+    <input type="date" [(ngModel)]="desde" (change)="alCambiarFiltro()" class="campo" />
+  </label>
+
+  <label class="fecha"><span>Hasta</span>
+    <input type="date" [(ngModel)]="hasta" (change)="alCambiarFiltro()" class="campo" />
+  </label>
+
+  @if (hayFiltros()) {
+    <button type="button" class="enlace" (click)="limpiar()">Quitar filtros</button>
+  }
+</section>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (compras().length > 0) {
+  <div class="panel" [class.panel--cargando]="cargando()">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Documento</th>
+          <th scope="col">Fecha</th>
+          <th scope="col">Proveedor</th>
+          <th scope="col">N.º proveedor</th>
+          <th scope="col" class="derecha">Líneas</th>
+          <th scope="col" class="derecha">Total</th>
+          <th scope="col">Quién</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of compras(); track c.id) {
+          <tr class="fila" [class.fila--anulada]="c.estado === 'anulada'" (click)="abrir(c)">
+            <td>
+              <span class="codigo">{{ c.referencia }}</span>
+              @if (c.estado === 'anulada') { <span class="marca">Anulada</span> }
+            </td>
+            <td class="fecha-celda">{{ c.fecha | date:'dd/MM/yy' }}</td>
+            <td><span class="nombre">{{ c.proveedor ?? 'Sin proveedor' }}</span></td>
+            <td class="apagado">{{ c.documentoProveedor ?? '—' }}</td>
+            <td class="derecha cifra apagado">{{ c.lineas }}</td>
+            <td class="derecha cifra importe">{{ simbolo() }} {{ c.total | number:'1.2-2' }}</td>
+            <td class="apagado quien">{{ c.usuario ?? '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginacion" aria-label="Paginación">
+    <p class="rango">
+      <span class="cifra">{{ desdeFila() }}–{{ hastaFila() }}</span> de
+      <span class="cifra">{{ total() }}</span>
+    </p>
+    @if (totalPaginas() > 1) {
+      <div class="pasos">
+        <button type="button" class="boton boton--sutil"
+                (click)="anterior()" [disabled]="pagina() === 0">Anterior</button>
+        <button type="button" class="boton boton--sutil"
+                (click)="siguiente()"
+                [disabled]="pagina() + 1 >= totalPaginas()">Siguiente</button>
+      </div>
+    }
+  </nav>
+} @else {
+  <div class="vacio">
+    @if (cargando()) {
+      <span>Cargando…</span>
+    } @else if (hayFiltros()) {
+      <strong>Ninguna compra coincide</strong>
+      <span>Prueba con otro rango de fechas o quita algún filtro.</span>
+    } @else {
+      <strong>Todavía no hay compras</strong>
+      <span>
+        Al registrar una compra, la mercadería entra al almacén y queda
+        anotada en el kardex con su costo.
+      </span>
+      @if (permisos().crear) {
+        <a routerLink="/compras/nueva" class="boton boton--principal">Registrar compra</a>
+      }
+    }
+  </div>
+}

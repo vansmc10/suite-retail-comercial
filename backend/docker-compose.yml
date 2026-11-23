@@ -1,0 +1,50 @@
+# PostgreSQL 16 para la Suite Retail Comercial (desarrollo local).
+#
+#   docker compose up -d        levanta la base
+#   docker compose logs -f db   ver el arranque
+#   docker compose down         apagar (los datos se conservan)
+#   docker compose down -v      apagar y BORRAR los datos
+#
+# El ESQUEMA lo crea y versiona Flyway al iniciar el backend, para que haya
+# una sola fuente de verdad. Lo unico que se precarga aqui es el ROL de la
+# aplicacion (initdb/01-rol-aplicacion.sql), porque un rol es del cluster y
+# tiene que existir antes de que el backend abra su pool de conexiones.
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: retail_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: retail
+      POSTGRES_USER: retail
+      POSTGRES_PASSWORD: retail_dev
+      # Acentos y ordenamiento correctos para espanol.
+      POSTGRES_INITDB_ARGS: "--locale=es_PE.UTF-8 --encoding=UTF8"
+      TZ: America/Lima
+    ports:
+      - "5433:5432"
+    volumes:
+      - retail_pgdata:/var/lib/postgresql/data
+      # Se ejecuta solo al inicializar un volumen vacio.
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retail -d retail"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Interfaz web para explorar la base: http://localhost:8081
+  # Servidor: db | Usuario: retail | Clave: retail_dev | Base: retail
+  adminer:
+    image: adminer:4
+    container_name: retail_adminer
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  retail_pgdata:

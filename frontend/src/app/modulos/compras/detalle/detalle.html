@@ -1,0 +1,84 @@
+<header class="cabecera">
+  <a routerLink="/compras" class="volver">Compras</a>
+
+  @if (compra(); as c) {
+    <div class="titulo">
+      <h1>{{ c.referencia }}</h1>
+      @if (c.estado === 'anulada') { <span class="marca marca--anulada">Anulada</span> }
+    </div>
+  }
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p class="aviso">Cargando…</p>
+} @else if (compra(); as c) {
+
+  <section class="bloque">
+    <dl class="datos">
+      <div><dt>Proveedor</dt><dd>{{ c.proveedor ?? 'Sin proveedor' }}</dd></div>
+      <div><dt>Documento</dt>
+        <dd>{{ c.tipoDocumento }} {{ c.documentoProveedor ?? '—' }}</dd></div>
+      <div><dt>Fecha</dt><dd>{{ c.fecha | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+      <div><dt>Moneda</dt><dd>{{ c.moneda }}</dd></div>
+    </dl>
+
+    @if (c.observacion) {
+      <p class="observacion">{{ c.observacion }}</p>
+    }
+  </section>
+
+  <section class="bloque">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col" class="derecha">Cantidad</th>
+          <th scope="col" class="derecha">Costo unit.</th>
+          <th scope="col" class="derecha">Importe</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of c.lineas; track l.id) {
+          <tr>
+            <td>
+              <span class="codigo">{{ l.codigo ?? '—' }}</span>
+              <span class="nombre">{{ l.descripcion }}</span>
+            </td>
+            <td class="derecha cifra">{{ l.cantidad | number:'1.0-3' }}</td>
+            <td class="derecha cifra">{{ l.costoUnitario | number:'1.2-4' }}</td>
+            <td class="derecha cifra importe">{{ l.subtotal | number:'1.2-2' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="totales">
+      <p><span>Subtotal</span>
+         <strong class="cifra">{{ simbolo() }} {{ c.subtotal | number:'1.2-2' }}</strong></p>
+      <p><span>IGV</span>
+         <strong class="cifra">{{ simbolo() }} {{ c.igv | number:'1.2-2' }}</strong></p>
+      <p class="total"><span>Total</span>
+         <strong class="cifra">{{ simbolo() }} {{ c.total | number:'1.2-2' }}</strong></p>
+    </div>
+  </section>
+
+  <div class="acciones">
+    @if (sePuedeAnular()) {
+      <button type="button" class="boton boton--anular"
+              [disabled]="anulando()" (click)="anular()">
+        {{ anulando() ? 'Anulando…' : 'Anular compra' }}
+      </button>
+    } @else if (c.estado === 'anulada') {
+      <p class="nota">
+        Esta compra está anulada: su mercadería salió del almacén y el
+        movimiento quedó registrado en el kardex. El documento conserva su
+        número para que la numeración siga cuadrando.
+      </p>
+    }
+    <a routerLink="/compras" class="boton boton--sutil">Volver</a>
+  </div>
+}

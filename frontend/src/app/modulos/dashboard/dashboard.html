@@ -1,0 +1,117 @@
+<header class="cabecera">
+  <h1>{{ saludo() }}@if (nombre()) {, {{ nombre() }}}</h1>
+  <p>Así está {{ negocio() }} ahora mismo.</p>
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p class="aviso">Cargando…</p>
+} @else if (datos(); as d) {
+
+  <!-- Lo primero es lo que hay que decidir hoy: qué pedir al proveedor. -->
+  <section class="panel panel--accion">
+    <header class="panel__cabecera">
+      <h2>
+        @if (d.porReponer === 0) {
+          Nada por reponer
+        } @else {
+          <span class="cifra">{{ d.porReponer }}</span>
+          {{ d.porReponer === 1 ? 'producto por reponer' : 'productos por reponer' }}
+        }
+      </h2>
+      @if (d.porReponer > 0) {
+        <a routerLink="/productos" [queryParams]="{ bajoMinimo: true }" class="enlace">Ver todos</a>
+      }
+    </header>
+
+    @if (d.reposicion.length === 0) {
+      <p class="sereno">Todo el catálogo está por encima de su stock mínimo.</p>
+    } @else {
+      <!-- Ordenados por lo lejos que están de su mínimo, no por el stock:
+           3 yogures de 8 aprietan más que 40 galletas de 40. -->
+      <ul class="reposicion">
+        @for (p of d.reposicion; track p.id) {
+          <li>
+            <span class="codigo">{{ p.codigo }}</span>
+            <span class="reposicion__nombre">{{ p.nombre }}</span>
+            <span class="reposicion__stock cifra">
+              <strong>{{ p.stock | number:'1.0-2' }}</strong>
+              <small>de {{ p.stockMinimo | number:'1.0-2' }}</small>
+              @if (p.unidad) { <small>{{ p.unidad }}</small> }
+            </span>
+          </li>
+        }
+      </ul>
+      @if (d.porReponer > d.reposicion.length) {
+        <p class="sereno">
+          Y {{ d.porReponer - d.reposicion.length }} más.
+        </p>
+      }
+    }
+  </section>
+
+  <div class="columnas">
+    <section class="panel">
+      <h2>Inventario</h2>
+      <dl class="cifras">
+        <div>
+          <dt>Costó</dt>
+          <dd class="cifra">{{ moneda() }} {{ d.valorCompra | number:'1.2-2' }}</dd>
+        </div>
+        <div>
+          <dt>Vale</dt>
+          <dd class="cifra">{{ moneda() }} {{ d.valorVenta | number:'1.2-2' }}</dd>
+        </div>
+        <div>
+          <dt>Margen</dt>
+          <dd class="cifra cifra--marca">
+            @if (d.margenPotencial === null) { — }
+            @else { {{ d.margenPotencial | number:'1.0-1' }}% }
+          </dd>
+        </div>
+      </dl>
+      <p class="pie">
+        Lo que costó la mercadería que hay en el almacén, y lo que dejaría
+        vendida a precio de lista.
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>Catálogo</h2>
+      <dl class="cifras">
+        <div>
+          <dt>Productos</dt>
+          <dd class="cifra">{{ d.productos }}</dd>
+        </div>
+        <div>
+          <dt>Categorías</dt>
+          <dd class="cifra">{{ d.categorias }}</dd>
+        </div>
+        <div>
+          <dt>Sin stock</dt>
+          <dd class="cifra">{{ d.sinStock }}</dd>
+        </div>
+      </dl>
+
+      @if (pendientes().length > 0) {
+        <ul class="pendientes">
+          @for (p of pendientes(); track p.texto) {
+            <li><a [routerLink]="p.ruta">{{ p.texto }}</a></li>
+          }
+        </ul>
+      } @else {
+        <p class="pie">El catálogo está completo: todo clasificado y con código de barras.</p>
+      }
+    </section>
+  </div>
+
+  <!-- Decir qué falta es más honesto que rellenar la pantalla con gráficos
+       de datos que todavía no existen. -->
+  <p class="nota">
+    Cuando entren Ventas y Caja, esta pantalla abrirá con lo que se vendió
+    ayer y lo que hay en caja.
+  </p>
+}

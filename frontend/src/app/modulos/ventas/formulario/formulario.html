@@ -1,0 +1,193 @@
+<header class="cabecera">
+  <a routerLink="/ventas" class="volver">Ventas</a>
+  <h1>Nueva venta</h1>
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+<div class="mostrador">
+
+  <!-- Izquierda: lo que se está cobrando -->
+  <section class="carrito">
+    <input
+      #buscador
+      type="search"
+      placeholder="Pasa el lector o escribe el nombre del producto"
+      [(ngModel)]="termino"
+      (input)="alEscribir()"
+      (keydown.enter)="alPulsarEnter()"
+      class="buscador"
+      autocomplete="off"
+      autofocus
+      aria-label="Buscar producto para cobrar" />
+
+    @if (sugerencias().length > 0) {
+      <ul class="sugerencias" role="listbox">
+        @for (p of sugerencias(); track p.id) {
+          <li>
+            <button type="button" role="option" (click)="agregar(p)">
+              <span class="codigo">{{ p.codigo }}</span>
+              <span class="nombre">{{ p.nombre }}</span>
+              <span class="existencia cifra" [class.existencia--sin]="p.stock <= 0">
+                {{ p.stock | number:'1.0-3' }}
+              </span>
+              <span class="precio cifra">{{ p.precioVenta | number:'1.2-2' }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else if (buscando()) {
+      <p class="pista">Buscando…</p>
+    }
+
+    @if (lineas().length > 0) {
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th scope="col">Producto</th>
+            <th scope="col" class="derecha col-corta">Cantidad</th>
+            <th scope="col" class="derecha col-corta">Descuento</th>
+            <th scope="col" class="derecha col-corta">Importe</th>
+            <th scope="col" class="col-accion"><span class="oculto">Quitar</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (l of lineas(); track l.producto.id) {
+            <tr [class.fila--sin-stock]="sinStock(l)">
+              <td>
+                <span class="codigo">{{ l.producto.codigo }}</span>
+                <span class="nombre">{{ l.producto.nombre }}</span>
+                <span class="unitario cifra">
+                  {{ simbolo() }} {{ l.producto.precioVenta | number:'1.2-2' }} c/u
+                </span>
+                @if (sinStock(l)) {
+                  <span class="falta">
+                    Solo hay <span class="cifra">{{ l.producto.stock | number:'1.0-3' }}</span>
+                    en el almacén.
+                  </span>
+                }
+              </td>
+
+              <td class="derecha">
+                <input type="number" [min]="salto(l.producto)"
+                       [step]="salto(l.producto)" inputmode="decimal"
+                       class="celda cifra"
+                       [ngModel]="l.cantidad"
+                       (ngModelChange)="cambiarCantidad($index, $event)"
+                       [attr.aria-label]="'Cantidad de ' + l.producto.nombre" />
+              </td>
+
+              <td class="derecha">
+                <input type="number" min="0" step="0.10" inputmode="decimal"
+                       class="celda cifra"
+                       [ngModel]="l.descuento"
+                       (ngModelChange)="cambiarDescuento($index, $event)"
+                       [attr.aria-label]="'Descuento de ' + l.producto.nombre" />
+              </td>
+
+              <td class="derecha cifra importe">{{ importe(l) | number:'1.2-2' }}</td>
+
+              <td class="col-accion">
+                <button type="button" class="quitar" (click)="quitar($index)"
+                        [attr.aria-label]="'Quitar ' + l.producto.nombre">×</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    } @else {
+      <p class="vacio">
+        Pasa el primer producto por el lector, o escribe su nombre y pulsa Enter.
+      </p>
+    }
+  </section>
+
+  <!-- Derecha: cómo se cobra -->
+  <aside class="cobro">
+    <div class="total">
+      <span>Total</span>
+      <strong class="cifra">{{ simbolo() }} {{ total() | number:'1.2-2' }}</strong>
+    </div>
+
+    <dl class="desglose">
+      <div><dt>Valor de venta</dt>
+           <dd class="cifra">{{ subtotal() | number:'1.2-2' }}</dd></div>
+      <div><dt>IGV ({{ tasaIgv() }}%)</dt>
+           <dd class="cifra">{{ igv() | number:'1.2-2' }}</dd></div>
+      @if (descuentoTotal() > 0) {
+        <div><dt>Descuentos</dt>
+             <dd class="cifra">−{{ descuentoTotal() | number:'1.2-2' }}</dd></div>
+      }
+    </dl>
+
+    <label class="campo">
+      <span>Comprobante</span>
+      <select [(ngModel)]="tipoComprobante">
+        @for (t of tipos; track t.valor) {
+          <option [value]="t.valor">{{ t.nombre }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="campo">
+      <span>Cliente</span>
+      <select [(ngModel)]="clienteId">
+        <option [ngValue]="null">Público general</option>
+        @for (c of clientes(); track c.id) {
+          <option [ngValue]="c.id">
+            {{ c.etiqueta }}@if (c.numeroDocumento) { · {{ c.numeroDocumento }} }
+          </option>
+        }
+      </select>
+      @if (facturaSinRuc()) {
+        <small class="yerro">
+          Una factura se emite a nombre de una empresa: elige un cliente con
+          RUC, o cambia a boleta.
+        </small>
+      }
+    </label>
+
+    <label class="campo">
+      <span>Forma de pago</span>
+      <select [(ngModel)]="metodoPago">
+        @for (m of metodos; track m.valor) {
+          <option [value]="m.valor">{{ m.nombre }}</option>
+        }
+      </select>
+    </label>
+
+    @if (metodoPago === 'efectivo') {
+      <label class="campo">
+        <span>Con cuánto paga</span>
+        <input type="number" min="0" step="0.10" inputmode="decimal"
+               class="cifra" [(ngModel)]="montoRecibido" placeholder="opcional" />
+        @if (faltaDinero()) {
+          <small class="yerro">No alcanza para el total.</small>
+        }
+      </label>
+
+      <!-- El vuelto, grande: es la cifra que se dice en voz alta. -->
+      @if (vuelto() > 0) {
+        <div class="vuelto">
+          <span>Vuelto</span>
+          <strong class="cifra">{{ simbolo() }} {{ vuelto() | number:'1.2-2' }}</strong>
+        </div>
+      }
+    }
+
+    @if (algunaSinStock()) {
+      <p class="aviso aviso--error">
+        Hay líneas que piden más de lo que hay en el almacén. El servidor va a
+        rechazar la venta.
+      </p>
+    }
+
+    <button type="button" class="boton boton--cobrar"
+            [disabled]="!puedeCobrar()" (click)="cobrar()">
+      {{ cobrando() ? 'Cobrando…' : 'Cobrar' }}
+    </button>
+    <a routerLink="/ventas" class="boton boton--sutil">Cancelar</a>
+  </aside>
+</div>

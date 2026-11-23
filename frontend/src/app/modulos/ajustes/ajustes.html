@@ -1,0 +1,240 @@
+<header class="cabecera">
+  <div>
+    <h1>Ajustes de inventario</h1>
+    <p class="resumen">
+      <span class="cifra">{{ total() }}</span>
+      {{ total() === 1 ? 'ajuste registrado' : 'ajustes registrados' }}
+    </p>
+  </div>
+</header>
+
+@if (permisos().anular) {
+  <section class="registro" aria-labelledby="titulo-registro">
+    <h2 id="titulo-registro">Registrar un ajuste</h2>
+
+    <!-- Paso 1: el producto. Hasta elegirlo no hay nada más que decidir. -->
+    <div class="paso">
+      <label class="etiqueta" for="buscador">Producto</label>
+
+      @if (elegido(); as producto) {
+        <div class="elegido">
+          <span class="codigo">{{ producto.codigo }}</span>
+          <span class="nombre">{{ producto.nombre }}</span>
+          <span class="stock cifra">
+            {{ producto.stock | number:'1.0-3' }}
+            @if (producto.unidad) { <span class="unidad">{{ producto.unidad }}</span> }
+            <span class="pie">en sistema</span>
+          </span>
+          <button type="button" class="enlace" (click)="quitarProducto()">Cambiar</button>
+        </div>
+      } @else {
+        <div class="buscador">
+          <input
+            id="buscador"
+            type="search"
+            placeholder="Nombre, código o código de barras"
+            [(ngModel)]="termino"
+            (input)="alEscribir()"
+            class="campo"
+            autocomplete="off" />
+
+          @if (sugerencias().length > 0) {
+            <ul class="sugerencias" role="listbox">
+              @for (producto of sugerencias(); track producto.id) {
+                <li>
+                  <button type="button" role="option" (click)="elegir(producto)">
+                    <span class="codigo">{{ producto.codigo }}</span>
+                    <span class="nombre">{{ producto.nombre }}</span>
+                    <span class="stock cifra" [class.stock--bajo]="producto.bajoMinimo">
+                      {{ producto.stock | number:'1.0-3' }}
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          } @else if (buscando()) {
+            <p class="pista">Buscando…</p>
+          } @else if (termino.trim().length === 1) {
+            <p class="pista">Escribe al menos dos caracteres.</p>
+          }
+        </div>
+      }
+    </div>
+
+    @if (elegido()) {
+      <!-- Paso 2: qué clase de ajuste. -->
+      <div class="paso">
+        <span class="etiqueta" id="etiqueta-tipo">Tipo de ajuste</span>
+        <div class="tipos" role="group" aria-labelledby="etiqueta-tipo">
+          @for (opcion of tipos; track opcion.valor) {
+            <button
+              type="button"
+              class="pastilla"
+              [class.pastilla--activa]="tipo() === opcion.valor"
+              [attr.aria-pressed]="tipo() === opcion.valor"
+              (click)="elegirTipo(opcion.valor)">
+              {{ opcion.nombre }}
+            </button>
+          }
+        </div>
+        <p class="pista">{{ tipoActual().ayuda }}</p>
+      </div>
+
+      <!-- Paso 3: cuánto, y qué va a pasar con el stock. -->
+      <div class="paso paso--doble">
+        <div>
+          <label class="etiqueta" for="cantidad">{{ tipoActual().etiquetaCantidad }}</label>
+          <input
+            id="cantidad"
+            type="number"
+            [min]="0"
+            [step]="salto()"
+            inputmode="decimal"
+            [ngModel]="cantidad()"
+            (ngModelChange)="cantidad.set($event)"
+            class="campo campo--cifra cifra"
+            placeholder="0" />
+        </div>
+
+        <!-- La cuenta hecha a la vista. En un conteo es el punto entero de
+             la pantalla: quien cuenta sabe que había 37, no que faltan 3. -->
+        @if (stockResultante() !== null) {
+          <div class="prevision" [class.prevision--imposible]="noCabe()">
+            <span class="cifra">{{ stockActual() | number:'1.0-3' }}</span>
+            <span class="flecha" aria-hidden="true">→</span>
+            <span class="cifra destino">{{ stockResultante() | number:'1.0-3' }}</span>
+            <span class="delta cifra" [class.delta--baja]="(diferencia() ?? 0) < 0">
+              {{ (diferencia() ?? 0) > 0 ? '+' : '' }}{{ diferencia() | number:'1.0-3' }}
+            </span>
+          </div>
+        }
+      </div>
+
+      @if (conteoCuadra()) {
+        <p class="aviso aviso--bien">
+          El conteo coincide con el sistema. No hay nada que ajustar — y eso
+          es justo lo que se quería ver.
+        </p>
+      }
+
+      @if (noCabe()) {
+        <p class="aviso aviso--error" role="alert">
+          No hay stock suficiente: solo hay
+          <span class="cifra">{{ stockActual() | number:'1.0-3' }}</span>.
+        </p>
+      }
+
+      <!-- Paso 4: el motivo. Obligatorio, y por una razón. -->
+      <div class="paso">
+        <label class="etiqueta" for="motivo">Motivo</label>
+        <input
+          id="motivo"
+          type="text"
+          maxlength="50"
+          [ngModel]="motivo()"
+          (ngModelChange)="motivo.set($event)"
+          class="campo"
+          placeholder="Conteo físico de setiembre, merma por rotura…" />
+        <p class="pista">
+          Dentro de seis meses, esto es lo único que va a explicar el
+          descuadre. Máximo 50 caracteres.
+        </p>
+      </div>
+
+      <div class="acciones">
+        <button
+          type="button"
+          class="boton boton--principal"
+          [disabled]="!puedeGuardar()"
+          (click)="registrar()">
+          {{ guardando() ? 'Registrando…' : 'Registrar ajuste' }}
+        </button>
+      </div>
+    }
+
+    @if (error()) {
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+    }
+
+    @if (exito()) {
+      <p class="aviso aviso--bien" role="status">{{ exito() }}</p>
+    }
+  </section>
+}
+
+<section class="historial" aria-labelledby="titulo-historial">
+  <header class="historial__cabecera">
+    <h2 id="titulo-historial">Historial</h2>
+
+    @if (elegido()) {
+      <button
+        type="button"
+        class="enlace"
+        [attr.aria-pressed]="soloEsteProducto()"
+        (click)="alternarFiltro()">
+        {{ soloEsteProducto() ? 'Ver todos los ajustes' : 'Ver solo este producto' }}
+      </button>
+    }
+  </header>
+
+  @if (movimientos().length > 0) {
+    <div class="panel" [class.panel--cargando]="cargandoHistorial()">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th scope="col">Fecha</th>
+            <th scope="col">Producto</th>
+            <th scope="col" class="derecha">Cantidad</th>
+            <th scope="col" class="derecha">Antes → después</th>
+            <th scope="col">Motivo</th>
+            <th scope="col">Quién</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (m of movimientos(); track m.id) {
+            <tr>
+              <td class="fecha">{{ m.fecha | date:'dd/MM/yy HH:mm' }}</td>
+              <td>
+                <span class="codigo">{{ m.productoCodigo }}</span>
+                <span class="nombre">{{ m.productoNombre }}</span>
+              </td>
+              <td class="derecha">
+                <span
+                  class="movimiento cifra"
+                  [class.movimiento--salida]="m.tipo === 'salida'">
+                  {{ m.tipo === 'salida' ? '−' : '+' }}{{ m.cantidad | number:'1.0-3' }}
+                </span>
+                @if (m.unidad) { <span class="unidad">{{ m.unidad }}</span> }
+              </td>
+              <!-- El antes y el después de cada línea: es lo que convierte
+                   el historial en una explicación y no en una lista. -->
+              <td class="derecha cifra">
+                <span class="antes">{{ m.stockAnterior | number:'1.0-3' }}</span>
+                <span class="flecha" aria-hidden="true">→</span>
+                <span>{{ m.stockNuevo | number:'1.0-3' }}</span>
+              </td>
+              <td class="motivo">{{ m.motivo ?? '—' }}</td>
+              <td class="quien">{{ m.usuario ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <div class="vacio">
+      @if (cargandoHistorial()) {
+        <span>Cargando…</span>
+      } @else if (soloEsteProducto()) {
+        <strong>Este producto no tiene ajustes</strong>
+        <span>Su stock solo ha cambiado por compras, ventas o devoluciones.</span>
+      } @else {
+        <strong>Todavía no hay ajustes</strong>
+        <span>
+          Aquí queda registrado cada movimiento manual de inventario, con su
+          motivo y quién lo hizo. No se puede editar ni borrar: un ajuste
+          equivocado se corrige con otro en sentido contrario.
+        </span>
+      }
+    </div>
+  }
+</section>

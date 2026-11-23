@@ -1,0 +1,111 @@
+<header class="cabecera sin-imprimir">
+  <a routerLink="/ventas" class="volver">Ventas</a>
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error sin-imprimir" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p class="aviso sin-imprimir">Cargando…</p>
+} @else if (venta(); as v) {
+
+  <!-- El comprobante. Es lo único que sale al imprimir. -->
+  <article class="comprobante">
+    <header class="encabezado">
+      <div>
+        <strong class="negocio">{{ empresa()?.nombreComercial ?? 'Suite Retail' }}</strong>
+        <small>{{ empresa()?.razonSocial }}</small>
+      </div>
+      <div class="documento">
+        <span class="tipo">{{ v.tipoComprobante }}</span>
+        <strong class="numero">{{ v.referencia }}</strong>
+        @if (v.estado === 'anulada') { <span class="marca-anulada">Anulada</span> }
+      </div>
+    </header>
+
+    <dl class="datos">
+      <div><dt>Fecha</dt><dd>{{ v.fecha | date:'dd/MM/yyyy HH:mm' }}</dd></div>
+      <div><dt>Cliente</dt><dd>{{ v.clienteNombre ?? 'Público general' }}</dd></div>
+      @if (v.clienteDocumento) {
+        <div><dt>{{ v.clienteTipoDoc }}</dt><dd>{{ v.clienteDocumento }}</dd></div>
+      }
+      <div><dt>Pago</dt><dd>{{ v.metodoPago }}</dd></div>
+      @if (v.usuario) {
+        <div><dt>Atendió</dt><dd>{{ v.usuario }}</dd></div>
+      }
+    </dl>
+
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col" class="derecha">Cant.</th>
+          <th scope="col" class="derecha">P. unit.</th>
+          @if (v.descuento > 0) { <th scope="col" class="derecha">Dscto.</th> }
+          <th scope="col" class="derecha">Importe</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of v.lineas; track l.id) {
+          <tr>
+            <td>
+              <span class="codigo">{{ l.codigo ?? '—' }}</span>
+              <span class="nombre">{{ l.descripcion }}</span>
+            </td>
+            <td class="derecha cifra">{{ l.cantidad | number:'1.0-3' }}</td>
+            <td class="derecha cifra">{{ l.precioUnitario | number:'1.2-2' }}</td>
+            @if (v.descuento > 0) {
+              <td class="derecha cifra">{{ l.descuento | number:'1.2-2' }}</td>
+            }
+            <td class="derecha cifra importe">{{ l.subtotal | number:'1.2-2' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <div class="totales">
+      <p><span>Valor de venta</span>
+         <strong class="cifra">{{ simbolo() }} {{ v.subtotal | number:'1.2-2' }}</strong></p>
+      <p><span>IGV</span>
+         <strong class="cifra">{{ simbolo() }} {{ v.igv | number:'1.2-2' }}</strong></p>
+      @if (v.descuento > 0) {
+        <p><span>Descuentos</span>
+           <strong class="cifra">−{{ simbolo() }} {{ v.descuento | number:'1.2-2' }}</strong></p>
+      }
+      <p class="total"><span>Total</span>
+         <strong class="cifra">{{ simbolo() }} {{ v.total | number:'1.2-2' }}</strong></p>
+
+      @if (v.metodoPago === 'efectivo' && v.montoRecibido > 0) {
+        <p class="pago"><span>Recibido</span>
+           <strong class="cifra">{{ v.montoRecibido | number:'1.2-2' }}</strong></p>
+        <p class="pago"><span>Vuelto</span>
+           <strong class="cifra">{{ v.vuelto | number:'1.2-2' }}</strong></p>
+      }
+    </div>
+  </article>
+
+  <div class="acciones sin-imprimir">
+    <button type="button" class="boton boton--sutil" (click)="imprimir()">Imprimir</button>
+
+    @if (sePuedeAnular()) {
+      <button type="button" class="boton boton--anular"
+              [disabled]="anulando()" (click)="anular()">
+        {{ anulando() ? 'Anulando…' : 'Anular venta' }}
+      </button>
+    } @else if (v.estado === 'anulada') {
+      <p class="nota">
+        Esta venta está anulada: la mercadería volvió al almacén y el
+        movimiento quedó en el kardex. El comprobante conserva su número
+        para que la numeración siga cuadrando.
+      </p>
+    } @else if (!permisos().anular) {
+      <p class="nota">
+        Anular una venta lo decide un administrador. Si hay que deshacer
+        este cobro, pídeselo.
+      </p>
+    }
+
+    <a routerLink="/ventas/nueva" class="boton boton--principal">Nueva venta</a>
+  </div>
+}

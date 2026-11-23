@@ -1,0 +1,154 @@
+<header class="cabecera">
+  <a routerLink="/productos" class="volver">Productos</a>
+  <h1>{{ esNuevo() ? 'Nuevo producto' : 'Editar producto' }}</h1>
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p class="aviso">Cargando…</p>
+} @else {
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" class="formulario">
+
+    <section class="bloque">
+      <div class="rotulo">
+        <h2>Identificación</h2>
+        <p>Cómo se busca y se reconoce este producto en el mostrador.</p>
+      </div>
+
+      <div class="campos">
+        <label class="campo campo--ancho">
+          <span>Nombre</span>
+          <input type="text" formControlName="nombre" autocomplete="off" />
+          @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+            <small class="yerro">Escribe el nombre del producto.</small>
+          }
+        </label>
+
+        <label class="campo">
+          <span>Código</span>
+          <input type="text" formControlName="codigo" autocomplete="off" class="codigo" />
+          @if (!esNuevo()) {
+            <small class="ayuda">
+              No se puede cambiar: identifica al producto en los comprobantes
+              ya emitidos y en el kardex.
+            </small>
+          } @else if (formulario.controls.codigo.touched && formulario.controls.codigo.invalid) {
+            <small class="yerro">El código es obligatorio.</small>
+          }
+        </label>
+
+        <label class="campo">
+          <span>Código de barras</span>
+          <input type="text" formControlName="codigoBarras" autocomplete="off" class="codigo" />
+        </label>
+
+        <label class="campo campo--ancho">
+          <span>Descripción</span>
+          <input type="text" formControlName="descripcion" autocomplete="off" />
+        </label>
+      </div>
+    </section>
+
+    <section class="bloque">
+      <div class="rotulo">
+        <h2>Clasificación</h2>
+        <p>Agrupa el catálogo y determina cómo se factura.</p>
+      </div>
+
+      <div class="campos">
+        <label class="campo">
+          <span>Categoría</span>
+          <select formControlName="categoriaId">
+            <option [ngValue]="null">Sin categoría</option>
+            @for (c of categorias(); track c.id) {
+              <option [ngValue]="c.id">{{ c.etiqueta }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="campo">
+          <span>Unidad de medida</span>
+          <select formControlName="unidadId">
+            <option [ngValue]="null">Sin unidad</option>
+            @for (u of unidades(); track u.id) {
+              <option [ngValue]="u.id">{{ u.etiqueta }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="campo campo--ancho">
+          <span>Afectación de IGV</span>
+          <select formControlName="tipoAfectacionIgv">
+            @for (a of afectaciones; track a.codigo) {
+              <option [value]="a.codigo">{{ a.nombre }} ({{ a.codigo }})</option>
+            }
+          </select>
+          <small class="ayuda">
+            Es el código del catálogo 07 de SUNAT. Viaja en el XML de la
+            factura electrónica y decide cómo se calcula el impuesto, así que
+            un valor equivocado hace que SUNAT rechace el comprobante.
+          </small>
+        </label>
+      </div>
+    </section>
+
+    <section class="bloque">
+      <div class="rotulo">
+        <h2>Precios y reposición</h2>
+        <p>Cuánto cuesta, a cuánto se vende y cuándo hay que pedir más.</p>
+      </div>
+
+      <div class="campos">
+        <label class="campo">
+          <span>Precio de compra</span>
+          <div class="con-prefijo">
+            <span class="prefijo">{{ moneda() }}</span>
+            <input type="number" step="0.01" min="0" formControlName="precioCompra" class="cifra" />
+          </div>
+        </label>
+
+        <label class="campo">
+          <span>Precio de venta</span>
+          <div class="con-prefijo">
+            <span class="prefijo">{{ moneda() }}</span>
+            <input type="number" step="0.01" min="0" formControlName="precioVenta" class="cifra" />
+          </div>
+        </label>
+
+        <!-- El margen se calcula mientras se teclea. Es el número que de
+             verdad se mira al dar de alta un producto, y tenerlo delante
+             evita teclear el precio de venta en la casilla de compra. -->
+        <div class="margen" [class.margen--negativo]="(margen() ?? 0) < 0">
+          <span>Margen</span>
+          @if (margen() === null) {
+            <strong class="apagado">—</strong>
+          } @else {
+            <strong class="cifra">{{ margen()! > 0 ? '+' : '' }}{{ margen()! | number:'1.0-1' }}%</strong>
+            @if (margen()! < 0) { <small>Venderías por debajo del costo.</small> }
+          }
+        </div>
+
+        <label class="campo">
+          <span>Stock mínimo</span>
+          <input type="number" step="0.001" min="0" formControlName="stockMinimo" class="cifra" />
+          <small class="ayuda">Al llegar a esta cantidad, el producto aparece como "por reponer".</small>
+        </label>
+
+        <label class="interruptor campo--ancho">
+          <input type="checkbox" formControlName="activo" />
+          <span>Disponible para vender</span>
+        </label>
+      </div>
+    </section>
+
+    <footer class="acciones">
+      <a routerLink="/productos" class="boton boton--sutil">Cancelar</a>
+      <button type="submit" class="boton boton--principal" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : (esNuevo() ? 'Crear producto' : 'Guardar cambios') }}
+      </button>
+    </footer>
+  </form>
+}

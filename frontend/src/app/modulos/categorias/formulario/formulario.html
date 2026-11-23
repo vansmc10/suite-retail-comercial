@@ -1,0 +1,79 @@
+<header class="cabecera">
+  <a routerLink="/categorias" class="volver">Categorías</a>
+  <h1>{{ esNueva() ? 'Nueva categoría' : 'Editar categoría' }}</h1>
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p class="aviso">Cargando…</p>
+} @else {
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" class="formulario">
+
+    <section class="bloque">
+      <label class="campo">
+        <span>Nombre</span>
+        <input type="text" formControlName="nombre" autocomplete="off" />
+        @if (formulario.controls.nombre.touched && formulario.controls.nombre.invalid) {
+          <small class="yerro">Escribe el nombre de la categoría.</small>
+        }
+      </label>
+
+      <label class="campo">
+        <span>Descripción</span>
+        <input type="text" formControlName="descripcion" autocomplete="off" />
+        <small class="ayuda">Opcional. Ayuda a que otra persona sepa qué va aquí dentro.</small>
+      </label>
+
+      <fieldset class="campo">
+        <legend>Color</legend>
+
+        <div class="paleta">
+          @for (c of colores; track c.valor) {
+            <button
+              type="button"
+              class="muestra"
+              [class.muestra--elegida]="colorActual() === c.valor"
+              [style.background]="c.valor"
+              [attr.aria-label]="c.nombre"
+              [attr.aria-pressed]="colorActual() === c.valor"
+              (click)="elegirColor(c.valor)"></button>
+          }
+
+          <!-- El selector del sistema, para quien necesite el color exacto
+               de su marca. La paleta de arriba se queda como atajo: doce
+               clics resuelven casi todos los casos y son más rápidos. -->
+          <label class="otro" [class.otro--elegido]="!esColorDePaleta()">
+            <input type="color" formControlName="color" aria-label="Otro color" />
+            <span aria-hidden="true">+</span>
+          </label>
+        </div>
+
+        <div class="previo">
+          <span class="previo__punto" [style.background]="colorActual()" aria-hidden="true"></span>
+          <span class="previo__nombre">{{ nombreActual() }}</span>
+          <code class="codigo">{{ colorActual() }}</code>
+        </div>
+
+        <small class="ayuda">
+          Distingue la categoría en los listados y en el punto de venta. Así se
+          verá sobre el fondo blanco de las pantallas.
+        </small>
+      </fieldset>
+
+      <label class="interruptor">
+        <input type="checkbox" formControlName="activo" />
+        <span>Disponible para clasificar productos</span>
+      </label>
+    </section>
+
+    <footer class="acciones">
+      <a routerLink="/categorias" class="boton boton--sutil">Cancelar</a>
+      <button type="submit" class="boton boton--principal" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : (esNueva() ? 'Crear categoría' : 'Guardar cambios') }}
+      </button>
+    </footer>
+  </form>
+}

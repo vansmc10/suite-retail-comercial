@@ -1,0 +1,106 @@
+<header class="cabecera">
+  <a routerLink="/proveedores" class="volver">Proveedores</a>
+  <h1>{{ esNuevo() ? 'Nuevo proveedor' : 'Editar proveedor' }}</h1>
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p class="aviso">Cargando…</p>
+} @else {
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" class="formulario">
+
+    <section class="bloque">
+      <p class="rotulo">Identificación</p>
+
+      <div class="campos">
+        <label class="campo campo--tipo">
+          <span>Tipo</span>
+          <select formControlName="tipoDocumento">
+            @for (t of tipos; track t.valor) {
+              <option [value]="t.valor">{{ t.nombre }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="campo">
+          <span>Número de documento</span>
+          <input
+            type="text"
+            formControlName="numeroDocumento"
+            inputmode="numeric"
+            autocomplete="off"
+            [attr.maxlength]="tipoActual().digitos ?? 20" />
+
+          @if (documentoIncompleto()) {
+            <small class="yerro">
+              Un {{ tipoActual().nombre }} son {{ tipoActual().digitos }} dígitos,
+              sin letras ni guiones.
+            </small>
+          } @else {
+            <small class="ayuda">
+              Opcional. Hay proveedores a los que se les compra sin comprobante.
+            </small>
+          }
+        </label>
+      </div>
+
+      <label class="campo">
+        <span>Razón social</span>
+        <input type="text" formControlName="razonSocial" autocomplete="off" />
+        @if (formulario.controls.razonSocial.touched
+             && formulario.controls.razonSocial.invalid) {
+          <small class="yerro">Escribe la razón social del proveedor.</small>
+        }
+      </label>
+    </section>
+
+    <section class="bloque">
+      <p class="rotulo">Contacto</p>
+
+      <div class="campos">
+        <label class="campo">
+          <span>Persona de contacto</span>
+          <input type="text" formControlName="contacto" autocomplete="off" />
+        </label>
+
+        <label class="campo">
+          <span>Teléfono</span>
+          <input type="tel" formControlName="telefono" autocomplete="off" />
+        </label>
+      </div>
+
+      <label class="campo">
+        <span>Correo</span>
+        <input type="email" formControlName="email" autocomplete="off" />
+        @if (formulario.controls.email.touched && formulario.controls.email.invalid) {
+          <small class="yerro">El correo no tiene un formato válido.</small>
+        }
+      </label>
+
+      <label class="campo">
+        <span>Dirección</span>
+        <input type="text" formControlName="direccion" autocomplete="off" />
+      </label>
+    </section>
+
+    <section class="bloque">
+      <label class="interruptor">
+        <input type="checkbox" formControlName="activo" />
+        <span>
+          <strong>Activo</strong>
+          <small>Solo los proveedores activos aparecen al registrar una compra.</small>
+        </span>
+      </label>
+    </section>
+
+    <div class="acciones">
+      <button type="submit" class="boton boton--principal" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : 'Guardar' }}
+      </button>
+      <a routerLink="/proveedores" class="boton boton--sutil">Cancelar</a>
+    </div>
+  </form>
+}

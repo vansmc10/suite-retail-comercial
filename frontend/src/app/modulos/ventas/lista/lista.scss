@@ -1,0 +1,367 @@
+.cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.resumen {
+  margin: 3px 0 0;
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+// ---------------------------------------------------------------- filtros
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.campo {
+  height: 34px;
+  padding: 0 11px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  font-size: 13.5px;
+
+  &::placeholder { color: var(--texto-suave); }
+
+  &--busqueda {
+    width: 100%;
+    min-width: 200px;
+  }
+}
+
+select.campo { padding-right: 6px; }
+
+.fecha {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  span {
+    font-size: 11.5px;
+    color: var(--texto-suave);
+  }
+}
+
+.buscador {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 200px;
+}
+
+.sugerencias {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--superficie);
+  border: 1px solid var(--borde-fuerte);
+  border-radius: var(--radio);
+  box-shadow: 0 6px 18px rgb(22 33 28 / 10%);
+
+  button {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 8px;
+    background: none;
+    border: 0;
+    border-radius: 5px;
+    text-align: left;
+
+    &:hover { background: var(--fondo); }
+  }
+
+  .nombre { font-weight: 500; }
+}
+
+// El producto elegido ocupa el sitio del buscador: se ve qué se está
+// filtrando sin tener que mirar otra parte de la pantalla.
+.elegido {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 6px 0 11px;
+  // Sin borde: los elementos teñidos con el verde de marca se marcan
+  // solo con el fondo — así lo hacen el margen del formulario de
+  // productos y la opción activa del menú. Un borde aquí dibuja un
+  // segundo marco dentro del de la tarjeta, y se ven dos.
+  background: var(--color-marca-suave);
+  border-radius: var(--radio);
+  font-size: 13.5px;
+
+  .nombre {
+    flex: 1 1 auto;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-weight: 500;
+  }
+
+  .quitar {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 4px;
+    color: var(--texto-medio);
+    font-size: 16px;
+    line-height: 1;
+
+    &:hover { background: #d9efe6; color: var(--texto); }
+  }
+}
+
+.enlace {
+  padding: 0 4px;
+  background: none;
+  border: 0;
+  color: var(--texto-suave);
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover { color: var(--texto); }
+}
+
+.aviso {
+  margin: 0 0 12px;
+  padding: 10px 13px;
+  border-radius: var(--radio);
+  font-size: 13.5px;
+
+  &--error {
+    background: var(--error-suave);
+    border: 1px solid #f3cfcb;
+    color: var(--error);
+  }
+}
+
+// ----------------------------------------------------------------- tabla
+
+.panel {
+  overflow-x: auto;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+
+  transition: opacity 0.12s ease;
+  &--cargando { opacity: 0.5; }
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 9px 14px;
+    background: var(--superficie);
+    text-align: left;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--texto-suave);
+    border-bottom: 1px solid var(--borde);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--borde);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--fondo); }
+
+  .derecha { text-align: right; }
+
+  .fecha {
+    white-space: nowrap;
+    color: var(--texto-suave);
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+  }
+
+  .codigo { margin-right: 7px; color: var(--texto-suave); }
+  .nombre { font-weight: 500; }
+
+  .detalle {
+    max-width: 240px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--texto-medio);
+  }
+
+  .quien {
+    white-space: nowrap;
+    color: var(--texto-suave);
+    font-size: 12.5px;
+  }
+}
+
+// El origen va en una pastilla gris y no en colores por tipo: son ocho
+// orígenes, y ocho colores en una tabla densa la vuelven ilegible. El dato
+// que importa a simple vista es si el stock subió o bajó, no de qué módulo
+// vino, así que el color se reserva para esa columna.
+.origen {
+  display: inline-block;
+  padding: 1px 8px;
+  background: var(--fondo);
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  font-size: 11.5px;
+  color: var(--texto-medio);
+  white-space: nowrap;
+}
+
+.movimiento {
+  font-weight: 600;
+  color: var(--color-marca-oscuro);
+
+  &--salida { color: var(--alerta); }
+}
+
+.unidad {
+  margin-left: 5px;
+  color: var(--texto-suave);
+  font-size: 11.5px;
+}
+
+.antes { color: var(--texto-suave); }
+
+.flecha {
+  margin: 0 5px;
+  color: var(--borde-fuerte);
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  font-size: 13.5px;
+  font-weight: 500;
+
+  &--sutil {
+    background: var(--superficie);
+    border-color: var(--borde);
+    color: var(--texto-medio);
+
+    &:hover:not(:disabled) { border-color: var(--borde-fuerte); color: var(--texto); }
+    &:disabled { opacity: 0.4; cursor: default; }
+  }
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+
+  .rango {
+    margin: 0;
+    color: var(--texto-suave);
+    font-size: 12.5px;
+  }
+
+  .pasos {
+    display: flex;
+    gap: 7px;
+  }
+}
+
+.vacio {
+  padding: 48px 16px;
+  text-align: center;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+
+  strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  span {
+    display: block;
+    max-width: 460px;
+    margin: 4px auto 0;
+    color: var(--texto-suave);
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 860px) {
+  .tabla .quien, .tabla .detalle { display: none; }
+}
+
+
+// ------------------------------------------------- propio de este listado
+
+.fila {
+  cursor: pointer;
+  &:hover { background: var(--fondo); }
+}
+
+// Una compra anulada sigue ahí y sigue ocupando su correlativo, pero no
+// cuenta: se apaga entera en vez de desaparecer, que es lo que permite
+// cuadrar la numeración.
+.fila--anulada {
+  .nombre, .codigo, .importe { color: var(--texto-suave); }
+  .importe { text-decoration: line-through; }
+}
+
+.marca {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  font-size: 10.5px;
+  color: var(--texto-suave);
+  vertical-align: 1px;
+}
+
+.importe { font-weight: 600; }
+
+.fecha-celda {
+  white-space: nowrap;
+  color: var(--texto-suave);
+  font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+}
+
+.boton--principal {
+  background: var(--color-marca);
+  color: #fff;
+  &:hover { background: var(--color-marca-oscuro); }
+}
+
+.cabecera { justify-content: space-between; }
+
+.vacio .boton { margin-top: 16px; }

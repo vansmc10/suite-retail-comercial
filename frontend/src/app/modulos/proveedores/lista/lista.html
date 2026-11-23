@@ -1,0 +1,130 @@
+<header class="cabecera">
+  <div>
+    <h1>Proveedores</h1>
+    <p class="resumen">
+      <span class="cifra">{{ total() }}</span>
+      {{ total() === 1 ? 'proveedor' : 'proveedores' }}
+    </p>
+  </div>
+
+  @if (permisos().crear) {
+    <a routerLink="/proveedores/nuevo" class="boton boton--principal">Nuevo proveedor</a>
+  }
+</header>
+
+<section class="filtros">
+  <input
+    type="search"
+    placeholder="Buscar por razón social o documento"
+    [(ngModel)]="texto"
+    (input)="alEscribir()"
+    class="campo campo--busqueda"
+    aria-label="Buscar proveedores" />
+
+  <button
+    type="button"
+    class="alternar"
+    [class.alternar--activo]="soloActivos()"
+    [attr.aria-pressed]="soloActivos()"
+    (click)="alternarActivos()">
+    Solo activos
+  </button>
+
+  @if (texto || soloActivos()) {
+    <button type="button" class="enlace" (click)="limpiar()">Quitar filtros</button>
+  }
+</section>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (proveedores().length > 0) {
+  <div class="panel" [class.panel--cargando]="cargando()">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col" class="col-documento">Documento</th>
+          <th scope="col">Razón social</th>
+          <th scope="col">Contacto</th>
+          <th scope="col">Teléfono</th>
+          <th scope="col" class="col-acciones"><span class="oculto">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (p of proveedores(); track p.id) {
+          <tr
+            [class.fila--inactiva]="!p.activo"
+            [class.fila--pulsable]="permisos().editar"
+            (click)="editar(p)">
+
+            <td class="col-documento">
+              @if (p.numeroDocumento) {
+                <span class="tipo">{{ p.tipoDocumento }}</span>
+                <span class="codigo">{{ p.numeroDocumento }}</span>
+              } @else {
+                <span class="apagado">Sin documento</span>
+              }
+            </td>
+
+            <td>
+              <span class="nombre">{{ p.razonSocial }}</span>
+              @if (!p.activo) { <span class="marca">Inactivo</span> }
+              @if (p.email) { <small>{{ p.email }}</small> }
+            </td>
+
+            <td class="apagado">{{ p.contacto ?? '—' }}</td>
+            <td class="apagado">{{ p.telefono ?? '—' }}</td>
+
+            <td class="col-acciones">
+              @if (permisos().anular) {
+                <button
+                  type="button"
+                  class="baja"
+                  (click)="eliminar(p, $event)"
+                  [attr.aria-label]="'Dar de baja a ' + p.razonSocial">
+                  Dar de baja
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginacion" aria-label="Paginación">
+    <p class="rango">
+      <span class="cifra">{{ desde() }}–{{ hasta() }}</span> de
+      <span class="cifra">{{ total() }}</span>
+    </p>
+
+    @if (totalPaginas() > 1) {
+      <div class="pasos">
+        <button type="button" class="boton boton--sutil"
+                (click)="anterior()" [disabled]="pagina() === 0">Anterior</button>
+        <button type="button" class="boton boton--sutil"
+                (click)="siguiente()"
+                [disabled]="pagina() + 1 >= totalPaginas()">Siguiente</button>
+      </div>
+    }
+  </nav>
+} @else {
+  <div class="vacio">
+    @if (cargando()) {
+      <span>Cargando…</span>
+    } @else if (texto || soloActivos()) {
+      <strong>Ningún proveedor coincide</strong>
+      <span>Prueba con otro texto o quita los filtros.</span>
+    } @else {
+      <strong>Todavía no hay proveedores</strong>
+      <span>
+        Son las empresas a las que les compras mercadería. Cada compra que
+        registres quedará asociada a uno de ellos.
+      </span>
+      @if (permisos().crear) {
+        <a routerLink="/proveedores/nuevo" class="boton boton--principal">Nuevo proveedor</a>
+      }
+    }
+  </div>
+}

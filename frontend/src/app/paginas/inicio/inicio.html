@@ -1,0 +1,32 @@
+<section class="bienvenida">
+  <h1>Hola, {{ perfil()?.nombre }}</h1>
+  <p>
+    Estás dentro de <strong>{{ empresa()?.nombreComercial ?? 'el panel' }}</strong>.
+    Elige un módulo en el menú lateral para empezar.
+  </p>
+</section>
+
+<section class="tarjetas">
+  <article class="tarjeta">
+    <h2>Sesión verificada</h2>
+    <p>
+      El token se envía en cada llamada y el backend resuelve tu empresa
+      a partir de él, no del navegador.
+    </p>
+    <dl>
+      <div><dt>Rol</dt><dd>{{ perfil()?.rol ?? '—' }}</dd></div>
+      <div><dt>Empresa</dt><dd>{{ empresa()?.id ?? '—' }}</dd></div>
+      <div><dt>Moneda</dt><dd>{{ empresa()?.simboloMoneda ?? '—' }}</dd></div>
+      <div><dt>IGV</dt><dd>{{ empresa()?.igv ?? '—' }}%</dd></div>
+    </dl>
+  </article>
+
+  <article class="tarjeta tarjeta--siguiente">
+    <h2>Siguiente en el plan</h2>
+    <p>
+      El módulo de Productos, que fija el patrón para los 32 módulos
+      restantes: listado con búsqueda en servidor, formulario y stock
+      por almacén.
+    </p>
+  </article>
+</section>

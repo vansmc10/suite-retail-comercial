@@ -1,0 +1,88 @@
+<div class="armazon" [class.armazon--menu-abierto]="menuAbierto()"
+     (keydown.escape)="cerrarMenu()">
+
+  <aside class="lateral" id="menu-lateral">
+    <div class="negocio">
+      <div class="inicial" aria-hidden="true">
+        {{ (empresa()?.nombreComercial ?? 'S')[0] }}
+      </div>
+      <div class="datos">
+        <strong>{{ empresa()?.nombreComercial ?? 'Suite Retail' }}</strong>
+        <small>{{ empresa()?.razonSocial ?? 'Panel' }}</small>
+      </div>
+    </div>
+
+    <nav class="menu" aria-label="Módulos">
+      @if (menu.cargando()) {
+        <p class="estado">Cargando módulos…</p>
+      } @else {
+        @for (grupo of menu.grupos(); track grupo.grupo) {
+          <p class="grupo">{{ grupo.grupo }}</p>
+          @for (modulo of grupo.modulos; track modulo.slug) {
+            @if (disponible(modulo)) {
+              <a [routerLink]="modulo.ruta" routerLinkActive="activo" class="opcion"
+                 (click)="cerrarMenu()">
+                <app-icono [nombre]="modulo.icono" class="glifo" />
+                <span>{{ modulo.nombre }}</span>
+              </a>
+            } @else {
+              <!-- Sin pantalla todavía: se muestra para que se vea hacia
+                   dónde va el sistema, pero no se puede pulsar. Un enlace
+                   que rebota al Dashboard en silencio deja a la persona
+                   sin saber si hizo algo mal. -->
+              <span class="opcion opcion--pronto" aria-disabled="true">
+                <app-icono [nombre]="modulo.icono" class="glifo" />
+                <span class="nombre">{{ modulo.nombre }}</span>
+                <span class="pronto">Pronto</span>
+              </span>
+            }
+          }
+        } @empty {
+          <p class="estado">Tu rol no tiene módulos asignados. Pídele acceso a un administrador.</p>
+        }
+      }
+    </nav>
+  </aside>
+
+  <div class="principal">
+    <header class="barra">
+      <!-- Solo se ve en pantallas estrechas, donde la barra lateral se
+           convierte en un cajón. -->
+      <button
+        type="button"
+        class="menu-boton"
+        [attr.aria-expanded]="menuAbierto()"
+        aria-controls="menu-lateral"
+        [attr.aria-label]="menuAbierto() ? 'Cerrar el menú' : 'Abrir el menú'"
+        (click)="alternarMenu()">
+        <span class="barras" aria-hidden="true"></span>
+      </button>
+
+      <div class="usuario">
+        <div class="avatar" aria-hidden="true">{{ iniciales() }}</div>
+        <div class="datos">
+          <strong>{{ perfil()?.nombre }}</strong>
+          <small>{{ perfil()?.cargo ?? perfil()?.rol }}</small>
+        </div>
+      </div>
+      <button type="button" class="salir" (click)="cerrarSesion()">Cerrar sesión</button>
+    </header>
+
+    <main class="contenido">
+      <div class="centrado">
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+
+  <!-- Cubre el contenido mientras el cajón está abierto: tocar fuera lo
+       cierra, que es como se espera que funcione un cajón. -->
+  @if (menuAbierto()) {
+    <button type="button" class="telon" (click)="cerrarMenu()"
+            aria-label="Cerrar el menú"></button>
+  }
+
+  <!-- Una sola vez para toda la aplicación: los avisos tienen que
+       sobrevivir al cambio de pantalla, que es justo cuando hacen falta. -->
+  <app-avisos />
+</div>

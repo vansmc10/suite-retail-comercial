@@ -1,0 +1,137 @@
+<header class="cabecera">
+  <div>
+    <h1>Clientes</h1>
+    <p class="resumen">
+      <span class="cifra">{{ total() }}</span>
+      {{ total() === 1 ? 'cliente' : 'clientes' }}
+    </p>
+  </div>
+
+  @if (permisos().crear) {
+    <a routerLink="/clientes/nuevo" class="boton boton--principal">Nuevo cliente</a>
+  }
+</header>
+
+<section class="filtros">
+  <input
+    type="search"
+    placeholder="Buscar por nombre, documento o teléfono"
+    [(ngModel)]="texto"
+    (input)="alEscribir()"
+    class="campo campo--busqueda"
+    aria-label="Buscar clientes" />
+
+  <button type="button" class="alternar"
+          [class.alternar--activo]="soloActivos()"
+          [attr.aria-pressed]="soloActivos()"
+          (click)="alternarActivos()">Solo activos</button>
+
+  <button type="button" class="alternar"
+          [class.alternar--activo]="soloCredito()"
+          [attr.aria-pressed]="soloCredito()"
+          (click)="alternarCredito()">Con crédito</button>
+
+  @if (texto || soloActivos() || soloCredito()) {
+    <button type="button" class="enlace" (click)="limpiar()">Quitar filtros</button>
+  }
+</section>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (clientes().length > 0) {
+  <div class="panel" [class.panel--cargando]="cargando()">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col" class="col-documento">Documento</th>
+          <th scope="col">Nombre</th>
+          <th scope="col">Teléfono</th>
+          <th scope="col" class="derecha">Crédito</th>
+          <th scope="col" class="col-acciones"><span class="oculto">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (c of clientes(); track c.id) {
+          <tr
+            [class.fila--inactiva]="!c.activo"
+            [class.fila--pulsable]="permisos().editar"
+            (click)="editar(c)">
+
+            <td class="col-documento">
+              @if (c.numeroDocumento) {
+                <span class="tipo">{{ c.tipoDocumento }}</span>
+                <span class="codigo">{{ c.numeroDocumento }}</span>
+              } @else {
+                <span class="apagado">Sin documento</span>
+              }
+            </td>
+
+            <td>
+              <span class="nombre">{{ c.nombre }}</span>
+              @if (!c.activo) { <span class="marca">Inactivo</span> }
+              @if (c.email) { <small>{{ c.email }}</small> }
+            </td>
+
+            <td class="apagado">{{ c.telefono ?? '—' }}</td>
+
+            <!-- Cero significa que solo compra al contado. Se escribe con
+                 palabras en vez de un 0.00 porque es la situación normal y
+                 una columna de ceros no dice nada. -->
+            <td class="derecha">
+              @if (c.creditoLimite > 0) {
+                <span class="credito cifra">{{ c.creditoLimite | number:'1.2-2' }}</span>
+              } @else {
+                <span class="apagado">Contado</span>
+              }
+            </td>
+
+            <td class="col-acciones">
+              @if (permisos().anular) {
+                <button type="button" class="baja" (click)="eliminar(c, $event)"
+                        [attr.aria-label]="'Dar de baja a ' + c.nombre">
+                  Dar de baja
+                </button>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginacion" aria-label="Paginación">
+    <p class="rango">
+      <span class="cifra">{{ desde() }}–{{ hasta() }}</span> de
+      <span class="cifra">{{ total() }}</span>
+    </p>
+    @if (totalPaginas() > 1) {
+      <div class="pasos">
+        <button type="button" class="boton boton--sutil"
+                (click)="anterior()" [disabled]="pagina() === 0">Anterior</button>
+        <button type="button" class="boton boton--sutil"
+                (click)="siguiente()"
+                [disabled]="pagina() + 1 >= totalPaginas()">Siguiente</button>
+      </div>
+    }
+  </nav>
+} @else {
+  <div class="vacio">
+    @if (cargando()) {
+      <span>Cargando…</span>
+    } @else if (texto || soloActivos() || soloCredito()) {
+      <strong>Ningún cliente coincide</strong>
+      <span>Prueba con otro texto o quita los filtros.</span>
+    } @else {
+      <strong>Todavía no hay clientes</strong>
+      <span>
+        No hace falta registrar a todo el que compra: basta con quien pide
+        comprobante con su nombre o a quien se le fía.
+      </span>
+      @if (permisos().crear) {
+        <a routerLink="/clientes/nuevo" class="boton boton--principal">Nuevo cliente</a>
+      }
+    }
+  </div>
+}

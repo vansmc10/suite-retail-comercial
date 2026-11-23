@@ -1,0 +1,213 @@
+<header class="cabecera">
+  <a routerLink="/compras" class="volver">Compras</a>
+  <h1>Registrar una compra</h1>
+  <p class="resumen">
+    Al guardar, la mercadería entra al almacén y queda anotada en el kardex.
+    Una compra registrada no se edita: se anula.
+  </p>
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+<section class="bloque">
+  <p class="rotulo">Documento</p>
+
+  <div class="campos">
+    <label class="campo campo--ancho">
+      <span>Proveedor</span>
+      <select [(ngModel)]="proveedorId">
+        <option [ngValue]="null">Sin proveedor</option>
+        @for (p of proveedores(); track p.id) {
+          <option [ngValue]="p.id">
+            {{ p.etiqueta }}@if (p.numeroDocumento) { · {{ p.numeroDocumento }} }
+          </option>
+        }
+      </select>
+      @if (proveedores().length === 0) {
+        <small class="ayuda">
+          No hay proveedores cargados. Puedes registrar la compra igual y
+          asociarla después.
+        </small>
+      }
+    </label>
+
+    <label class="campo campo--corto">
+      <span>Tipo</span>
+      <select [(ngModel)]="tipoDocumento">
+        @for (t of tiposDocumento; track t.valor) {
+          <option [value]="t.valor">{{ t.nombre }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="campo">
+      <span>N.º del proveedor</span>
+      <input type="text" [(ngModel)]="documentoProveedor"
+             placeholder="F001-2345" autocomplete="off" />
+      <small class="ayuda">El que viene impreso en su factura.</small>
+    </label>
+
+    <label class="campo campo--corto">
+      <span>Fecha</span>
+      <input type="date" [(ngModel)]="fecha" />
+    </label>
+  </div>
+
+  <label class="campo">
+    <span>Observación</span>
+    <input type="text" [(ngModel)]="observacion" maxlength="255" autocomplete="off" />
+  </label>
+</section>
+
+<section class="bloque">
+  <p class="rotulo">Detalle</p>
+
+  <div class="buscador">
+    <input
+      type="search"
+      placeholder="Buscar producto por nombre, código o código de barras"
+      [(ngModel)]="termino"
+      (input)="alEscribir()"
+      class="campo-suelto"
+      autocomplete="off"
+      aria-label="Buscar producto para agregar" />
+
+    @if (sugerencias().length > 0) {
+      <ul class="sugerencias" role="listbox">
+        @for (p of sugerencias(); track p.id) {
+          <li>
+            <button type="button" role="option" (click)="agregar(p)">
+              <span class="codigo">{{ p.codigo }}</span>
+              <span class="nombre">{{ p.nombre }}</span>
+              <span class="apagado cifra">{{ simbolo() }} {{ p.precioCompra | number:'1.2-2' }}</span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else if (buscando()) {
+      <p class="ayuda">Buscando…</p>
+    }
+  </div>
+
+  @if (lineas().length > 0) {
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Producto</th>
+          <th scope="col" class="derecha col-corta">Cantidad</th>
+          <th scope="col" class="derecha col-corta">Costo unit.</th>
+          <th scope="col" class="derecha col-corta">Importe</th>
+          <th scope="col" class="col-accion"><span class="oculto">Quitar</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (l of lineas(); track $index) {
+          <tr>
+            <td>
+              <span class="codigo">{{ l.producto.codigo }}</span>
+              <span class="nombre">{{ l.producto.nombre }}</span>
+              @if (l.producto.tipoAfectacionIgv !== '10') {
+                <span class="marca">Sin IGV</span>
+              }
+
+              <!-- Solo aparece cuando hay algo que decidir. Un aviso que
+                   sale siempre deja de leerse. -->
+              @if (precioDistinto(l)) {
+                <label class="precio">
+                  <input type="checkbox"
+                         [checked]="l.actualizarPrecio"
+                         (change)="alternarPrecio($index)" />
+                  <span>
+                    El catálogo dice
+                    <span class="cifra">{{ simbolo() }} {{ l.producto.precioCompra | number:'1.2-2' }}</span>.
+                    Actualizar precio de compra.
+                  </span>
+                </label>
+              }
+            </td>
+
+            <td class="derecha">
+              <input type="number" [min]="salto(l.producto)"
+                     [step]="salto(l.producto)" inputmode="decimal"
+                     class="celda cifra"
+                     [ngModel]="l.cantidad"
+                     (ngModelChange)="cambiarCantidad($index, $event)"
+                     [attr.aria-label]="'Cantidad de ' + l.producto.nombre" />
+            </td>
+
+            <td class="derecha">
+              <input type="number" min="0" step="0.0001" inputmode="decimal"
+                     class="celda cifra"
+                     [ngModel]="l.costoUnitario"
+                     (ngModelChange)="cambiarCosto($index, $event)"
+                     [attr.aria-label]="'Costo unitario de ' + l.producto.nombre" />
+            </td>
+
+            <td class="derecha cifra importe">{{ importe(l) | number:'1.2-2' }}</td>
+
+            <td class="col-accion">
+              <button type="button" class="quitar" (click)="quitar($index)"
+                      [attr.aria-label]="'Quitar ' + l.producto.nombre">×</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p class="vacio-lineas">
+      Busca un producto arriba para añadir la primera línea.
+    </p>
+  }
+</section>
+
+@if (lineas().length > 0) {
+  <section class="bloque bloque--totales">
+    <div class="totales">
+      <p><span>Subtotal</span>
+         <strong class="cifra">{{ simbolo() }} {{ subtotal() | number:'1.2-2' }}</strong></p>
+      <p><span>IGV ({{ tasaIgv() }}%)</span>
+         <strong class="cifra">{{ simbolo() }} {{ igv() | number:'1.2-2' }}</strong></p>
+      <p class="total"><span>Total</span>
+         <strong class="cifra">{{ simbolo() }} {{ totalCalculado() | number:'1.2-2' }}</strong></p>
+    </div>
+
+    <div class="conciliacion">
+      <label class="campo campo--corto">
+        <span>Total de la factura</span>
+        <input type="number" min="0" step="0.01" inputmode="decimal"
+               class="cifra" [(ngModel)]="totalDocumento" placeholder="opcional" />
+      </label>
+
+      @if (totalDocumento != null && diferencia() !== 0) {
+        @if (diferenciaGrande()) {
+          <p class="aviso aviso--error" role="alert">
+            Difiere en
+            <span class="cifra">{{ simbolo() }} {{ diferencia() | number:'1.2-2' }}</span>.
+            Eso no es un redondeo: revisa las cantidades y los costos antes de
+            guardar.
+          </p>
+        } @else {
+          <p class="aviso aviso--bien">
+            Difiere en
+            <span class="cifra">{{ simbolo() }} {{ diferencia() | number:'1.2-2' }}</span>,
+            dentro del redondeo. Se guardará el total de la factura.
+          </p>
+        }
+      } @else {
+        <p class="ayuda">
+          Solo si el total impreso no coincide al céntimo con el calculado.
+        </p>
+      }
+    </div>
+  </section>
+}
+
+<div class="acciones">
+  <button type="button" class="boton boton--principal"
+          [disabled]="!puedeGuardar()" (click)="registrar()">
+    {{ guardando() ? 'Registrando…' : 'Registrar compra' }}
+  </button>
+  <a routerLink="/compras" class="boton boton--sutil">Cancelar</a>
+</div>

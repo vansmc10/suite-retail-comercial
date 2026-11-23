@@ -1,0 +1,229 @@
+.cabecera {
+  margin-bottom: 18px;
+  h1 { margin-top: 3px; }
+}
+
+.volver {
+  color: var(--texto-suave);
+  font-size: 12.5px;
+  text-decoration: none;
+
+  &::before { content: "← "; }
+  &:hover { color: var(--color-marca-oscuro); }
+}
+
+.formulario { max-width: 520px; }
+
+.bloque {
+  padding: 18px 20px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+}
+
+.campo {
+  display: block;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+
+  > span,
+  > legend {
+    display: block;
+    margin-bottom: 4px;
+    padding: 0;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--texto-medio);
+  }
+
+  input[type="text"] {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    font-size: 13.5px;
+
+    &:hover { border-color: var(--borde-fuerte); }
+  }
+}
+
+.paleta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.muestra {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px rgb(22 33 28 / 10%);
+
+  &--elegida {
+    // Un anillo separado del color en vez de un borde encima: así la
+    // muestra elegida se reconoce igual de bien con un color claro.
+    box-shadow: 0 0 0 2px var(--superficie), 0 0 0 4px var(--texto);
+  }
+}
+
+.ayuda {
+  display: block;
+  margin-top: 5px;
+  color: var(--texto-suave);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.yerro {
+  display: block;
+  margin-top: 4px;
+  color: var(--error);
+  font-size: 11.5px;
+}
+
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  cursor: pointer;
+
+  input {
+    width: 15px;
+    height: 15px;
+    accent-color: var(--color-marca);
+  }
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &--principal {
+    background: var(--color-marca);
+    color: #fff;
+    &:hover:not(:disabled) { background: var(--color-marca-oscuro); }
+    &:disabled { opacity: 0.55; cursor: default; }
+  }
+
+  &--sutil {
+    background: var(--superficie);
+    border-color: var(--borde);
+    color: var(--texto-medio);
+    &:hover { border-color: var(--borde-fuerte); color: var(--texto); }
+  }
+}
+
+.aviso {
+  margin: 0 0 12px;
+  padding: 10px 13px;
+  border-radius: var(--radio);
+  font-size: 13.5px;
+  color: var(--texto-suave);
+
+  &--error {
+    background: var(--error-suave);
+    border: 1px solid #f3cfcb;
+    color: var(--error);
+  }
+}
+
+// El selector del sistema, dentro de la misma fila que la paleta: es una
+// opción más, no una sección aparte.
+.otro {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 1px var(--borde-fuerte);
+  background: var(--superficie);
+  color: var(--texto-suave);
+  cursor: pointer;
+
+  input[type="color"] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  span {
+    font-size: 15px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  &:hover { box-shadow: inset 0 0 0 1px var(--texto-suave); }
+
+  // Cuando el color no es de la paleta, el elegido es este.
+  &--elegido {
+    box-shadow: 0 0 0 2px var(--superficie), 0 0 0 4px var(--texto);
+  }
+
+  &:focus-within {
+    outline: 2px solid var(--color-marca);
+    outline-offset: 2px;
+  }
+}
+
+// Vista previa: el color tal como se verá en el listado, sobre blanco.
+// Enseñar el resultado es mejor que prohibir los colores que se leen mal.
+.previo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 11px;
+  padding: 9px 11px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+
+  &__punto {
+    width: 10px;
+    height: 10px;
+    flex-shrink: 0;
+    border-radius: 3px;
+    box-shadow: inset 0 0 0 1px rgb(22 33 28 / 10%);
+  }
+
+  &__nombre {
+    flex: 1;
+    min-width: 0;
+    font-size: 13.5px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .codigo {
+    color: var(--texto-suave);
+    text-transform: uppercase;
+  }
+}

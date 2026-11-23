@@ -1,0 +1,166 @@
+<header class="cabecera">
+  <div>
+    <h1>Kardex</h1>
+    <p class="resumen">
+      <span class="cifra">{{ total() }}</span>
+      {{ total() === 1 ? 'movimiento' : 'movimientos' }}
+      @if (hayFiltros()) { con los filtros aplicados }
+    </p>
+  </div>
+</header>
+
+<section class="filtros">
+  <!-- Producto: buscador y no desplegable, porque un catálogo puede tener
+       miles y un <select> de mil opciones no se usa, se sufre. -->
+  <div class="buscador">
+    @if (producto(); as p) {
+      <div class="elegido">
+        <span class="codigo">{{ p.codigo }}</span>
+        <span class="nombre">{{ p.nombre }}</span>
+        <button type="button" class="quitar" (click)="quitarProducto()"
+                aria-label="Quitar el filtro de producto">×</button>
+      </div>
+    } @else {
+      <input
+        type="search"
+        placeholder="Filtrar por producto"
+        [(ngModel)]="termino"
+        (input)="alEscribir()"
+        class="campo campo--busqueda"
+        autocomplete="off"
+        aria-label="Filtrar por producto" />
+
+      @if (sugerencias().length > 0) {
+        <ul class="sugerencias" role="listbox">
+          @for (p of sugerencias(); track p.id) {
+            <li>
+              <button type="button" role="option" (click)="elegirProducto(p)">
+                <span class="codigo">{{ p.codigo }}</span>
+                <span class="nombre">{{ p.nombre }}</span>
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+
+  <select [(ngModel)]="origen" (change)="alCambiarFiltro()"
+          class="campo" aria-label="Filtrar por origen">
+    <option value="">Todos los orígenes</option>
+    @for (o of origenes(); track o.valor) {
+      <option [value]="o.valor">{{ o.etiqueta }}</option>
+    }
+  </select>
+
+  <label class="fecha">
+    <span>Desde</span>
+    <input type="date" [(ngModel)]="desde" (change)="alCambiarFiltro()" class="campo" />
+  </label>
+
+  <label class="fecha">
+    <span>Hasta</span>
+    <input type="date" [(ngModel)]="hasta" (change)="alCambiarFiltro()" class="campo" />
+  </label>
+
+  @if (hayFiltros()) {
+    <button type="button" class="enlace" (click)="limpiar()">Quitar filtros</button>
+  }
+</section>
+
+@if (rangoInvertido()) {
+  <p class="aviso aviso--error" role="alert">
+    La fecha inicial es posterior a la final. Corrige el rango para ver
+    resultados.
+  </p>
+}
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (movimientos().length > 0) {
+  <div class="panel" [class.panel--cargando]="cargando()">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Fecha</th>
+          <th scope="col">Producto</th>
+          <th scope="col">Origen</th>
+          <th scope="col">Detalle</th>
+          <th scope="col" class="derecha">Movimiento</th>
+          <th scope="col" class="derecha">Antes → después</th>
+          <th scope="col">Quién</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (m of movimientos(); track m.id) {
+          <tr>
+            <td class="fecha">{{ m.fecha | date:'dd/MM/yy HH:mm' }}</td>
+            <td class="col-producto">
+              <span class="codigo">{{ m.productoCodigo }}</span>
+              <span class="nombre">{{ m.productoNombre }}</span>
+            </td>
+            <td>
+              <span class="origen" [attr.data-origen]="m.origen">
+                {{ m.origenNombre }}
+              </span>
+            </td>
+            <td class="detalle">{{ m.referencia ?? '—' }}</td>
+            <td class="derecha">
+              <!-- El signo va en el texto y no solo en el color: quien no
+                   distinga el verde del ámbar tiene que poder leer la fila. -->
+              <span class="movimiento cifra"
+                    [class.movimiento--salida]="m.tipo === 'salida'">
+                {{ m.tipo === 'salida' ? '−' : '+' }}{{ m.cantidad | number:'1.0-3' }}
+              </span>
+              @if (m.unidad) { <span class="unidad">{{ m.unidad }}</span> }
+            </td>
+            <td class="derecha cifra">
+              <span class="antes">{{ m.stockAnterior | number:'1.0-3' }}</span>
+              <span class="flecha" aria-hidden="true">→</span>
+              <span>{{ m.stockNuevo | number:'1.0-3' }}</span>
+            </td>
+            <td class="quien">{{ m.usuario ?? '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginacion" aria-label="Paginación">
+    <p class="rango">
+      <span class="cifra">{{ rangoDesde() }}–{{ rangoHasta() }}</span> de
+      <span class="cifra">{{ total() }}</span>
+    </p>
+
+    @if (totalPaginas() > 1) {
+      <div class="pasos">
+        <button type="button" class="boton boton--sutil"
+                (click)="anterior()" [disabled]="pagina() === 0">Anterior</button>
+        <button type="button" class="boton boton--sutil"
+                (click)="siguiente()"
+                [disabled]="pagina() + 1 >= totalPaginas()">Siguiente</button>
+      </div>
+    }
+  </nav>
+} @else {
+  <div class="vacio">
+    @if (cargando()) {
+      <span>Cargando…</span>
+    } @else if (rangoInvertido()) {
+      <strong>Rango de fechas inválido</strong>
+      <span>Corrige las fechas para ver movimientos.</span>
+    } @else if (hayFiltros()) {
+      <strong>Ningún movimiento coincide</strong>
+      <span>Prueba con otro rango de fechas o quita algún filtro.</span>
+    } @else {
+      <strong>Todavía no hay movimientos</strong>
+      <span>
+        El kardex registra cada entrada y salida de existencias con su
+        origen: compras, ventas, devoluciones, traslados y ajustes. En cuanto
+        se mueva stock, aparecerá aquí.
+      </span>
+    }
+  </div>
+}

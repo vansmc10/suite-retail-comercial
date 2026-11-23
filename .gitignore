@@ -1,0 +1,34 @@
+# Solo se versionan backend/, frontend/ y postman/ (con su colección).
+# Todo lo demás que hay en esta carpeta queda fuera del repositorio.
+
+# Documentos y archivos locales de la raíz
+/*.pdf
+/*.txt
+/informe/
+/suite-retail/
+
+# Archivos que crea Postman en modo local
+/postman/.postman/
+/postman/postman/
+
+# Builds y dependencias (por si se compila desde la raíz)
+target/
+node_modules/
+dist/
+.angular/
+
+# Entornos y secretos
+.env
+.env.*
+*.pem
+*.p12
+*.pfx
+
+# IDE y sistema
+.idea/
+*.iml
+.vscode/
+nbproject/
+nb-configuration.xml
+.DS_Store
+Thumbs.db

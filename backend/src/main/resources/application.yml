@@ -1,0 +1,101 @@
+spring:
+  application:
+    name: suite-retail-backend
+
+  datasource:
+    # Puerto 5433: el contenedor Docker. El 5432 queda libre para
+    # una instalación de PostgreSQL nativa en la misma máquina.
+    url: jdbc:postgresql://localhost:5433/retail
+    # app_retail NO es superusuario ni dueño de las tablas. Esto no es un
+    # detalle de higiene: PostgreSQL ignora las políticas RLS para un
+    # superusuario, así que conectarse como `retail` dejaba las 39 políticas
+    # creadas pero sin efecto. Con este rol sí se aplican.
+    username: ${DB_USUARIO:app_retail}
+    password: ${DB_CLAVE:app_dev}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 20000
+      pool-name: retail-pool
+
+  jpa:
+    # El esquema lo gobierna Flyway. Nunca ddl-auto en este proyecto:
+    # Hibernate no sabe de políticas RLS ni de índices parciales.
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: America/Lima
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        format_sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    # Flyway se conecta con el dueño del esquema, porque crea y altera
+    # objetos. La aplicación no: solo lee y escribe filas.
+    user: ${DB_MIGRACION_USUARIO:retail}
+    password: ${DB_MIGRACION_CLAVE:retail_dev}
+
+  jackson:
+    default-property-inclusion: non_null
+    # Spring Boot 4 usa Jackson 3, que movió WRITE_DATES_AS_TIMESTAMPS desde
+    # SerializationFeature a DateTimeFeature. Las fechas viajan como ISO-8601
+    # ("2026-10-18T20:55:00-05:00"), que es lo que Angular espera.
+    datetime:
+      write-dates-as-timestamps: false
+
+server:
+  # EDB PEM ocupa 8080 y 8090 en esta maquina; 8081 es Adminer.
+  port: 9080
+  error:
+    include-message: never
+    include-stacktrace: never
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+app:
+  jwt:
+    # CAMBIAR en cada entorno. Mínimo 32 caracteres.
+    # En producción va por variable de entorno, nunca en el repositorio.
+    secreto: ${JWT_SECRETO:cambiar-este-secreto-de-desarrollo-32+}
+    vigencia: PT8H
+  login:
+    max-intentos: 5
+    bloqueo: PT15M
+  cors:
+    origenes:
+      - http://localhost:4200
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+
+logging:
+  level:
+    pe.suiteretail: DEBUG
+    org.hibernate.SQL: DEBUG
+
+---
+# Perfil de producción: nada de secretos por defecto ni SQL en el log.
+spring:
+  config:
+    activate:
+      on-profile: prod
+  jpa:
+    properties:
+      hibernate:
+        format_sql: false
+
+logging:
+  level:
+    pe.suiteretail: INFO
+    org.hibernate.SQL: WARN

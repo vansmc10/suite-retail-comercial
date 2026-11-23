@@ -1,0 +1,223 @@
+.cabecera { margin-bottom: 12px; }
+
+.volver {
+  display: inline-block;
+  color: var(--texto-suave);
+  font-size: 12.5px;
+  text-decoration: none;
+
+  &::before { content: "←"; margin-right: 5px; }
+  &:hover { color: var(--texto); }
+}
+
+// El comprobante tiene ancho de papel, no de pantalla: se lee como lo que
+// es, un documento, y así sale igual por la impresora.
+.comprobante {
+  max-width: 640px;
+  margin-bottom: 14px;
+  padding: 22px 24px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  box-shadow: var(--sombra);
+}
+
+.encabezado {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--borde);
+
+  .negocio {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  small {
+    display: block;
+    margin-top: 1px;
+    color: var(--texto-suave);
+    font-size: 11.5px;
+  }
+}
+
+.documento {
+  text-align: right;
+
+  .tipo {
+    display: block;
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+  }
+
+  .numero {
+    display: block;
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 17px;
+    font-weight: 600;
+  }
+}
+
+.marca-anulada {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 1px 9px;
+  border: 1px solid #eccbc7;
+  border-radius: 999px;
+  background: var(--error-suave);
+  color: var(--error);
+  font-size: 11px;
+}
+
+.datos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 30px;
+  margin: 0 0 16px;
+
+  dt { font-size: 11px; color: var(--texto-suave); margin-bottom: 1px; }
+  dd { margin: 0; font-size: 13px; font-weight: 500; }
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th {
+    padding: 7px 8px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--texto-suave);
+    border-bottom: 1px solid var(--borde);
+    white-space: nowrap;
+  }
+
+  td { padding: 7px 8px; border-bottom: 1px solid var(--borde); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  .derecha { text-align: right; }
+  .codigo { margin-right: 6px; color: var(--texto-suave); font-size: 11.5px; }
+  .nombre { font-weight: 500; }
+  .importe { font-weight: 600; }
+}
+
+.totales {
+  margin: 14px 0 0 auto;
+  padding-top: 12px;
+  max-width: 260px;
+  border-top: 1px solid var(--borde);
+
+  p {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    margin: 0 0 5px;
+    color: var(--texto-medio);
+    font-size: 13px;
+  }
+
+  .total {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--borde);
+    color: var(--texto);
+
+    strong { font-size: 18px; }
+  }
+
+  // Recibido y vuelto no son parte del importe: van separados, debajo.
+  .pago {
+    color: var(--texto-suave);
+    font-size: 12px;
+  }
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 640px;
+}
+
+.nota {
+  flex: 1 1 280px;
+  margin: 0;
+  color: var(--texto-suave);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &--principal {
+    margin-left: auto;
+    background: var(--color-marca);
+    color: #fff;
+
+    &:hover { background: var(--color-marca-oscuro); }
+  }
+
+  // Anular no es la acción principal: no lleva el verde de la marca.
+  &--anular {
+    background: var(--superficie);
+    border-color: #eccbc7;
+    color: var(--error);
+
+    &:hover:not(:disabled) { background: var(--error-suave); }
+    &:disabled { opacity: 0.4; cursor: default; }
+  }
+
+  &--sutil {
+    background: var(--superficie);
+    border-color: var(--borde);
+    color: var(--texto-medio);
+
+    &:hover { border-color: var(--borde-fuerte); color: var(--texto); }
+  }
+}
+
+.aviso {
+  margin: 0 0 12px;
+  padding: 10px 13px;
+  border-radius: var(--radio);
+  font-size: 13.5px;
+  color: var(--texto-medio);
+
+  &--error {
+    background: var(--error-suave);
+    border: 1px solid #f3cfcb;
+    color: var(--error);
+  }
+}
+
+// Al imprimir sale el comprobante y nada más: ni menú, ni botones, ni la
+// tarjeta con su sombra. Lo que se entrega al cliente es el documento.
+@media print {
+  .sin-imprimir { display: none !important; }
+
+  .comprobante {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}

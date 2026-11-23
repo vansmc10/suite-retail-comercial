@@ -1,0 +1,125 @@
+<header class="cabecera">
+  <div>
+    <h1>Ventas</h1>
+    <p class="resumen">
+      <span class="cifra">{{ total() }}</span>
+      {{ total() === 1 ? 'venta' : 'ventas' }}
+      @if (cobrado() > 0) {
+        · <span class="cifra">{{ simbolo() }} {{ cobrado() | number:'1.2-2' }}</span>
+        en esta página
+      }
+    </p>
+  </div>
+
+  @if (permisos().crear) {
+    <a routerLink="/ventas/nueva" class="boton boton--principal">Nueva venta</a>
+  }
+</header>
+
+<section class="filtros">
+  <select [(ngModel)]="clienteId" (change)="alCambiarFiltro()"
+          class="campo" aria-label="Filtrar por cliente">
+    <option [ngValue]="null">Todos los clientes</option>
+    @for (c of clientes(); track c.id) {
+      <option [ngValue]="c.id">{{ c.etiqueta }}</option>
+    }
+  </select>
+
+  <select [(ngModel)]="tipo" (change)="alCambiarFiltro()"
+          class="campo" aria-label="Filtrar por comprobante">
+    <option value="">Todo comprobante</option>
+    <option value="ticket">Tickets</option>
+    <option value="boleta">Boletas</option>
+    <option value="factura">Facturas</option>
+  </select>
+
+  <select [(ngModel)]="estado" (change)="alCambiarFiltro()"
+          class="campo" aria-label="Filtrar por estado">
+    <option value="">Todas</option>
+    <option value="pagada">Pagadas</option>
+    <option value="anulada">Anuladas</option>
+  </select>
+
+  <label class="fecha"><span>Desde</span>
+    <input type="date" [(ngModel)]="desde" (change)="alCambiarFiltro()" class="campo" />
+  </label>
+  <label class="fecha"><span>Hasta</span>
+    <input type="date" [(ngModel)]="hasta" (change)="alCambiarFiltro()" class="campo" />
+  </label>
+
+  @if (hayFiltros()) {
+    <button type="button" class="enlace" (click)="limpiar()">Quitar filtros</button>
+  }
+</section>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (ventas().length > 0) {
+  <div class="panel" [class.panel--cargando]="cargando()">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Comprobante</th>
+          <th scope="col">Fecha</th>
+          <th scope="col">Cliente</th>
+          <th scope="col">Pago</th>
+          <th scope="col" class="derecha">Líneas</th>
+          <th scope="col" class="derecha">Total</th>
+          <th scope="col">Quién</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (v of ventas(); track v.id) {
+          <tr class="fila" [class.fila--anulada]="v.estado === 'anulada'" (click)="abrir(v)">
+            <td>
+              <span class="codigo">{{ v.referencia }}</span>
+              @if (v.estado === 'anulada') { <span class="marca">Anulada</span> }
+            </td>
+            <td class="fecha-celda">{{ v.fecha | date:'dd/MM/yy HH:mm' }}</td>
+            <td><span class="nombre">{{ v.cliente }}</span></td>
+            <td class="apagado">{{ v.metodoPago }}</td>
+            <td class="derecha cifra apagado">{{ v.lineas }}</td>
+            <td class="derecha cifra importe">{{ simbolo() }} {{ v.total | number:'1.2-2' }}</td>
+            <td class="apagado quien">{{ v.usuario ?? '—' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <nav class="paginacion" aria-label="Paginación">
+    <p class="rango">
+      <span class="cifra">{{ desdeFila() }}–{{ hastaFila() }}</span> de
+      <span class="cifra">{{ total() }}</span>
+    </p>
+    @if (totalPaginas() > 1) {
+      <div class="pasos">
+        <button type="button" class="boton boton--sutil"
+                (click)="anterior()" [disabled]="pagina() === 0">Anterior</button>
+        <button type="button" class="boton boton--sutil"
+                (click)="siguiente()"
+                [disabled]="pagina() + 1 >= totalPaginas()">Siguiente</button>
+      </div>
+    }
+  </nav>
+} @else {
+  <div class="vacio">
+    @if (cargando()) {
+      <span>Cargando…</span>
+    } @else if (hayFiltros()) {
+      <strong>Ninguna venta coincide</strong>
+      <span>Prueba con otro rango de fechas o quita algún filtro.</span>
+    } @else {
+      <strong>Todavía no hay ventas</strong>
+      <span>
+        Cada venta emite su comprobante, saca la mercadería del almacén y
+        queda anotada en el kardex.
+      </span>
+      @if (permisos().crear) {
+        <a routerLink="/ventas/nueva" class="boton boton--principal">Nueva venta</a>
+      }
+    }
+  </div>
+}

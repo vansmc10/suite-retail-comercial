@@ -1,0 +1,163 @@
+<header class="cabecera">
+  <div>
+    <h1>Productos</h1>
+    <p class="resumen">
+      <span class="cifra">{{ total() }}</span>
+      {{ total() === 1 ? 'producto en el catálogo' : 'productos en el catálogo' }}
+    </p>
+  </div>
+
+  @if (permisos().crear) {
+    <a routerLink="/productos/nuevo" class="boton boton--principal">Nuevo producto</a>
+  }
+</header>
+
+<!-- El aviso de reposición es la única cosa que puede levantar la voz en
+     esta pantalla: es lo que hace falta decidir hoy. -->
+@if (porReponer() > 0 && !soloBajoMinimo) {
+  <button type="button" class="alerta" (click)="alternarReponer()">
+    <app-icono nombre="package" />
+    <span>
+      <strong class="cifra">{{ porReponer() }}</strong>
+      {{ porReponer() === 1 ? 'producto llegó a su stock mínimo' : 'productos llegaron a su stock mínimo' }}
+    </span>
+    <em>Ver cuáles</em>
+  </button>
+}
+
+<section class="filtros">
+  <input
+    type="search"
+    placeholder="Buscar por nombre, código o código de barras"
+    [(ngModel)]="texto"
+    (input)="alEscribir()"
+    class="campo campo--busqueda"
+    aria-label="Buscar productos" />
+
+  <select [(ngModel)]="categoriaId" (change)="cargar(0)" class="campo" aria-label="Categoría">
+    <option [ngValue]="null">Todas las categorías</option>
+    @for (categoria of categorias(); track categoria.id) {
+      <option [ngValue]="categoria.id">{{ categoria.etiqueta }}</option>
+    }
+  </select>
+
+  <button
+    type="button"
+    class="alternar"
+    [class.alternar--activo]="soloBajoMinimo"
+    [attr.aria-pressed]="soloBajoMinimo"
+    (click)="alternarReponer()">
+    Por reponer
+  </button>
+
+  @if (hayFiltros()) {
+    <button type="button" class="enlace" (click)="limpiarFiltros()">Quitar filtros</button>
+  }
+</section>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+<div class="panel" [class.panel--cargando]="cargando()">
+  <table class="tabla">
+    <thead>
+      <tr>
+        <th class="col-codigo">Código</th>
+        <th>Producto</th>
+        <th class="derecha col-precio">Compra <span class="moneda">{{ moneda() }}</span></th>
+        <th class="derecha col-precio">Venta <span class="moneda">{{ moneda() }}</span></th>
+        <th class="derecha col-margen">Margen</th>
+        <th class="derecha col-stock">Stock</th>
+        <th class="col-acciones"><span class="oculto">Acciones</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (producto of productos(); track producto.id) {
+        <tr
+          [class.fila--reponer]="producto.bajoMinimo"
+          [class.fila--inactiva]="!producto.activo"
+          [class.fila--pulsable]="permisos().editar"
+          (click)="editar(producto)">
+
+          <td class="col-codigo"><span class="codigo">{{ producto.codigo }}</span></td>
+
+          <td class="col-nombre">
+            <span class="nombre">{{ producto.nombre }}</span>
+            @if (!producto.activo) { <span class="marca">Inactivo</span> }
+            <small>{{ producto.categoria ?? 'Sin categoría' }}</small>
+          </td>
+
+          <td class="derecha cifra col-precio apagado">{{ producto.precioCompra | number:'1.2-2' }}</td>
+          <td class="derecha cifra col-precio">{{ producto.precioVenta | number:'1.2-2' }}</td>
+
+          <td class="derecha cifra col-margen">
+            @if (margen(producto) === null) {
+              <span class="apagado">—</span>
+            } @else {
+              <span [class.margen--negativo]="margen(producto)! < 0">{{ margen(producto)! | number:'1.0-0' }}%</span>
+            }
+          </td>
+
+          <!-- El stock se lee contra su mínimo, no suelto: "6 / 25" dice de
+               un vistazo cuánto falta, que es lo que se va a comprar. -->
+          <td class="derecha col-stock">
+            <span class="cifra" [class.stock--bajo]="producto.bajoMinimo">{{ producto.stock | number:'1.0-2' }}</span>
+            <span class="minimo cifra">de {{ producto.stockMinimo | number:'1.0-2' }}</span>
+            @if (producto.unidad) { <span class="unidad">{{ producto.unidad }}</span> }
+          </td>
+
+          <td class="col-acciones derecha">
+            @if (permisos().anular) {
+              <button
+                type="button"
+                class="baja"
+                (click)="eliminar(producto, $event)"
+                [attr.aria-label]="'Dar de baja ' + producto.nombre">
+                Dar de baja
+              </button>
+            }
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="7" class="vacio">
+            @if (cargando()) {
+              <span>Cargando…</span>
+            } @else if (soloBajoMinimo) {
+              <strong>Nada por reponer</strong>
+              <span>Todos los productos están por encima de su stock mínimo.</span>
+            } @else if (hayFiltros()) {
+              <strong>Ningún producto coincide</strong>
+              <span>Prueba con otro texto o quita los filtros.</span>
+            } @else {
+              <strong>El catálogo está vacío</strong>
+              <span>Registra tu primer producto para empezar a vender.</span>
+              @if (permisos().crear) {
+                <a routerLink="/productos/nuevo" class="boton boton--principal">Nuevo producto</a>
+              }
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (total() > 0) {
+  <nav class="paginacion" aria-label="Paginación">
+    <p class="rango">
+      <span class="cifra">{{ desde() }}–{{ hasta() }}</span> de
+      <span class="cifra">{{ total() }}</span>
+    </p>
+
+    @if (totalPaginas() > 1) {
+      <div class="pasos">
+        <button type="button" class="boton boton--sutil"
+                (click)="anterior()" [disabled]="pagina() === 0">Anterior</button>
+        <button type="button" class="boton boton--sutil"
+                (click)="siguiente()" [disabled]="pagina() + 1 >= totalPaginas()">Siguiente</button>
+      </div>
+    }
+  </nav>
+}

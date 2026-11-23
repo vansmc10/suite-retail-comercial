@@ -1,0 +1,138 @@
+/* Estilos globales y tokens de diseño.
+   Un solo lugar donde cambiar colores, tipografía, radios y sombras.
+
+   Criterio general: esto es una herramienta de mostrador, no una web de
+   presentación. Se diseña para densidad y lectura rápida en pantallas
+   modestas, con una sola señal ruidosa — la de reposición — y todo lo
+   demás en voz baja. */
+
+:root {
+  /* Marca de la empresa. Se usa con cuentagotas: acción principal y
+     opción activa del menú. Si el verde está en todas partes, deja de
+     señalar nada. */
+  --color-marca: #0f9d6e;
+  --color-marca-oscuro: #0b7a56;
+  --color-marca-suave: #e9f7f1;
+
+  --texto: #16211c;
+  --texto-medio: #4a5a53;
+  --texto-suave: #78877f;
+  --borde: #e3e8e5;
+  --borde-fuerte: #cfd8d3;
+  --fondo: #f6f8f7;
+  --superficie: #ffffff;
+
+  --error: #c2362b;
+  --error-suave: #fdf1f0;
+
+  /* Reposición: el único color que puede levantar la voz. */
+  --alerta: #a85b11;
+  --alerta-suave: #fdf4e9;
+  --alerta-borde: #efd3ab;
+
+  --radio: 7px;
+  --radio-grande: 11px;
+  --sombra: 0 1px 2px rgb(22 33 28 / 5%);
+
+  /* Rejilla de 4 px: todo espaciado es múltiplo de esto. */
+  --paso: 4px;
+
+  --ancho-contenido: 1180px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  /* IBM Plex: se dibujó para tableros e instrumentos, tiene cifras
+     tabulares de verdad y un tono poco locuaz que encaja con una
+     herramienta de trabajo. */
+  font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1.25;
+}
+
+h1 { font-size: 20px; }
+h2 { font-size: 16px; }
+
+button { font: inherit; cursor: pointer; }
+input, select, textarea { font: inherit; color: inherit; }
+
+/* Cualquier cifra que se compare con otra cifra va tabular: en una
+   columna de precios, los dígitos tienen que caer unos sobre otros. */
+.cifra {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Códigos de producto y de barras: son identificadores de máquina y se
+   leen mejor monoespaciados, carácter a carácter. */
+.codigo {
+  font-family: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  letter-spacing: -0.01em;
+}
+
+/* Anillo de foco por defecto: para botones, enlaces y cualquier cosa que
+   no tenga un borde propio con el que confundirse. */
+:focus-visible {
+  outline: 2px solid var(--color-marca);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* Los campos sí tienen borde propio, y el anillo separado dos píxeles
+   dibujaba una segunda línea con un hueco en medio: se leían dos bordes.
+   Aquí el foco se señala tiñendo el borde que ya existe y añadiendo un
+   halo suave — una sola línea, y el cambio de plomo a verde es inequívoco.
+   El halo no es decorativo: da grosor a la señal para quien distingue mal
+   los colores. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: none;
+  /* El !important es deliberado y no un parche. Angular encapsula los
+     estilos de cada componente añadiéndoles un atributo, así que un
+     `.campo input` de un módulo pesa más que esta regla global por mucho
+     que se le suba la especificidad: la puja no se puede ganar, porque el
+     componente siempre puede ser más específico. Sin esto, el foco se vería
+     en unas pantallas y en otras no, y una señal de foco que aparece a
+     ratos es peor que ninguna para quien navega con teclado. */
+  border-color: var(--color-marca) !important;
+  box-shadow: 0 0 0 3px rgb(15 157 110 / 20%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Al imprimir, el armazón desaparece: el menú lateral, la barra superior y
+   los avisos no son parte del documento que se le entrega al cliente. Las
+   pantallas que se imprimen marcan con .sin-imprimir lo suyo. */
+@media print {
+  .lateral,
+  .barra,
+  app-avisos { display: none !important; }
+
+  .armazon { display: block; }
+  .contenido { padding: 0; }
+  body { background: #fff; }
+}

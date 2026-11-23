@@ -1,0 +1,87 @@
+<header class="cabecera">
+  <div>
+    <h1>Categorías</h1>
+    <p class="resumen">
+      <span class="cifra">{{ total() }}</span>
+      {{ total() === 1 ? 'categoría' : 'categorías' }}
+      @if (productosClasificados() > 0) {
+        · <span class="cifra">{{ productosClasificados() }}</span> productos clasificados
+      }
+    </p>
+  </div>
+
+  @if (permisos().crear) {
+    <a routerLink="/categorias/nueva" class="boton boton--principal">Nueva categoría</a>
+  }
+</header>
+
+<section class="filtros">
+  <input
+    type="search"
+    placeholder="Buscar categoría"
+    [(ngModel)]="texto"
+    (input)="alEscribir()"
+    class="campo campo--busqueda"
+    aria-label="Buscar categorías" />
+
+  @if (texto) {
+    <button type="button" class="enlace" (click)="limpiar()">Quitar filtro</button>
+  }
+</section>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+<div class="rejilla" [class.rejilla--cargando]="cargando()">
+  @for (categoria of categorias(); track categoria.id) {
+    <article
+      class="tarjeta"
+      [class.tarjeta--inactiva]="!categoria.activo"
+      [class.tarjeta--pulsable]="permisos().editar"
+      (click)="editar(categoria)">
+
+      <span class="marca-color" [style.background]="categoria.color" aria-hidden="true"></span>
+
+      <div class="cuerpo">
+        <h2>
+          {{ categoria.nombre }}
+          @if (!categoria.activo) { <span class="marca">Inactiva</span> }
+        </h2>
+        <p class="descripcion">{{ categoria.descripcion ?? 'Sin descripción' }}</p>
+        <p class="recuento cifra">
+          {{ categoria.productos }}
+          {{ categoria.productos === 1 ? 'producto' : 'productos' }}
+        </p>
+      </div>
+
+      <!-- El botón solo aparece si la categoría está vacía: el servidor
+           rechaza borrar una categoría en uso, así que ofrecerlo sería
+           invitar a un error anunciado. -->
+      @if (permisos().anular && categoria.productos === 0) {
+        <button
+          type="button"
+          class="baja"
+          (click)="eliminar(categoria, $event)"
+          [attr.aria-label]="'Dar de baja ' + categoria.nombre">
+          Dar de baja
+        </button>
+      }
+    </article>
+  } @empty {
+    <div class="vacio">
+      @if (cargando()) {
+        <span>Cargando…</span>
+      } @else if (texto) {
+        <strong>Ninguna categoría coincide</strong>
+        <span>Prueba con otro texto.</span>
+      } @else {
+        <strong>Todavía no hay categorías</strong>
+        <span>Sirven para agrupar el catálogo y encontrar productos más rápido en caja.</span>
+        @if (permisos().crear) {
+          <a routerLink="/categorias/nueva" class="boton boton--principal">Nueva categoría</a>
+        }
+      }
+    </div>
+  }
+</div>

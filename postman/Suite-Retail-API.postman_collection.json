@@ -1,0 +1,2022 @@
+{
+  "info": {
+    "_postman_id": "44e4e0bc-32bf-432d-9e0d-95e87bd1e0ca",
+    "name": "Suite Retail — API del núcleo de inventario",
+    "description": "Pruebas de los endpoints REST del backend (Capítulo 5 del informe).\n\n1. Levanta la base (docker compose up -d) y el backend (mvn spring-boot:run).\n2. Importa esta colección en Postman.\n3. Ejecútala completa con *Run collection*, en orden: cada petición deja en variables lo que necesita la siguiente (token, ids).\n\nSe puede ejecutar varias veces: los nombres y códigos llevan un sufijo distinto en cada corrida.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:9080/api"
+    },
+    {
+      "key": "emailAdmin",
+      "value": "admin@miminimarket.pe"
+    },
+    {
+      "key": "emailCajero",
+      "value": "cajero@miminimarket.pe"
+    },
+    {
+      "key": "claveDemo",
+      "value": "admin123"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "tokenCajero",
+      "value": ""
+    },
+    {
+      "key": "sufijo",
+      "value": ""
+    },
+    {
+      "key": "categoriaId",
+      "value": ""
+    },
+    {
+      "key": "productoId",
+      "value": ""
+    },
+    {
+      "key": "hoy",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 · Autenticación",
+      "description": "",
+      "item": [
+        {
+          "name": "A1 · Login con contraseña incorrecta",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailAdmin}}\",\n  \"password\": \"clave-equivocada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401 Unauthorized\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"El error llega en formato ProblemDetail (RFC 7807)\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.have.property(\"title\");",
+                  "  pm.expect(b).to.have.property(\"detail\");",
+                  "  pm.expect(b).to.have.property(\"status\", pm.response.code);",
+                  "});",
+                  "pm.test(\"No revela si el correo existe\", () => pm.expect(pm.response.json().title).to.eql(\"Credenciales inválidas\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A2 · Login con correo mal formado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"no-es-un-correo\",\n  \"password\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Señala los campos inválidos\", () => {",
+                  "  const e = pm.response.json().errores;",
+                  "  pm.expect(e).to.have.property(\"email\");",
+                  "  pm.expect(e).to.have.property(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A3 · Login correcto (administrador)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailAdmin}}\",\n  \"password\": \"{{claveDemo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Devuelve token y perfil con su empresa\", () => {",
+                  "  pm.expect(b.token).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(b.expiraEnSegundos).to.eql(28800);",
+                  "  pm.expect(b.usuario.empresa).to.have.property(\"razonSocial\");",
+                  "});",
+                  "pm.collectionVariables.set(\"token\", b.token);",
+                  "// Sufijo para que la colección se pueda ejecutar varias veces sin choques",
+                  "pm.collectionVariables.set(\"sufijo\", String(Date.now() % 1000000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A4 · Login del cajero",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailCajero}}\",\n  \"password\": \"{{claveDemo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"tokenCajero\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A5 · Usuario autenticado (/yo)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/auth/yo",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "auth",
+                "yo"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Identifica al usuario y su empresa\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.empresaId).to.be.a(\"number\");",
+                  "  pm.expect(b.superadmin).to.eql(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A6 · Petición sin token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/auth/yo",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "auth",
+                "yo"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 401 Unauthorized\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "A7 · Menú según rol y permisos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/me/menu",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "me",
+                "menu"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Devuelve grupos con módulos y permisos\", () => {",
+                  "  const g = pm.response.json();",
+                  "  pm.expect(g).to.be.an(\"array\").and.not.empty;",
+                  "  pm.expect(g[0].modulos[0]).to.have.property(\"permisos\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2 · Categorías",
+      "description": "",
+      "item": [
+        {
+          "name": "C1 · Crear categoría",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/categorias",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "categorias"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Galletas Postman {{sufijo}}\",\n  \"descripcion\": \"Categoría de prueba\",\n  \"color\": \"#10b981\",\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Devuelve la categoría con su id\", () => pm.expect(b.id).to.be.a(\"number\"));",
+                  "pm.collectionVariables.set(\"categoriaId\", b.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C2 · Crear categoría con nombre repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/categorias",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "categorias"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"GALLETAS POSTMAN {{sufijo}}\",\n  \"color\": \"#10b981\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422 Unprocessable Entity\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"El error llega en formato ProblemDetail (RFC 7807)\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.have.property(\"title\");",
+                  "  pm.expect(b).to.have.property(\"detail\");",
+                  "  pm.expect(b).to.have.property(\"status\", pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C3 · Crear categoría con color inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/categorias",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "categorias"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Color raro {{sufijo}}\",\n  \"color\": \"red; background:url(x)\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Marca el campo color\", () => pm.expect(pm.response.json().errores).to.have.property(\"color\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C4 · Listar categorías con búsqueda",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/categorias?texto=postman&pagina=0&tamano=10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "categorias"
+              ],
+              "query": [
+                {
+                  "key": "texto",
+                  "value": "postman"
+                },
+                {
+                  "key": "pagina",
+                  "value": "0"
+                },
+                {
+                  "key": "tamano",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Página con contenido y total\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.content).to.be.an(\"array\");",
+                  "  pm.expect(b.content[0]).to.have.property(\"productos\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C5 · Obtener categoría",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/categorias/{{categoriaId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "categorias",
+                "{{categoriaId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C6 · Editar categoría",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/categorias/{{categoriaId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "categorias",
+                "{{categoriaId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Galletas Postman {{sufijo}}\",\n  \"descripcion\": \"Descripción corregida\",\n  \"color\": \"#0ea5e9\",\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Guarda el cambio\", () => pm.expect(pm.response.json().color).to.eql(\"#0ea5e9\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C7 · Obtener categoría inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/categorias/999999",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "categorias",
+                "999999"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404 Not Found\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"El error llega en formato ProblemDetail (RFC 7807)\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.have.property(\"title\");",
+                  "  pm.expect(b).to.have.property(\"detail\");",
+                  "  pm.expect(b).to.have.property(\"status\", pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "C8 · El cajero no accede a categorías",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/categorias",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "categorias"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCajero}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403 Forbidden\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"El error llega en formato ProblemDetail (RFC 7807)\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.have.property(\"title\");",
+                  "  pm.expect(b).to.have.property(\"detail\");",
+                  "  pm.expect(b).to.have.property(\"status\", pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3 · Productos",
+      "description": "",
+      "item": [
+        {
+          "name": "P1 · Crear producto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/productos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"PM{{sufijo}}\",\n  \"codigoBarras\": \"7750{{sufijo}}\",\n  \"nombre\": \"Galletas de vainilla 6 un. (Postman)\",\n  \"descripcion\": \"Producto creado por la colección de pruebas\",\n  \"categoriaId\": {{categoriaId}},\n  \"precioCompra\": 1.2,\n  \"precioVenta\": 2.0,\n  \"stockMinimo\": 10,\n  \"tipoAfectacionIgv\": \"10\",\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Queda en la categoría indicada\", () => pm.expect(b.categoriaId).to.eql(Number(pm.collectionVariables.get(\"categoriaId\"))));",
+                  "pm.collectionVariables.set(\"productoId\", b.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P2 · Crear producto con código repetido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/productos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"PM{{sufijo}}\",\n  \"codigoBarras\": null,\n  \"nombre\": \"Galletas de vainilla 6 un. (Postman)\",\n  \"descripcion\": \"Producto creado por la colección de pruebas\",\n  \"categoriaId\": {{categoriaId}},\n  \"precioCompra\": 1.2,\n  \"precioVenta\": 2.0,\n  \"stockMinimo\": 10,\n  \"tipoAfectacionIgv\": \"10\",\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422 Unprocessable Entity\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"El error llega en formato ProblemDetail (RFC 7807)\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.have.property(\"title\");",
+                  "  pm.expect(b).to.have.property(\"detail\");",
+                  "  pm.expect(b).to.have.property(\"status\", pm.response.code);",
+                  "});",
+                  "pm.test(\"Explica el motivo\", () => pm.expect(pm.response.json().detail).to.include(\"Ya existe\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P3 · Crear producto con datos inválidos",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/productos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"\",\n  \"codigoBarras\": null,\n  \"nombre\": \"\",\n  \"descripcion\": \"Producto creado por la colección de pruebas\",\n  \"categoriaId\": {{categoriaId}},\n  \"precioCompra\": -5,\n  \"precioVenta\": 2.0,\n  \"stockMinimo\": 10,\n  \"tipoAfectacionIgv\": \"10\",\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Devuelve el error de cada campo\", () => {",
+                  "  const e = pm.response.json().errores;",
+                  "  pm.expect(e).to.have.all.keys(\"codigo\", \"nombre\", \"precioCompra\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P4 · Crear producto con afectación de IGV fuera del catálogo SUNAT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/productos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"IGV{{sufijo}}\",\n  \"codigoBarras\": null,\n  \"nombre\": \"Galletas de vainilla 6 un. (Postman)\",\n  \"descripcion\": \"Producto creado por la colección de pruebas\",\n  \"categoriaId\": {{categoriaId}},\n  \"precioCompra\": 1.2,\n  \"precioVenta\": 2.0,\n  \"stockMinimo\": 10,\n  \"tipoAfectacionIgv\": \"99\",\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Marca tipoAfectacionIgv\", () => pm.expect(pm.response.json().errores).to.have.property(\"tipoAfectacionIgv\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P5 · Listar productos con filtros y orden",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/productos?texto=postman&categoriaId={{categoriaId}}&activos=true&pagina=0&tamano=20&ordenarPor=precioVenta&direccion=desc",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "productos"
+              ],
+              "query": [
+                {
+                  "key": "texto",
+                  "value": "postman"
+                },
+                {
+                  "key": "categoriaId",
+                  "value": "{{categoriaId}}"
+                },
+                {
+                  "key": "activos",
+                  "value": "true"
+                },
+                {
+                  "key": "pagina",
+                  "value": "0"
+                },
+                {
+                  "key": "tamano",
+                  "value": "20"
+                },
+                {
+                  "key": "ordenarPor",
+                  "value": "precioVenta"
+                },
+                {
+                  "key": "direccion",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Encuentra el producto creado, con su stock\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.totalElements).to.eql(1);",
+                  "  pm.expect(b.content[0]).to.have.property(\"stock\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P6 · Obtener producto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/productos/{{productoId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "productos",
+                "{{productoId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P7 · Editar producto (nuevo precio de venta)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/productos/{{productoId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "productos",
+                "{{productoId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"PM{{sufijo}}\",\n  \"codigoBarras\": \"7750{{sufijo}}\",\n  \"nombre\": \"Galletas de vainilla 6 un. (Postman)\",\n  \"descripcion\": \"Producto creado por la colección de pruebas\",\n  \"categoriaId\": {{categoriaId}},\n  \"precioCompra\": 1.2,\n  \"precioVenta\": 2.5,\n  \"stockMinimo\": 10,\n  \"tipoAfectacionIgv\": \"10\",\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Guarda el nuevo precio\", () => pm.expect(pm.response.json().precioVenta).to.eql(2.5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P8 · Intentar cambiar el código del producto",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/productos/{{productoId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "productos",
+                "{{productoId}}"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"OTRO{{sufijo}}\",\n  \"codigoBarras\": \"7750{{sufijo}}\",\n  \"nombre\": \"Galletas de vainilla 6 un. (Postman)\",\n  \"descripcion\": \"Producto creado por la colección de pruebas\",\n  \"categoriaId\": {{categoriaId}},\n  \"precioCompra\": 1.2,\n  \"precioVenta\": 2.0,\n  \"stockMinimo\": 10,\n  \"tipoAfectacionIgv\": \"10\",\n  \"activo\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422 Unprocessable Entity\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"El error llega en formato ProblemDetail (RFC 7807)\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.have.property(\"title\");",
+                  "  pm.expect(b).to.have.property(\"detail\");",
+                  "  pm.expect(b).to.have.property(\"status\", pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P9 · Obtener producto inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/productos/999999",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "productos",
+                "999999"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404 Not Found\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"El error llega en formato ProblemDetail (RFC 7807)\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.have.property(\"title\");",
+                  "  pm.expect(b).to.have.property(\"detail\");",
+                  "  pm.expect(b).to.have.property(\"status\", pm.response.code);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P10 · Unidades de medida",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/productos/unidades",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "productos",
+                "unidades"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Trae el código SUNAT de cada unidad\", () => pm.expect(pm.response.json()[0]).to.have.property(\"codigoSunat\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "P11 · El cajero no accede al catálogo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/productos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "productos"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCajero}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4 · Ajustes de inventario",
+      "description": "",
+      "item": [
+        {
+          "name": "J1 · Entrada de 50 unidades",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/ajustes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "ajustes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ENTRADA\",\n  \"productoId\": {{productoId}},\n  \"cantidad\": 50,\n  \"motivo\": \"Carga inicial\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Stock de 0 a 50\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.stockAnterior).to.eql(0);",
+                  "  pm.expect(b.stockNuevo).to.eql(50);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J2 · Salida de 10 unidades (merma)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/ajustes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "ajustes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"SALIDA\",\n  \"productoId\": {{productoId}},\n  \"cantidad\": 10,\n  \"motivo\": \"Paquetes rotos\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Stock de 50 a 40\", () => pm.expect(pm.response.json().stockNuevo).to.eql(40));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J3 · Conteo físico: se cuentan 37",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/ajustes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "ajustes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"CONTEO\",\n  \"productoId\": {{productoId}},\n  \"cantidad\": 37,\n  \"motivo\": \"Conteo físico\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"El servidor calcula la diferencia (-3)\", () => pm.expect(pm.response.json().diferencia).to.eql(-3));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J4 · Conteo que coincide con el sistema",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/ajustes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "ajustes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"CONTEO\",\n  \"productoId\": {{productoId}},\n  \"cantidad\": 37,\n  \"motivo\": \"Recuento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422 Unprocessable Entity\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"No genera un movimiento vacío\", () => pm.expect(pm.response.json().detail).to.include(\"coincide\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J5 · Salida mayor que el stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/ajustes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "ajustes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"SALIDA\",\n  \"productoId\": {{productoId}},\n  \"cantidad\": 1000,\n  \"motivo\": \"Prueba de negativo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422 Unprocessable Entity\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Informa cuánto hay\", () => pm.expect(pm.response.json().detail).to.include(\"No hay stock suficiente\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J6 · Ajuste sin motivo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/ajustes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "ajustes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ENTRADA\",\n  \"productoId\": {{productoId}},\n  \"cantidad\": 5,\n  \"motivo\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 400 Bad Request\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Exige el motivo\", () => pm.expect(pm.response.json().errores).to.have.property(\"motivo\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J7 · Ajuste de un producto inexistente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/ajustes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "ajustes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ENTRADA\",\n  \"productoId\": 999999,\n  \"cantidad\": 5,\n  \"motivo\": \"Prueba\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J8 · El cajero no puede ajustar inventario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/ajustes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "ajustes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ENTRADA\",\n  \"productoId\": {{productoId}},\n  \"cantidad\": 1000,\n  \"motivo\": \"Intento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCajero}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "J9 · Historial de ajustes del producto",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/ajustes?productoId={{productoId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "ajustes"
+              ],
+              "query": [
+                {
+                  "key": "productoId",
+                  "value": "{{productoId}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Tres movimientos, el más reciente primero\", () => {",
+                  "  const c = pm.response.json().content;",
+                  "  pm.expect(c.length).to.eql(3);",
+                  "  pm.expect(c[0].stockNuevo).to.eql(37);",
+                  "  pm.expect(c[0].usuario).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5 · Kardex",
+      "description": "",
+      "item": [
+        {
+          "name": "K1 · Orígenes de movimiento",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/kardex/origenes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "kardex",
+                "origenes"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Incluye los ajustes\", () => pm.expect(pm.response.json().map(o => o.valor)).to.include(\"ajuste\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K2 · Kardex del producto en el día",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/kardex?productoId={{productoId}}&origen=ajuste&desde={{hoy}}&hasta={{hoy}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "kardex"
+              ],
+              "query": [
+                {
+                  "key": "productoId",
+                  "value": "{{productoId}}"
+                },
+                {
+                  "key": "origen",
+                  "value": "ajuste"
+                },
+                {
+                  "key": "desde",
+                  "value": "{{hoy}}"
+                },
+                {
+                  "key": "hasta",
+                  "value": "{{hoy}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Fecha de hoy en Lima (UTC-5), formato AAAA-MM-DD",
+                  "const hoy = new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set(\"hoy\", hoy);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Cada línea explica de dónde a dónde fue el stock\", () => {",
+                  "  const c = pm.response.json().content;",
+                  "  pm.expect(c.length).to.eql(3);",
+                  "  c.forEach(m => pm.expect([\"entrada\", \"salida\"]).to.include(m.tipo));",
+                  "  pm.expect(c[c.length - 1].stockAnterior).to.eql(0);",
+                  "  pm.expect(c[0].stockNuevo).to.eql(37);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "K3 · El cajero no ve el kardex",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/kardex",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "kardex"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCajero}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 403 Forbidden\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6 · Tablero",
+      "description": "",
+      "item": [
+        {
+          "name": "D1 · Resumen del tablero",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/dashboard",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "dashboard"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Trae indicadores y lista de reposición\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.include.keys(\"productos\", \"porReponer\", \"valorCompra\", \"reposicion\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "7 · Bajas lógicas",
+      "description": "",
+      "item": [
+        {
+          "name": "B1 · Dar de baja una categoría con productos",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/categorias/{{categoriaId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "categorias",
+                "{{categoriaId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422 Unprocessable Entity\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"Indica cuántos productos la usan\", () => pm.expect(pm.response.json().detail).to.include(\"1 producto\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B2 · Dar de baja el producto",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/productos/{{productoId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "productos",
+                "{{productoId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B3 · El producto dado de baja ya no se encuentra",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/productos/{{productoId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "productos",
+                "{{productoId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 404 Not Found\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "B4 · Dar de baja la categoría ya vacía",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/categorias/{{categoriaId}}",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "categorias",
+                "{{categoriaId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

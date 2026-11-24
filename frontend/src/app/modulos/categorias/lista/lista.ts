@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { mensajeDeCarga } from '../../../core/ui/mensajes';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -66,8 +67,8 @@ export class ListaCategorias {
         this.total.set(resultado.totalElements);
         this.cargando.set(false);
       },
-      error: () => {
-        this.error.set('No se pudo cargar el listado. Reintenta en un momento.');
+      error: (e: HttpErrorResponse) => {
+        this.error.set(mensajeDeCarga(e, 'el listado de categorías'));
         this.cargando.set(false);
       },
     });

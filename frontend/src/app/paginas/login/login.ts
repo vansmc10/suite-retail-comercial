@@ -62,7 +62,7 @@ export class Login {
 
   private mensajeDeError(e: HttpErrorResponse): string {
     if (e.status === 0) {
-      return 'No se pudo contactar al servidor. ¿Está encendido el backend?';
+      return 'No se pudo contactar al servidor. Intenta de nuevo en unos minutos.';
     }
     const problema = e.error as ProblemDetail | undefined;
     return problema?.detail ?? 'No se pudo iniciar sesión. Inténtalo de nuevo.';

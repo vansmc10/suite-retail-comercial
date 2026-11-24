@@ -1,3 +1,5 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { mensajeDeCarga } from '../../core/ui/mensajes';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -58,12 +60,18 @@ export class Kardex {
   protected readonly rangoHasta = computed(() =>
     Math.min((this.pagina() + 1) * this.TAMANO, this.total()));
 
-  protected readonly hayFiltros = computed(() =>
-    !!this.origen || !!this.desde || !!this.hasta || this.producto() !== null);
+  // origen, desde y hasta son propiedades enlazadas con ngModel, no señales:
+  // un computed() que las lea se evalúa una sola vez y no vuelve a cambiar.
+  // Por eso estas dos comprobaciones son métodos, que se recalculan en cada
+  // detección de cambios.
+  protected hayFiltros(): boolean {
+    return !!this.origen || !!this.desde || !!this.hasta || this.producto() !== null;
+  }
 
   /** El rango está al revés: se avisa en vez de devolver una lista vacía. */
-  protected readonly rangoInvertido = computed(() =>
-    !!this.desde && !!this.hasta && this.desde > this.hasta);
+  protected rangoInvertido(): boolean {
+    return !!this.desde && !!this.hasta && this.desde > this.hasta;
+  }
 
   constructor() {
     this.api.origenes().subscribe({
@@ -149,8 +157,8 @@ export class Kardex {
         this.pagina.set(r.number);
         this.cargando.set(false);
       },
-      error: () => {
-        this.error.set('No se pudo cargar el kardex. Reintenta en un momento.');
+      error: (e: HttpErrorResponse) => {
+        this.error.set(mensajeDeCarga(e, 'el kardex'));
         this.cargando.set(false);
       },
     });

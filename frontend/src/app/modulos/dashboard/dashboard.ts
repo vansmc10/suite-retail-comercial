@@ -1,3 +1,5 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { mensajeDeCarga } from '../../core/ui/mensajes';
 import { Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -82,8 +84,8 @@ export class Dashboard {
         this.datos.set(d);
         this.cargando.set(false);
       },
-      error: () => {
-        this.error.set('No se pudo cargar el resumen. Reintenta en un momento.');
+      error: (e: HttpErrorResponse) => {
+        this.error.set(mensajeDeCarga(e, 'el resumen'));
         this.cargando.set(false);
       },
     });

@@ -1,3 +1,5 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { mensajeDeCarga } from '../../../core/ui/mensajes';
 import { Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -131,8 +133,8 @@ export class ListaProductos {
         this.pagina.set(resultado.number);
         this.cargando.set(false);
       },
-      error: () => {
-        this.error.set('No se pudo cargar el listado. Reintenta en un momento.');
+      error: (e: HttpErrorResponse) => {
+        this.error.set(mensajeDeCarga(e, 'el listado de productos'));
         this.cargando.set(false);
       },
     });

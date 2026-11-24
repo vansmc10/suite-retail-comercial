@@ -148,6 +148,8 @@
   <div class="vacio">
     @if (cargando()) {
       <span>Cargando…</span>
+    } @else if (error()) {
+      <span>No hay datos para mostrar.</span>
     } @else if (rangoInvertido()) {
       <strong>Rango de fechas inválido</strong>
       <span>Corrige las fechas para ver movimientos.</span>

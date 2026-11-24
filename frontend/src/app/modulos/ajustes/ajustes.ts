@@ -1,4 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
+import { mensajeDeCarga } from '../../core/ui/mensajes';
 import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -302,8 +303,8 @@ export class Ajustes {
         this.total.set(resultado.totalElements);
         this.cargandoHistorial.set(false);
       },
-      error: () => {
-        this.error.set('No se pudo cargar el historial.');
+      error: (e: HttpErrorResponse) => {
+        this.error.set(mensajeDeCarga(e, 'el historial de ajustes'));
         this.cargandoHistorial.set(false);
       },
     });

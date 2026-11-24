@@ -72,6 +72,8 @@
     <div class="vacio">
       @if (cargando()) {
         <span>Cargando…</span>
+      } @else if (error()) {
+        <span>No hay datos para mostrar.</span>
       } @else if (texto) {
         <strong>Ninguna categoría coincide</strong>
         <span>Prueba con otro texto.</span>

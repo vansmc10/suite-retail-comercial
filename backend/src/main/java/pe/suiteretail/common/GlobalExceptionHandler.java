@@ -5,10 +5,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import pe.suiteretail.security.CredencialesInvalidasException;
 
 import java.net.URI;
@@ -59,6 +61,40 @@ public class GlobalExceptionHandler {
                 "Revisa los campos marcados.", req);
         problema.setProperty("errores", errores);
         return problema;
+    }
+
+    /**
+     * Un parámetro de la ruta o de la consulta con un tipo que no corresponde:
+     * {@code /api/productos/abc}, {@code ?desde=ayer}, {@code ?categoriaId=xx}.
+     * Es un error del cliente (400), no del servidor.
+     */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ProblemDetail tipoInvalido(MethodArgumentTypeMismatchException e, HttpServletRequest req) {
+        // Se describe el formato esperado en palabras: el nombre de la clase
+        // Java (Long, LocalDate…) es un detalle interno que no debe salir.
+        Class<?> tipo = e.getRequiredType();
+        String esperado;
+        if (tipo != null && Number.class.isAssignableFrom(tipo) || tipo == long.class || tipo == int.class) {
+            esperado = "un número";
+        } else if (tipo != null && java.time.temporal.Temporal.class.isAssignableFrom(tipo)) {
+            esperado = "una fecha con formato AAAA-MM-DD";
+        } else if (tipo == Boolean.class || tipo == boolean.class) {
+            esperado = "true o false";
+        } else {
+            esperado = "otro formato";
+        }
+        return construir(HttpStatus.BAD_REQUEST, "Parámetro inválido",
+                "El valor de '" + e.getName() + "' no es válido: se esperaba " + esperado + ".", req);
+    }
+
+    /**
+     * El cuerpo no se pudo leer: JSON mal formado o un valor que no encaja en
+     * el campo, como un tipo de ajuste que no existe. También es un 400.
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ProblemDetail cuerpoIlegible(HttpMessageNotReadableException e, HttpServletRequest req) {
+        return construir(HttpStatus.BAD_REQUEST, "Datos inválidos",
+                "El cuerpo de la petición no es un JSON válido o algún campo tiene un valor no permitido.", req);
     }
 
     /** Red de seguridad: nunca se filtra el detalle interno al cliente. */

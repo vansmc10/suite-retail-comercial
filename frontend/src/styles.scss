@@ -10,13 +10,15 @@
   /* Marca de la empresa. Se usa con cuentagotas: acción principal y
      opción activa del menú. Si el verde está en todas partes, deja de
      señalar nada. */
-  --color-marca: #0f9d6e;
-  --color-marca-oscuro: #0b7a56;
+  // Tonos con contraste WCAG AA (≥ 4,5:1) para texto blanco sobre la marca
+  // y para texto de marca sobre fondos claros.
+  --color-marca: #0b7f5a;
+  --color-marca-oscuro: #096a4b;
   --color-marca-suave: #e9f7f1;
 
   --texto: #16211c;
   --texto-medio: #4a5a53;
-  --texto-suave: #78877f;
+  --texto-suave: #62716a; // 5,1:1 sobre blanco (mínimo WCAG AA: 4,5:1)
   --borde: #e3e8e5;
   --borde-fuerte: #cfd8d3;
   --fondo: #f6f8f7;

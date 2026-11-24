@@ -124,6 +124,8 @@
           <td colspan="7" class="vacio">
             @if (cargando()) {
               <span>Cargando…</span>
+            } @else if (error()) {
+              <span>No hay datos para mostrar.</span>
             } @else if (soloBajoMinimo) {
               <strong>Nada por reponer</strong>
               <span>Todos los productos están por encima de su stock mínimo.</span>

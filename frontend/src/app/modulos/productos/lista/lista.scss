@@ -185,9 +185,8 @@
 .moneda {
   color: var(--texto-suave);
   font-weight: 400;
-  // Visible pero por detrás del nombre de la columna: dice la unidad,
-  // no compite con el encabezado.
-  opacity: 0.75;
+  // Por detrás del nombre de la columna gracias al peso, no a la opacidad:
+  // bajar la opacidad lo dejaba por debajo del contraste mínimo.
 }
 
 .col-codigo   { width: 1%; white-space: nowrap; }

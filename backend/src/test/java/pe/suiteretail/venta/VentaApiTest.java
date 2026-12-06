@@ -376,6 +376,33 @@ class VentaApiTest extends PruebaIntegracion {
     }
 
     @Test
+    @DisplayName("El cajero ve en el listado las ventas de su empresa")
+    void elCajeroVeElListado() throws Exception {
+        int id = producto("10", "9.00", 10);
+        String creada = mvc.perform(post("/api/ventas").header("Authorization", token)
+                        .contentType(MediaType.APPLICATION_JSON).content(venta(id, "1", "")))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        int idVenta = JsonPath.read(creada, "$.id");
+        String cajero = Sesiones.tokenDe(mvc, Sesiones.CAJERO, Sesiones.CLAVE_DEMO);
+
+        String listado = mvc.perform(get("/api/ventas?pagina=0&tamano=100")
+                        .header("Authorization", cajero))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        List<Integer> ids = JsonPath.read(listado, "$.content[*].id");
+        Assertions.assertTrue(ids.contains(idVenta),
+                "El cajero debe ver la venta registrada por el administrador");
+
+        mvc.perform(get("/api/ventas/" + idVenta).header("Authorization", cajero))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(idVenta));
+
+        mvc.perform(get("/api/clientes/opciones").header("Authorization", cajero))
+                .andExpect(status().isOk());
+    }
+
+    @Test
     @DisplayName("El correlativo avanza dentro de su serie")
     void elCorrelativoAvanza() throws Exception {
         int id = producto("10", "9.00", 10);

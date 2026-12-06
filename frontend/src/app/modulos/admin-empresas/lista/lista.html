@@ -1,0 +1,115 @@
+<header class="cabecera">
+  <div>
+    <h1>Empresas cliente</h1>
+    <p class="resumen">
+      @if (cargado()) {
+        <span class="cifra">{{ empresas().length }}</span>
+        {{ empresas().length === 1 ? 'empresa' : 'empresas' }}
+      } @else if (cargando()) {
+        Cargando…
+      } @else {
+        Conteo no disponible
+      }
+    </p>
+  </div>
+
+  <a routerLink="/admin/empresas/nueva" class="boton boton--principal">Nueva empresa</a>
+</header>
+
+<section class="filtros">
+  <input
+    type="search"
+    placeholder="Buscar por nombre, razón social o RUC"
+    [(ngModel)]="texto"
+    (input)="alEscribir()"
+    class="campo campo--busqueda"
+    aria-label="Buscar empresas" />
+
+  <button type="button" class="alternar"
+          [class.alternar--activo]="soloActivas()"
+          [attr.aria-pressed]="soloActivas()"
+          (click)="alternarActivas()">Solo activas</button>
+
+  @if (texto || soloActivas()) {
+    <button type="button" class="enlace" (click)="limpiar()">Quitar filtros</button>
+  }
+</section>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (empresas().length > 0) {
+  <div class="panel" [class.panel--cargando]="cargando()">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th scope="col">Empresa</th>
+          <th scope="col" class="col-documento">RUC</th>
+          <th scope="col">Rubro y plan</th>
+          <th scope="col" class="derecha">Usuarios</th>
+          <th scope="col">Vence</th>
+          <th scope="col" class="col-acciones"><span class="oculto">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (e of empresas(); track e.id) {
+          <tr class="fila--pulsable" [class.fila--inactiva]="!e.activo" (click)="abrir(e)">
+            <td>
+              <span class="nombre">{{ nombre(e) }}</span>
+              @if (!e.activo) { <span class="marca">Desactivada</span> }
+              <small>{{ e.razonSocial }}</small>
+            </td>
+
+            <td class="col-documento">
+              @if (e.ruc) {
+                <span class="codigo">{{ e.ruc }}</span>
+              } @else {
+                <span class="apagado">Sin RUC</span>
+              }
+            </td>
+
+            <td>
+              {{ e.rubro }}
+              <small>{{ e.plan ?? 'Sin plan' }}</small>
+            </td>
+
+            <td class="derecha cifra">{{ e.usuarios }}</td>
+
+            <!-- Una suscripción vencida es lo único que pide atención en esta
+                 tabla: el login ya la rechaza, y el cliente va a llamar. -->
+            <td>
+              @if (e.fechaVencimiento) {
+                <span [class.vencida]="e.suscripcionVencida">{{ fecha(e.fechaVencimiento) }}</span>
+                @if (e.suscripcionVencida) { <small class="vencida">Vencida</small> }
+              } @else {
+                <span class="apagado">Sin vencimiento</span>
+              }
+            </td>
+
+            <td class="col-acciones">
+              <button type="button" class="baja" [class.baja--reactivar]="!e.activo"
+                      (click)="alternarEstado(e, $event)"
+                      [attr.aria-label]="(e.activo ? 'Desactivar ' : 'Activar ') + nombre(e)">
+                {{ e.activo ? 'Desactivar' : 'Activar' }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+} @else {
+  <div class="vacio">
+    @if (cargando()) {
+      <span>Cargando…</span>
+    } @else if (texto || soloActivas()) {
+      <strong>Ninguna empresa coincide</strong>
+      <span>Prueba con otro texto o quita los filtros.</span>
+    } @else if (cargado()) {
+      <strong>Todavía no hay empresas cliente</strong>
+      <span>Da de alta el primer negocio con su administrador: podrá entrar en el acto.</span>
+      <a routerLink="/admin/empresas/nueva" class="boton boton--principal">Nueva empresa</a>
+    }
+  </div>
+}

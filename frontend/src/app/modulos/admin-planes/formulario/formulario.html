@@ -1,0 +1,113 @@
+<header class="cabecera">
+  <a routerLink="/admin/planes" class="volver">Planes</a>
+  <h1>{{ esNuevo ? 'Nuevo plan' : 'Editar plan' }}</h1>
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p class="aviso">Cargando…</p>
+} @else {
+  <form [formGroup]="formulario" (ngSubmit)="guardar()" class="formulario">
+
+    <section class="bloque">
+      <p class="rotulo">Datos del plan</p>
+
+      <div class="campos">
+        <label class="campo">
+          <span>Nombre</span>
+          <input type="text" formControlName="nombre" autocomplete="off" />
+          @if (invalido('nombre')) {
+            <small class="yerro">Escribe el nombre del plan.</small>
+          }
+        </label>
+        <label class="campo campo--tipo">
+          <span>Slug</span>
+          <input type="text" formControlName="slug" autocomplete="off" />
+          @if (invalido('slug')) {
+            <small class="yerro">Minúsculas y números, sin espacios ni tildes.</small>
+          } @else {
+            <small class="ayuda">{{ esNuevo ? 'Identificador interno. No cambia después.' : 'No cambia.' }}</small>
+          }
+        </label>
+      </div>
+
+      <div class="campos">
+        <label class="campo">
+          <span>Precio (S/)</span>
+          <input type="number" formControlName="precio" min="0" step="0.01" />
+          @if (invalido('precio')) {
+            <small class="yerro">El precio no puede ser negativo.</small>
+          }
+        </label>
+        <label class="campo">
+          <span>Ciclo de cobro</span>
+          <select formControlName="ciclo">
+            @for (c of ciclos; track c.valor) {
+              <option [value]="c.valor">{{ c.nombre }}</option>
+            }
+          </select>
+          <small class="ayuda">El precio es por ciclo: un plan anual guarda el precio del año.</small>
+        </label>
+      </div>
+
+      <div class="campos">
+        <label class="campo">
+          <span>Máximo de usuarios</span>
+          <input type="number" formControlName="maxUsuarios" min="1" step="1" />
+          <small class="ayuda">Vacío: usuarios ilimitados.</small>
+        </label>
+        <label class="campo campo--tipo">
+          <span>Orden</span>
+          <input type="number" formControlName="orden" min="0" step="1" />
+          <small class="ayuda">Posición de la tarjeta.</small>
+        </label>
+      </div>
+
+      <label class="campo">
+        <span>Descripción</span>
+        <input type="text" formControlName="descripcion" autocomplete="off" />
+      </label>
+
+      <label class="interruptor">
+        <input type="checkbox" formControlName="activo" />
+        <span>
+          <strong>Plan activo</strong>
+          <small>Un plan inactivo no se ofrece a clientes nuevos; quien ya lo tiene lo conserva.</small>
+        </span>
+      </label>
+    </section>
+
+    <section class="bloque">
+      <div class="rotulo-con-acciones">
+        <p class="rotulo">Módulos incluidos · {{ marcados().size }} de {{ totalModulos() }}</p>
+        <div>
+          <button type="button" class="enlace" (click)="todos()">Todos</button>
+          <button type="button" class="enlace" (click)="ninguno()">Ninguno</button>
+        </div>
+      </div>
+
+      @for (g of grupos(); track g.nombre) {
+        <fieldset class="grupo">
+          <legend>{{ g.nombre }}</legend>
+          @for (m of g.modulos; track m.slug) {
+            <label class="casilla">
+              <input type="checkbox" [checked]="marcados().has(m.slug)" (change)="alternar(m.slug)" />
+              <span>{{ m.nombre }}</span>
+              @if (!m.nucleo) { <small>opcional</small> }
+            </label>
+          }
+        </fieldset>
+      }
+    </section>
+
+    <div class="acciones">
+      <button type="submit" class="boton boton--principal" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando…' : (esNuevo ? 'Crear plan' : 'Guardar cambios') }}
+      </button>
+      <a routerLink="/admin/planes" class="boton boton--sutil">Cancelar</a>
+    </div>
+  </form>
+}

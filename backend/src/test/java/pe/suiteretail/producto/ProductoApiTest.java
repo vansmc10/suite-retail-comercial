@@ -141,7 +141,7 @@ class ProductoApiTest extends PruebaIntegracion {
                         .header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(producto("P001", "Duplicado", "1.00", "2.00", "10")))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isUnprocessableContent());
     }
 
     @Test
@@ -188,7 +188,7 @@ class ProductoApiTest extends PruebaIntegracion {
                         .header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(producto("OTRO-CODIGO", "Para intentar renombrar", "1.00", "2.00", "10")))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isUnprocessableContent());
 
         mvc.perform(delete("/api/productos/" + id).header("Authorization", token))
                 .andExpect(status().isNoContent());

@@ -179,7 +179,7 @@ class VentaApiTest extends PruebaIntegracion {
                         .content("""
                                  {"lineas":[{"productoId":%d,"cantidad":1,"descuento":20.00}]}
                                  """.formatted(id)))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("mayor que su importe")));
     }
 
@@ -210,7 +210,7 @@ class VentaApiTest extends PruebaIntegracion {
         mvc.perform(post("/api/ventas").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(venta(id, "1", "\"tipoComprobante\":\"factura\",")))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("RUC")));
 
         // Con cliente, pero con DNI.
@@ -229,7 +229,7 @@ class VentaApiTest extends PruebaIntegracion {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(venta(id, "1",
                                 "\"tipoComprobante\":\"factura\",\"clienteId\":" + idDni + ",")))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("no tiene RUC")));
     }
 
@@ -344,7 +344,7 @@ class VentaApiTest extends PruebaIntegracion {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(venta(id, "2",
                             "\"metodoPago\":\"efectivo\",\"montoRecibido\":5.00,")))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("menor que el total")));
     }
 
@@ -356,7 +356,7 @@ class VentaApiTest extends PruebaIntegracion {
         mvc.perform(post("/api/ventas").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(venta(id, "5", "")))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("No hay stock")))
                 .andExpect(jsonPath("$.detail", containsString("Producto de venta")));
     }

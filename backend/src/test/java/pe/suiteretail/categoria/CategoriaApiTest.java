@@ -98,7 +98,7 @@ class CategoriaApiTest extends PruebaIntegracion {
                         .header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(categoria("bebidas", "#3b82f6")))
-                .andExpect(status().isUnprocessableEntity());
+                .andExpect(status().isUnprocessableContent());
     }
 
     @Test
@@ -131,7 +131,7 @@ class CategoriaApiTest extends PruebaIntegracion {
         // El mensaje dice cuántos productos son, porque es lo primero que
         // pregunta quien lo recibe: "¿cuántos tengo que mover?".
         mvc.perform(delete("/api/categorias/" + idAbarrotes).header("Authorization", token))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("5 productos")));
     }
 

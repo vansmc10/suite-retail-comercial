@@ -86,10 +86,16 @@ logging:
 
 ---
 # Perfil de producción: nada de secretos por defecto ni SQL en el log.
+# Las claves no tienen valor por defecto: si falta la variable de entorno la
+# aplicación no arranca (ver config/ComprobacionProduccion).
 spring:
   config:
     activate:
       on-profile: prod
+  datasource:
+    password: ${DB_CLAVE}
+  flyway:
+    password: ${DB_MIGRACION_CLAVE}
   jpa:
     properties:
       hibernate:
@@ -99,3 +105,7 @@ logging:
   level:
     pe.suiteretail: INFO
     org.hibernate.SQL: WARN
+
+app:
+  jwt:
+    secreto: ${JWT_SECRETO}

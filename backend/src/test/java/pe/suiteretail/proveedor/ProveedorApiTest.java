@@ -75,7 +75,7 @@ class ProveedorApiTest extends PruebaIntegracion {
         mvc.perform(post("/api/proveedores").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo("RUC", "12345678", "Bodega Pepe")))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("11 dígitos")));
     }
 
@@ -115,7 +115,7 @@ class ProveedorApiTest extends PruebaIntegracion {
         mvc.perform(post("/api/proveedores").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo("RUC", documento, "Otro nombre")))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("Importadora del Sur")));
     }
 

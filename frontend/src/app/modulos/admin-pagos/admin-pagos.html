@@ -1,0 +1,146 @@
+<header class="cabecera">
+  <h1>Pagos</h1>
+  <p class="resumen">
+    Los cobros de una suscripción se registran solos. Aquí se anota lo que entra por fuera.
+  </p>
+</header>
+
+@if (resumen(); as r) {
+  <section class="tarjetas" aria-label="Indicadores">
+    <div class="tarjeta">
+      <span>Cobrado este mes</span>
+      <strong class="cifra">S/ {{ r.cobradoMes | number:'1.2-2' }}</strong>
+    </div>
+    <div class="tarjeta">
+      <span>Total histórico</span>
+      <strong class="cifra">S/ {{ r.totalHistorico | number:'1.2-2' }}</strong>
+    </div>
+    <div class="tarjeta">
+      <span>Cobros registrados</span>
+      <strong class="cifra">{{ r.registros }}</strong>
+    </div>
+  </section>
+}
+
+<div class="columnas">
+  <form [formGroup]="formulario" (ngSubmit)="registrar()" class="panel formulario">
+    <h2>Registrar un pago</h2>
+
+    @if (errorFormulario()) {
+      <p class="aviso aviso--error" role="alert">{{ errorFormulario() }}</p>
+    }
+
+    <label class="campo">
+      <span>Empresa</span>
+      <select formControlName="empresaId" (change)="alElegirEmpresa()">
+        <option [value]="0" disabled>Elige la empresa que pagó</option>
+        @for (e of empresas(); track e.id) {
+          <option [value]="e.id">{{ e.nombreComercial ?? e.razonSocial }} ({{ e.plan ?? 'sin plan' }})</option>
+        }
+      </select>
+      @if (invalido('empresaId')) { <small class="yerro">Elige la empresa.</small> }
+    </label>
+
+    <div class="campos">
+      <label class="campo">
+        <span>Monto (S/)</span>
+        <input type="number" formControlName="monto" min="0.01" step="0.01" />
+        @if (invalido('monto')) {
+          <small class="yerro">Mayor que cero.</small>
+        } @else {
+          <small class="ayuda">Se propone el precio mensual de su plan.</small>
+        }
+      </label>
+      <label class="campo">
+        <span>Periodo</span>
+        <input type="month" formControlName="periodo" />
+        @if (invalido('periodo')) { <small class="yerro">Año y mes, por ejemplo 2026-07.</small> }
+      </label>
+    </div>
+
+    <div class="campos">
+      <label class="campo">
+        <span>Método</span>
+        <select formControlName="metodoPago">
+          @for (m of metodos; track m.valor) {
+            <option [value]="m.valor">{{ m.nombre }}</option>
+          }
+        </select>
+      </label>
+      <label class="campo">
+        <span>Fecha del cobro</span>
+        <input type="date" formControlName="fecha" />
+      </label>
+    </div>
+
+    <label class="campo">
+      <span>Nota</span>
+      <input type="text" formControlName="nota" placeholder="Por ejemplo: Op. 88123 Interbank" />
+    </label>
+
+    <button type="submit" class="boton boton--principal" [disabled]="guardando()">
+      {{ guardando() ? 'Registrando…' : 'Registrar pago' }}
+    </button>
+  </form>
+
+  <section class="historial">
+    <div class="filtros">
+      <h2>Historial</h2>
+      <label>
+        <span class="oculto">Periodo</span>
+        <input type="month" [(ngModel)]="periodo" (change)="cargar()" class="campo-filtro" />
+      </label>
+      @if (periodo) {
+        <button type="button" class="enlace" (click)="periodo = ''; cargar()">Todos los periodos</button>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+    }
+
+    <div class="panel panel--tabla" [class.panel--cargando]="cargando()">
+      <table class="tabla">
+        <thead>
+          <tr>
+            <th scope="col">Empresa</th>
+            <th scope="col">Periodo</th>
+            <th scope="col" class="derecha">Monto</th>
+            <th scope="col" class="col-acciones"><span class="oculto">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (p of pagos(); track p.id) {
+            <tr [class.anulado]="p.anulado">
+              <td>
+                <a [routerLink]="['/admin/empresas', p.empresaId]" class="nombre">{{ p.empresa }}</a>
+                <small>
+                  {{ fecha(p.fecha) }} · {{ metodo(p.metodoPago) }}
+                  @if (p.nota) { · {{ p.nota }} }
+                </small>
+                @if (p.anulado) {
+                  <small class="motivo">Anulado: {{ p.motivoAnulacion }}</small>
+                }
+              </td>
+              <td class="cifra">{{ p.periodo }}</td>
+              <td class="derecha cifra monto">S/ {{ p.monto | number:'1.2-2' }}</td>
+              <td class="col-acciones">
+                @if (p.suscripcionId) {
+                  <a [routerLink]="['/admin/suscripciones', p.suscripcionId, 'ticket']" class="baja">Ticket</a>
+                } @else if (!p.anulado) {
+                  <button type="button" class="baja" (click)="anular(p)">Anular</button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="apagado">
+                {{ cargando() ? 'Cargando…' : (periodo ? 'No hay pagos en ese periodo.' : 'Todavía no hay pagos.') }}
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

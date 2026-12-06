@@ -142,7 +142,7 @@ class AjusteApiTest extends PruebaIntegracion {
         mvc.perform(post("/api/ajustes").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ajuste("CONTEO", "12", "Conteo que cuadra")))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("coincide")));
     }
 
@@ -159,7 +159,7 @@ class AjusteApiTest extends PruebaIntegracion {
         mvc.perform(post("/api/ajustes").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ajuste("SALIDA", "9", "Imposible")))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("solo hay 5")));
     }
 

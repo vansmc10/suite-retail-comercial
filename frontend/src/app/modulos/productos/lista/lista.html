@@ -2,8 +2,14 @@
   <div>
     <h1>Productos</h1>
     <p class="resumen">
-      <span class="cifra">{{ total() }}</span>
-      {{ total() === 1 ? 'producto en el catálogo' : 'productos en el catálogo' }}
+      @if (totalConocido()) {
+        <span class="cifra">{{ total() }}</span>
+        {{ total() === 1 ? 'producto en el catálogo' : 'productos en el catálogo' }}
+      } @else if (cargando()) {
+        Cargando…
+      } @else {
+        Conteo no disponible
+      }
     </p>
   </div>
 

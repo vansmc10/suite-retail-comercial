@@ -1,0 +1,143 @@
+<header class="cabecera">
+  <h1>Plataforma</h1>
+  <p>Cómo va el negocio de Suite Retail ahora mismo.</p>
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p class="aviso">Cargando…</p>
+} @else if (datos(); as d) {
+
+  <!-- Lo único con voz alta: clientes que hay que llamar esta semana. -->
+  @if (d.porVencer.length > 0) {
+    <section class="panel panel--accion">
+      <header class="panel__cabecera">
+        <h2>
+          <span class="cifra">{{ d.porVencer.length }}</span>
+          {{ d.porVencer.length === 1 ? 'suscripción vencida o por vencer'
+                                       : 'suscripciones vencidas o por vencer' }}
+        </h2>
+      </header>
+      <ul class="lista lista--accion">
+        @for (e of d.porVencer; track e.id) {
+          <li>
+            <a [routerLink]="['/admin/empresas', e.id]" class="lista__nombre">{{ e.nombre }}</a>
+            <span class="apagado">{{ e.plan ?? 'Sin plan' }}</span>
+            <span class="lista__dato" [class.vencida]="e.vencida">
+              {{ e.vencida ? 'Venció el' : 'Vence el' }} {{ fecha(e.vence) }}
+            </span>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+
+  <section class="tarjetas" aria-label="Indicadores">
+    <div class="tarjeta">
+      <span class="tarjeta__rotulo">Empresas</span>
+      <strong class="cifra">{{ d.empresas }}</strong>
+      <small>{{ d.activas }} activas · {{ d.inactivas }} inactivas</small>
+    </div>
+    <div class="tarjeta">
+      <span class="tarjeta__rotulo">Ingreso mensual recurrente</span>
+      <strong class="cifra">S/ {{ d.mrr | number:'1.2-2' }}</strong>
+      <small>El plan de cada empresa activa, llevado a un mes</small>
+    </div>
+    <div class="tarjeta">
+      <span class="tarjeta__rotulo">Cobrado este mes</span>
+      <strong class="cifra">S/ {{ d.cobradoMes | number:'1.2-2' }}</strong>
+      <small>
+        @if (d.cobradoMes < d.mrr) {
+          Faltan S/ {{ d.mrr - d.cobradoMes | number:'1.2-2' }} para el MRR
+        } @else {
+          Incluye cobros adelantados
+        }
+      </small>
+    </div>
+    <div class="tarjeta">
+      <span class="tarjeta__rotulo">Usuarios</span>
+      <strong class="cifra">{{ d.usuarios }}</strong>
+      <small>Entre todas las empresas</small>
+    </div>
+  </section>
+
+  <div class="columnas">
+    <!-- Barras horizontales de una sola serie: un solo tono, el valor escrito
+         al lado y la escala desde cero. Sin leyenda: el título nombra la serie. -->
+    <section class="panel">
+      <h2>Empresas por plan</h2>
+      <ul class="barras">
+        @for (c of d.porPlan; track c.etiqueta) {
+          <li [title]="c.etiqueta + ': ' + c.cantidad + (c.cantidad === 1 ? ' empresa' : ' empresas')">
+            <span class="barras__etiqueta">{{ c.etiqueta }}</span>
+            <span class="barras__pista">
+              <span class="barras__barra" [style.width.%]="ancho(c.cantidad, maxPlan())"></span>
+            </span>
+            <span class="barras__valor cifra">{{ c.cantidad }}</span>
+          </li>
+        } @empty {
+          <li class="apagado">Todavía no hay empresas.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Empresas por rubro</h2>
+      <ul class="barras">
+        @for (c of d.porRubro; track c.etiqueta) {
+          <li [title]="c.etiqueta + ': ' + c.cantidad + (c.cantidad === 1 ? ' empresa' : ' empresas')">
+            <span class="barras__etiqueta">{{ c.etiqueta }}</span>
+            <span class="barras__pista">
+              <span class="barras__barra" [style.width.%]="ancho(c.cantidad, maxRubro())"></span>
+            </span>
+            <span class="barras__valor cifra">{{ c.cantidad }}</span>
+          </li>
+        } @empty {
+          <li class="apagado">Todavía no hay empresas.</li>
+        }
+      </ul>
+    </section>
+  </div>
+
+  <div class="columnas">
+    <section class="panel">
+      <header class="panel__cabecera">
+        <h2>Altas recientes</h2>
+        <a routerLink="/admin/empresas" class="enlace">Ver todas</a>
+      </header>
+      <ul class="lista">
+        @for (e of d.recientes; track e.id) {
+          <li>
+            <a [routerLink]="['/admin/empresas', e.id]" class="lista__nombre">{{ e.nombre }}</a>
+            <span class="apagado">{{ e.rubro }} · {{ e.plan ?? 'Sin plan' }}</span>
+            <span class="lista__dato">
+              @if (!e.activo) { <span class="marca">Desactivada</span> }
+              {{ fecha(e.alta) }}
+            </span>
+          </li>
+        } @empty {
+          <li class="apagado">Todavía no hay empresas.</li>
+        }
+      </ul>
+    </section>
+
+    <section class="panel">
+      <h2>Más ventas este mes</h2>
+      <ul class="lista">
+        @for (e of d.topVentas; track e.id) {
+          <li>
+            <a [routerLink]="['/admin/empresas', e.id]" class="lista__nombre">{{ e.nombre }}</a>
+            <span class="apagado">{{ e.ventas }} {{ e.ventas === 1 ? 'venta' : 'ventas' }}</span>
+            <span class="lista__dato cifra">S/ {{ e.total | number:'1.2-2' }}</span>
+          </li>
+        } @empty {
+          <li class="apagado">Ninguna empresa registró ventas este mes.</li>
+        }
+      </ul>
+      <p class="pie">Las empresas que más usan el sistema: las cuentas que más conviene cuidar.</p>
+    </section>
+  </div>
+}

@@ -1,6 +1,7 @@
 package pe.suiteretail.modulo;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -46,9 +47,14 @@ public interface ModuloRepository extends JpaRepository<Modulo, Long> {
      * como intersección deja el menú con un único módulo, que es justo el
      * error que esta consulta tuvo en su primera versión.
      *
-     * <p>{@code empresa_modulo} es una tabla de excepciones: si no hay fila,
-     * el módulo se muestra; si la hay con {@code visible = false}, la empresa
-     * lo ha ocultado a mano. Por eso el LEFT JOIN con COALESCE y no un JOIN.
+     * <p>{@code empresa_modulo} es la selección manual que hace el
+     * superadministrador del SaaS sobre los módulos opcionales. Si hay fila,
+     * manda ella: {@code visible = true} añade un módulo que el rubro no trae
+     * y {@code false} quita uno que sí trae. Si no hay fila, decide el rubro.
+     * Por eso el LEFT JOIN con {@code COALESCE(em.visible, ...)}. Los módulos
+     * de núcleo no dependen de esa selección: los lleva cualquier negocio.
+     * Y nada de esto salta el plan, que sigue siendo un JOIN: no se puede
+     * regalar un módulo que el cliente no contrató.
      *
      * <p>La lectura de {@code empresas} pasa por RLS, así que un rol_id de
      * otra empresa no serviría de nada: el JOIN se quedaría sin fila.
@@ -75,14 +81,128 @@ public interface ModuloRepository extends JpaRepository<Modulo, Long> {
               LEFT JOIN empresa_modulo em ON em.modulo_id  = m.id
                                          AND em.empresa_id = e.id
              WHERE m.activo
-               AND (m.nucleo OR rm.modulo_id IS NOT NULL)
-               AND COALESCE(em.visible, true)
+               AND (m.nucleo OR COALESCE(em.visible, rm.modulo_id IS NOT NULL))
              ORDER BY MIN(m.orden) OVER (PARTITION BY m.grupo), m.orden, m.nombre
             """, nativeQuery = true)
     List<Modulo> menuDe(@Param("empresaId") Long empresaId, @Param("rolId") Long rolId);
 
-    /** Todo el catálogo activo. Solo lo usa el superadministrador del SaaS. */
-    List<Modulo> findByActivoTrueOrderByGrupoAscOrdenAsc();
+    // ------------------------------------------------------------------
+    //  Consola del superadministrador: módulos de cada empresa
+    // ------------------------------------------------------------------
+
+    /**
+     * Los módulos opcionales, vistos desde una empresa: si entran en su plan,
+     * si su rubro los trae y qué decidió a mano el superadministrador.
+     *
+     * <p>Los de núcleo no salen: no se pueden quitar.
+     */
+    @Query(value = """
+            SELECT m.slug                     AS slug,
+                   m.nombre                   AS nombre,
+                   m.grupo                    AS grupo,
+                   (pm.modulo_id IS NOT NULL) AS en_plan,
+                   (rm.modulo_id IS NOT NULL) AS por_rubro,
+                   em.visible                 AS seleccion
+              FROM modulos m
+              JOIN empresas e ON e.id = :empresaId
+              LEFT JOIN plan_modulo pm    ON pm.modulo_id = m.id
+                                         AND pm.plan_id   = e.plan_id
+              LEFT JOIN rubro_modulo rm   ON rm.modulo_id = m.id
+                                         AND rm.rubro_id  = e.rubro_id
+                                         AND rm.activo
+              LEFT JOIN empresa_modulo em ON em.modulo_id  = m.id
+                                         AND em.empresa_id = e.id
+             WHERE m.activo
+               AND NOT m.nucleo
+             ORDER BY m.orden
+            """, nativeQuery = true)
+    List<FilaModuloEmpresa> opcionalesDeEmpresa(@Param("empresaId") Long empresaId);
+
+    /** Borra la selección manual: la empresa vuelve a ver lo que trae su rubro. */
+    @Modifying
+    @Query(value = "DELETE FROM empresa_modulo WHERE empresa_id = :empresaId",
+           nativeQuery = true)
+    void borrarSeleccion(@Param("empresaId") Long empresaId);
+
+    /**
+     * Graba una selección manual completa: una fila por módulo opcional,
+     * visible si su slug está en la lista.
+     *
+     * <p>Se escriben todos y no solo los que difieren del rubro, para que la
+     * selección quede fija aunque después cambie el rubro: es lo que el
+     * superadministrador acordó con el cliente. Llamar antes a
+     * {@link #borrarSeleccion}.
+     *
+     * @param visibles nunca vacía: {@code IN ()} no es SQL válido. Para no
+     *                 marcar ninguno, pasar una lista con un valor que no
+     *                 sea un slug.
+     */
+    @Modifying
+    @Query(value = """
+            INSERT INTO empresa_modulo (empresa_id, modulo_id, visible)
+            SELECT :empresaId, m.id, m.slug IN (:visibles)
+              FROM modulos m
+             WHERE m.activo
+               AND NOT m.nucleo
+            """, nativeQuery = true)
+    void grabarSeleccion(@Param("empresaId") Long empresaId,
+                         @Param("visibles") List<String> visibles);
+
+    /** Rubros activos, para el formulario de empresa. */
+    @Query(value = """
+            SELECT id AS id, nombre AS nombre, slug AS slug
+              FROM rubros
+             WHERE activo
+             ORDER BY nombre
+            """, nativeQuery = true)
+    List<FilaRubro> rubros();
+
+    /** Planes activos, en el orden comercial. */
+    @Query(value = """
+            SELECT id           AS id,
+                   nombre       AS nombre,
+                   slug         AS slug,
+                   precio       AS precio,
+                   ciclo        AS ciclo,
+                   max_usuarios AS max_usuarios
+              FROM planes
+             WHERE activo
+             ORDER BY orden, precio
+            """, nativeQuery = true)
+    List<FilaPlan> planes();
+
+    @Query(value = "SELECT count(*) > 0 FROM rubros WHERE id = :id AND activo",
+           nativeQuery = true)
+    boolean existeRubro(@Param("id") Long id);
+
+    @Query(value = "SELECT count(*) > 0 FROM planes WHERE id = :id AND activo",
+           nativeQuery = true)
+    boolean existePlan(@Param("id") Long id);
+
+    interface FilaModuloEmpresa {
+        String getSlug();
+        String getNombre();
+        String getGrupo();
+        boolean getEnPlan();
+        boolean getPorRubro();
+        /** {@code null} si no hay selección manual para este módulo. */
+        Boolean getSeleccion();
+    }
+
+    interface FilaRubro {
+        Long getId();
+        String getNombre();
+        String getSlug();
+    }
+
+    interface FilaPlan {
+        Long getId();
+        String getNombre();
+        String getSlug();
+        java.math.BigDecimal getPrecio();
+        String getCiclo();
+        Integer getMaxUsuarios();
+    }
 
     /** Proyección de la consulta de permisos. */
     interface FilaPermiso {

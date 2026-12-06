@@ -2,11 +2,17 @@
   <div>
     <h1>Ventas</h1>
     <p class="resumen">
-      <span class="cifra">{{ total() }}</span>
-      {{ total() === 1 ? 'venta' : 'ventas' }}
-      @if (cobrado() > 0) {
-        · <span class="cifra">{{ simbolo() }} {{ cobrado() | number:'1.2-2' }}</span>
-        en esta página
+      @if (totalConocido()) {
+        <span class="cifra">{{ total() }}</span>
+        {{ total() === 1 ? 'venta' : 'ventas' }}
+        @if (cobrado() > 0) {
+          · <span class="cifra">{{ simbolo() }} {{ cobrado() | number:'1.2-2' }}</span>
+          en esta página
+        }
+      } @else if (cargando()) {
+        Cargando…
+      } @else {
+        Conteo no disponible
       }
     </p>
   </div>

@@ -1,0 +1,94 @@
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (ticket(); as t) {
+  <nav class="barra no-imprimir">
+    <a [routerLink]="['/admin/empresas', t.cliente.id]" class="boton boton--sutil">Volver a la empresa</a>
+    <button type="button" class="boton boton--principal" (click)="imprimir()">Imprimir o guardar PDF</button>
+  </nav>
+
+  <article class="hoja">
+    <header class="encabezado">
+      <div>
+        <strong class="marca">Suite Retail Comercial</strong>
+        <small>Plataforma de gestión comercial</small>
+      </div>
+      <div class="numero">
+        <small>Comprobante de suscripción</small>
+        <strong class="cifra">{{ t.suscripcion.numero }}</strong>
+        <small>{{ t.suscripcion.fechaCompra | date:'dd/MM/yyyy HH:mm' }}</small>
+      </div>
+    </header>
+
+    <section class="cliente">
+      <p class="rotulo">Cliente</p>
+      <strong>{{ t.cliente.razonSocial }}</strong>
+      @if (t.cliente.nombreComercial) { <span>{{ t.cliente.nombreComercial }}</span> }
+      @if (t.cliente.ruc) { <span>RUC {{ t.cliente.ruc }}</span> }
+      @if (t.cliente.direccion) {
+        <span>{{ t.cliente.direccion }}@if (t.cliente.ciudad) {, {{ t.cliente.ciudad }}}</span>
+      }
+      @if (t.cliente.email) { <span>{{ t.cliente.email }}</span> }
+    </section>
+
+    <table class="detalle">
+      <thead>
+        <tr><th scope="col">Concepto</th><th scope="col" class="derecha">Importe</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>
+            Plan {{ t.suscripcion.planNombre }}
+            <small>
+              S/ {{ t.suscripcion.precioUnitario | number:'1.2-2' }} al mes ×
+              {{ t.suscripcion.duracion }} {{ unidad(t.suscripcion.unidad, t.suscripcion.duracion) }}
+            </small>
+          </td>
+          <td class="derecha cifra">S/ {{ t.suscripcion.subtotal | number:'1.2-2' }}</td>
+        </tr>
+        @if (t.suscripcion.descuentoMonto > 0) {
+          <tr>
+            <td>
+              Descuento
+              @if (t.suscripcion.tipoDescuento === 'porcentaje') {
+                <small>{{ t.suscripcion.descuento | number:'1.0-2' }} % del subtotal</small>
+              }
+            </td>
+            <td class="derecha cifra">– S/ {{ t.suscripcion.descuentoMonto | number:'1.2-2' }}</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Total pagado</th>
+          <td class="derecha cifra total">S/ {{ t.suscripcion.total | number:'1.2-2' }}</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <dl class="datos">
+      <div>
+        <dt>Vigencia</dt>
+        <dd>Del {{ fecha(t.suscripcion.fechaInicio) }} al {{ fecha(t.suscripcion.fechaFin) }}</dd>
+      </div>
+      <div>
+        <dt>Método de pago</dt>
+        <dd>{{ metodo(t.suscripcion.metodo) }}</dd>
+      </div>
+      @if (t.suscripcion.nota) {
+        <div>
+          <dt>Nota</dt>
+          <dd>{{ t.suscripcion.nota }}</dd>
+        </div>
+      }
+    </dl>
+
+    <p class="pie">
+      Este comprobante acredita el pago de la suscripción a la plataforma. No es un
+      comprobante electrónico SUNAT.
+    </p>
+  </article>
+} @else if (!error()) {
+  <p class="aviso">Cargando…</p>
+}

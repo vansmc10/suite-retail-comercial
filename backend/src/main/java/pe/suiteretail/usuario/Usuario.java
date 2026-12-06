@@ -87,6 +87,40 @@ public class Usuario extends EntidadAuditable {
 
     protected Usuario() { }
 
+    /**
+     * Usuario nuevo de una empresa.
+     *
+     * <p>Recibe el hash ya calculado, nunca la contraseña en claro: así esta
+     * clase no puede, ni por error, guardar una contraseña sin cifrar.
+     */
+    public static Usuario nuevo(Long empresaId, Rol rol, String nombre, String email,
+                                String passwordHash, String cargo) {
+        Usuario u = new Usuario();
+        u.empresaId = empresaId;
+        u.rol = rol;
+        u.nombre = nombre;
+        u.email = email;
+        u.passwordHash = passwordHash;
+        u.cargo = cargo;
+        u.activo = true;
+        u.superadmin = false;
+        return u;
+    }
+
+    /**
+     * Repone la contraseña y levanta un posible bloqueo por intentos fallidos:
+     * quien pide una clave nueva suele ser justo quien se quedó bloqueado.
+     */
+    public void cambiarClave(String passwordHash) {
+        this.passwordHash = passwordHash;
+        this.intentosFallidos = 0;
+        this.bloqueadoHasta = null;
+    }
+
+    public void cambiarEstado(boolean activo) {
+        this.activo = activo;
+    }
+
     /** ¿La cuenta está bloqueada por intentos fallidos en este momento? */
     public boolean estaBloqueado() {
         return bloqueadoHasta != null && bloqueadoHasta.isAfter(OffsetDateTime.now());

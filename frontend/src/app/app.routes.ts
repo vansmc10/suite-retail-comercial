@@ -1,6 +1,15 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { Router, Routes } from '@angular/router';
 
-import { authGuard, invitadoGuard } from './core/auth/auth.guard';
+import { AuthService } from './core/auth/auth.service';
+import { authGuard, invitadoGuard, zonaGuard } from './core/auth/auth.guard';
+
+/** Para las páginas de la consola que viven fuera del layout. */
+const soloSuperadmin = () =>
+  inject(AuthService).esSuperadmin() || inject(Router).createUrlTree(['/inicio']);
+
+/** La portada de cada quien: la consola SaaS o el tablero de su negocio. */
+const portada = () => (inject(AuthService).esSuperadmin() ? 'admin/dashboard' : 'dashboard');
 
 /**
  * Rutas de la aplicación.
@@ -16,11 +25,46 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/login/login').then((m) => m.Login),
     title: 'Ingresar · Suite Retail',
   },
+  // El ticket va fuera del layout: es una hoja para imprimir, sin menú.
+  {
+    path: 'admin/suscripciones/:id/ticket',
+    canActivate: [authGuard, soloSuperadmin],
+    loadComponent: () => import('./modulos/admin-empresas/ticket/ticket')
+                           .then((m) => m.TicketSuscripcion),
+    title: 'Ticket · Suite Retail',
+  },
   {
     path: '',
     canActivate: [authGuard],
+    canActivateChild: [zonaGuard],
     loadComponent: () => import('./layout/layout').then((m) => m.Layout),
     children: [
+      // Consola del superadministrador del SaaS. El zonaGuard impide que un
+      // usuario de empresa entre aquí y que el superadministrador entre en
+      // los módulos de negocio.
+      {
+        path: 'admin/dashboard',
+        loadComponent: () => import('./modulos/admin-dashboard/admin-dashboard')
+                               .then((m) => m.AdminDashboard),
+        title: 'Plataforma · Suite Retail',
+      },
+      {
+        path: 'admin/empresas',
+        loadChildren: () => import('./modulos/admin-empresas/admin-empresas.routes')
+                              .then((m) => m.rutas),
+      },
+      {
+        path: 'admin/planes',
+        loadChildren: () => import('./modulos/admin-planes/admin-planes.routes')
+                              .then((m) => m.rutas),
+      },
+      {
+        path: 'admin/pagos',
+        loadComponent: () => import('./modulos/admin-pagos/admin-pagos')
+                               .then((m) => m.AdminPagos),
+        title: 'Pagos · Suite Retail',
+      },
+      { path: 'admin', pathMatch: 'full', redirectTo: 'admin/dashboard' },
       {
         path: 'dashboard',
         loadComponent: () => import('./modulos/dashboard/dashboard').then((m) => m.Dashboard),
@@ -28,7 +72,7 @@ export const routes: Routes = [
       },
       // El menú apunta a /dashboard. 'inicio' se mantiene redirigiendo para
       // que no se rompa ningún enlace guardado de la versión anterior.
-      { path: 'inicio', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: 'inicio', pathMatch: 'full', redirectTo: portada },
       // Los módulos de negocio se agregan aquí, uno por línea.
       {
         path: 'productos',
@@ -74,7 +118,7 @@ export const routes: Routes = [
         loadComponent: () => import('./modulos/kardex/kardex').then((m) => m.Kardex),
         title: 'Kardex · Suite Retail',
       },
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: '', pathMatch: 'full', redirectTo: portada },
     ],
   },
   { path: '**', redirectTo: '' },

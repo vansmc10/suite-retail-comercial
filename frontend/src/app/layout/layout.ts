@@ -74,6 +74,12 @@ export class Layout {
   protected readonly perfil = this.auth.perfil;
   protected readonly empresa = this.auth.empresa;
 
+  /**
+   * El superadministrador ve la consola SaaS, no un negocio: su menú es fijo
+   * y no se le pide al backend, que para él devuelve una lista vacía.
+   */
+  protected readonly esSuperadmin = this.auth.esSuperadmin;
+
   protected readonly iniciales = computed(() => {
     const nombre = this.perfil()?.nombre ?? '';
     return nombre
@@ -85,6 +91,9 @@ export class Layout {
   });
 
   constructor() {
+    if (this.esSuperadmin()) {
+      return;
+    }
     this.menu.cargar().subscribe({
       // Si el menú falla, la aplicación sigue utilizable: el guard ya
       // protege las rutas y el backend rechaza lo que no corresponde.

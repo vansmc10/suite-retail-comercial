@@ -41,6 +41,8 @@ export class ListaProductos {
   protected readonly error = signal<string | null>(null);
 
   protected readonly total = signal(0);
+  /** Falso mientras no haya un conteo válido (al iniciar o si falla la carga). */
+  protected readonly totalConocido = signal(false);
   protected readonly pagina = signal(0);
   protected readonly totalPaginas = signal(0);
   protected readonly tamano = 20;
@@ -129,12 +131,14 @@ export class ListaProductos {
       next: (resultado) => {
         this.productos.set(resultado.content);
         this.total.set(resultado.totalElements);
+        this.totalConocido.set(true);
         this.totalPaginas.set(resultado.totalPages);
         this.pagina.set(resultado.number);
         this.cargando.set(false);
       },
       error: (e: HttpErrorResponse) => {
         this.error.set(mensajeDeCarga(e, 'el listado de productos'));
+        this.totalConocido.set(false);
         this.cargando.set(false);
       },
     });

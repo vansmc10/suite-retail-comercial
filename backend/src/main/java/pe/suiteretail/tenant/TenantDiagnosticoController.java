@@ -1,6 +1,7 @@
 package pe.suiteretail.tenant;
 
 import jakarta.persistence.EntityManager;
+import org.springframework.context.annotation.Profile;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -15,8 +16,11 @@ import java.util.Map;
  * {@code empresaEnBaseDeDatos} coincide con la del token, la cadena
  * JWT → TenantContext → TenantDataSource → RLS está funcionando.
  *
- * <p>Pensado para la puesta en marcha; conviene quitarlo antes de producción.
+ * <p>Pensado para la puesta en marcha y para la prueba de integración que
+ * verifica la cadena completa. No existe con el perfil {@code prod}: allí la
+ * ruta responde 404.
  */
+@Profile("!prod")
 @RestController
 @RequestMapping("/api/diagnostico")
 public class TenantDiagnosticoController {

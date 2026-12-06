@@ -47,9 +47,12 @@ public class MenuController {
         Map<String, Permisos> permisosPorModulo;
 
         if (usuario.superadmin()) {
-            // El superadministrador del SaaS no pertenece a ninguna empresa:
-            // no hay rubro ni plan que filtren, así que ve el catálogo entero.
-            visibles = modulos.findByActivoTrueOrderByGrupoAscOrdenAsc();
+            // El superadministrador administra la plataforma, no opera ningún
+            // negocio: su menú es el de la consola SaaS, que el frontend
+            // dibuja por su cuenta. Mostrarle los módulos de negocio lo
+            // llevaba a pantallas con los datos de todas las empresas
+            // mezclados, porque para él la RLS no filtra.
+            visibles = List.of();
             permisosPorModulo = Map.of();
         } else if (usuario.rolId() == null) {
             visibles = List.of();
@@ -64,9 +67,7 @@ public class MenuController {
         // respetarlo.
         Map<String, List<ModuloMenu>> porGrupo = new LinkedHashMap<>();
         for (Modulo m : visibles) {
-            Permisos p = usuario.superadmin()
-                    ? Permisos.TODO
-                    : permisosPorModulo.getOrDefault(m.getSlug(), Permisos.NINGUNO);
+            Permisos p = permisosPorModulo.getOrDefault(m.getSlug(), Permisos.NINGUNO);
 
             porGrupo.computeIfAbsent(m.getGrupo(), g -> new ArrayList<>())
                     .add(new ModuloMenu(

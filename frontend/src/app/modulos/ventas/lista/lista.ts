@@ -33,6 +33,8 @@ export class ListaVentas {
   protected readonly error = signal<string | null>(null);
 
   protected readonly total = signal(0);
+  /** Falso mientras no haya un conteo válido (al iniciar o si falla la carga). */
+  protected readonly totalConocido = signal(false);
   protected readonly pagina = signal(0);
   protected readonly totalPaginas = signal(0);
 
@@ -107,12 +109,14 @@ export class ListaVentas {
       next: (r) => {
         this.ventas.set(r.content);
         this.total.set(r.totalElements);
+        this.totalConocido.set(true);
         this.totalPaginas.set(r.totalPages);
         this.pagina.set(r.number);
         this.cargando.set(false);
       },
       error: () => {
         this.error.set('No se pudo cargar el listado. Reintenta en un momento.');
+        this.totalConocido.set(false);
         this.cargando.set(false);
       },
     });

@@ -1,0 +1,63 @@
+<header class="cabecera">
+  <div>
+    <h1>Planes</h1>
+    <p class="resumen">Lo que la plataforma vende: precio, ciclo de cobro, usuarios y módulos.</p>
+  </div>
+  <a routerLink="/admin/planes/nuevo" class="boton boton--principal">Nuevo plan</a>
+</header>
+
+@if (error()) {
+  <p class="aviso aviso--error" role="alert">{{ error() }}</p>
+}
+
+@if (cargando()) {
+  <p class="aviso">Cargando…</p>
+} @else {
+  <ul class="tarjetas">
+    @for (p of planes(); track p.id) {
+      <li class="tarjeta" [class.tarjeta--inactiva]="!p.activo">
+        <header>
+          <h2>{{ p.nombre }}</h2>
+          <span class="insignia" [class.insignia--apagada]="!p.activo">
+            {{ p.activo ? 'Activo' : 'Inactivo' }}
+          </span>
+        </header>
+
+        <p class="precio">
+          <strong class="cifra">S/ {{ p.precio | number:'1.2-2' }}</strong>
+          <span>/ {{ ciclo(p.ciclo) }}</span>
+        </p>
+        @if (p.ciclo !== 'mensual') {
+          <p class="equivale">Equivale a S/ {{ p.precioMensual | number:'1.2-2' }} al mes</p>
+        }
+        @if (p.descripcion) {
+          <p class="descripcion">{{ p.descripcion }}</p>
+        }
+
+        <dl class="datos">
+          <div>
+            <dt>Usuarios</dt>
+            <dd class="cifra">{{ p.maxUsuarios ?? 'Ilimitados' }}</dd>
+          </div>
+          <div>
+            <dt>Módulos</dt>
+            <dd class="cifra">{{ p.modulos }}</dd>
+          </div>
+          <div>
+            <dt>Empresas</dt>
+            <dd class="cifra">{{ p.empresas }}</dd>
+          </div>
+        </dl>
+
+        <footer>
+          <a [routerLink]="['/admin/planes', p.id]" class="boton boton--sutil">Editar</a>
+          <button type="button" class="enlace" (click)="alternarEstado(p)">
+            {{ p.activo ? 'Desactivar' : 'Activar' }}
+          </button>
+        </footer>
+      </li>
+    } @empty {
+      <li class="vacio">Todavía no hay planes.</li>
+    }
+  </ul>
+}

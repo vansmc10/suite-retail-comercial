@@ -165,7 +165,7 @@ class CompraApiTest extends PruebaIntegracion {
         mvc.perform(post("/api/compras").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(conUnaLinea(id, "10", "5.00", "\"totalDocumento\":120.00,")))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("no cuadra")));
     }
 
@@ -266,7 +266,7 @@ class CompraApiTest extends PruebaIntegracion {
                 .andExpect(status().isNoContent());
 
         mvc.perform(post("/api/compras/" + idCompra + "/anular").header("Authorization", token))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("ya estaba anulada")));
     }
 
@@ -294,7 +294,7 @@ class CompraApiTest extends PruebaIntegracion {
         // Debe fallar y además decir de qué producto se trata, que es lo que
         // hay que ir a mirar.
         mvc.perform(post("/api/compras/" + idCompra + "/anular").header("Authorization", token))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("No se puede anular")))
                 .andExpect(jsonPath("$.detail", containsString("Producto de compra")));
     }

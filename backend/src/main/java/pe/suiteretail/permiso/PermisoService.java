@@ -64,10 +64,14 @@ public class PermisoService {
         if (usuario == null) {
             return Permisos.NINGUNO;
         }
-        // El superadministrador del SaaS no tiene rol ni empresa: su potestad
-        // no sale de rol_permisos.
+        // El superadministrador del SaaS no tiene rol ni empresa, y no opera
+        // los módulos de negocio: lo suyo es la consola /api/admin, que se
+        // protege por su rol y no por rol_permisos. Concederle todo aquí le
+        // daba acceso a los datos de todas las empresas a la vez, porque
+        // para él la RLS no filtra; y cualquier alta suya fallaría igual,
+        // al no tener empresa a la que asignar el registro.
         if (usuario.superadmin()) {
-            return Permisos.TODO;
+            return Permisos.NINGUNO;
         }
         if (usuario.rolId() == null) {
             // Usuario sin rol asignado: no puede nada. Es un dato incompleto,

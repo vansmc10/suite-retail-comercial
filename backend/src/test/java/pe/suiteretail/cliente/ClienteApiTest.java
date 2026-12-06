@@ -74,13 +74,13 @@ class ClienteApiTest extends PruebaIntegracion {
         mvc.perform(post("/api/clientes").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo("DNI", "1234567890", "Demasiados dígitos")))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("8 dígitos")));
 
         mvc.perform(post("/api/clientes").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo("RUC", "12345678", "Faltan dígitos")))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("11 dígitos")));
     }
 
@@ -119,7 +119,7 @@ class ClienteApiTest extends PruebaIntegracion {
         mvc.perform(post("/api/clientes").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo("DNI", documento, "Otro nombre")))
-                .andExpect(status().isUnprocessableEntity())
+                .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("Jorge Ramos")));
     }
 

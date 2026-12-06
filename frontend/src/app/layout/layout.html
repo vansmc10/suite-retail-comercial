@@ -8,12 +8,36 @@
       </div>
       <div class="datos">
         <strong>{{ empresa()?.nombreComercial ?? 'Suite Retail' }}</strong>
-        <small>{{ empresa()?.razonSocial ?? 'Panel' }}</small>
+        <small>{{ esSuperadmin() ? 'Consola de la plataforma' : (empresa()?.razonSocial ?? 'Panel') }}</small>
       </div>
     </div>
 
     <nav class="menu" aria-label="Módulos">
-      @if (menu.cargando()) {
+      @if (esSuperadmin()) {
+        <p class="grupo">Plataforma</p>
+        <a routerLink="/admin/dashboard" routerLinkActive="activo" class="opcion"
+           (click)="cerrarMenu()">
+          <app-icono nombre="layout-dashboard" class="glifo" />
+          <span>Dashboard</span>
+        </a>
+        <a routerLink="/admin/empresas" routerLinkActive="activo" class="opcion"
+           (click)="cerrarMenu()">
+          <app-icono nombre="building" class="glifo" />
+          <span>Empresas cliente</span>
+        </a>
+
+        <p class="grupo">Comercial</p>
+        <a routerLink="/admin/planes" routerLinkActive="activo" class="opcion"
+           (click)="cerrarMenu()">
+          <app-icono nombre="tags" class="glifo" />
+          <span>Planes</span>
+        </a>
+        <a routerLink="/admin/pagos" routerLinkActive="activo" class="opcion"
+           (click)="cerrarMenu()">
+          <app-icono nombre="wallet" class="glifo" />
+          <span>Pagos</span>
+        </a>
+      } @else if (menu.cargando()) {
         <p class="estado">Cargando módulos…</p>
       } @else {
         @for (grupo of menu.grupos(); track grupo.grupo) {

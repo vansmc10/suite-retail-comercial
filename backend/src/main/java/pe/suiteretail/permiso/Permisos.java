@@ -10,9 +10,6 @@ public record Permisos(boolean leer, boolean crear, boolean editar, boolean anul
 
     public static final Permisos NINGUNO = new Permisos(false, false, false, false);
 
-    /** Todo permitido. Solo para el superadministrador del SaaS. */
-    public static final Permisos TODO = new Permisos(true, true, true, true);
-
     public boolean permite(Accion accion) {
         return switch (accion) {
             case LEER   -> leer;

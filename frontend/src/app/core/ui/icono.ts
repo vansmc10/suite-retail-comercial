@@ -24,6 +24,11 @@ import { Component, input } from '@angular/core';
       aria-hidden="true"
       focusable="false">
       @switch (nombre()) {
+        @case ('building') {
+          <rect x="3.5" y="2.5" width="9" height="15" rx="1" />
+          <path d="M12.5 7.5h3a1 1 0 0 1 1 1v9h-4" />
+          <path d="M6.5 6h3M6.5 9h3M6.5 12h3M7.5 17.5v-2.5h1v2.5" />
+        }
         @case ('layout-dashboard') {
           <rect x="2.5" y="2.5" width="6" height="6" rx="1" />
           <rect x="11.5" y="2.5" width="6" height="4" rx="1" />

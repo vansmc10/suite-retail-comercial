@@ -1,0 +1,460 @@
+.cabecera {
+  margin-bottom: 14px;
+}
+
+.volver {
+  display: inline-block;
+  margin-bottom: 4px;
+  color: var(--texto-suave);
+  font-size: 12.5px;
+  text-decoration: none;
+
+  &::before {
+    content: "←";
+    margin-right: 5px;
+  }
+
+  &:hover { color: var(--texto); }
+}
+
+.formulario {
+  max-width: 660px;
+}
+
+.bloque {
+  margin-bottom: 14px;
+  padding: 16px 18px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+  box-shadow: var(--sombra);
+}
+
+.rotulo {
+  margin: 0 0 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+}
+
+// Dos campos por fila cuando caben. El documento va junto a su tipo porque
+// se leen como una sola cosa: "RUC 20512345678".
+.campos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  > .campo { flex: 1 1 220px; }
+  > .campo--tipo { flex: 0 0 170px; }
+}
+
+.campo {
+  display: block;
+  margin-bottom: 12px;
+
+  > span {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--texto-medio);
+  }
+
+  input, select {
+    width: 100%;
+    height: 34px;
+    padding: 0 11px;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    font-size: 13.5px;
+  }
+
+  select { padding-right: 6px; }
+}
+
+.ayuda {
+  display: block;
+  margin-top: 4px;
+  color: var(--texto-suave);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.yerro {
+  display: block;
+  margin-top: 4px;
+  color: var(--error);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.interruptor {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+
+  input { margin-top: 2px; }
+
+  strong {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 600;
+  }
+
+  small {
+    display: block;
+    margin-top: 1px;
+    color: var(--texto-suave);
+    font-size: 11.5px;
+  }
+}
+
+.aviso {
+  margin: 0 0 12px;
+  padding: 10px 13px;
+  border-radius: var(--radio);
+  font-size: 13.5px;
+  color: var(--texto-medio);
+
+  &--error {
+    background: var(--error-suave);
+    border: 1px solid #f3cfcb;
+    color: var(--error);
+  }
+}
+
+.acciones {
+  display: flex;
+  gap: 8px;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+
+  &--principal {
+    background: var(--color-marca);
+    color: #fff;
+
+    &:hover:not(:disabled) { background: var(--color-marca-oscuro); }
+    &:disabled { opacity: 0.4; cursor: default; }
+  }
+
+  &--sutil {
+    background: var(--superficie);
+    border-color: var(--borde);
+    color: var(--texto-medio);
+
+    &:hover { border-color: var(--borde-fuerte); color: var(--texto); }
+  }
+}
+
+// ---------------------------------------------------------------- Cabecera
+
+.titulo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.resumen {
+  margin: 3px 0 0;
+  color: var(--texto-suave);
+  font-size: 13px;
+}
+
+.estado {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.insignia {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--color-marca-suave);
+  color: var(--color-marca-oscuro);
+  font-size: 12px;
+  font-weight: 600;
+
+  &--apagada {
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    color: var(--texto-suave);
+  }
+}
+
+// ---------------------------------------------------------------- Pestañas
+
+.pestanas {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--borde);
+
+  button {
+    padding: 8px 14px;
+    margin-bottom: -1px;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--texto-medio);
+    font-size: 13.5px;
+    font-weight: 500;
+
+    &:hover { color: var(--texto); }
+
+    &.activa {
+      border-bottom-color: var(--color-marca);
+      color: var(--texto);
+      font-weight: 600;
+    }
+  }
+
+  .cuenta {
+    margin-left: 4px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--fondo);
+    color: var(--texto-suave);
+    font-size: 11.5px;
+  }
+}
+
+.explicacion {
+  margin: -4px 0 14px;
+  color: var(--texto-suave);
+  font-size: 12.5px;
+  line-height: 1.5;
+
+  strong { color: var(--texto-medio); font-weight: 600; }
+}
+
+// ---------------------------------------------------------------- Módulos
+
+.modulos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 10px 12px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+  }
+
+  // Fuera del plan: se ve para que se sepa que existe, pero no se puede marcar.
+  .fuera {
+    background: var(--fondo);
+
+    .interruptor { cursor: default; }
+    strong { color: var(--texto-suave); }
+  }
+}
+
+// ---------------------------------------------------------------- Usuarios
+
+.barra-usuarios {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  .resumen { margin: 0; }
+}
+
+.panel {
+  overflow-x: auto;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-grande);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+
+  th {
+    padding: 9px 14px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--texto-suave);
+    border-bottom: 1px solid var(--borde);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--borde);
+    vertical-align: middle;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  .nombre { font-weight: 500; }
+
+  small {
+    display: block;
+    margin-top: 1px;
+    color: var(--texto-suave);
+    font-size: 11.5px;
+  }
+}
+
+.col-acciones { width: 1%; }
+.apagado { color: var(--texto-suave); }
+
+.marca {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  font-size: 10.5px;
+  color: var(--texto-suave);
+  vertical-align: 1px;
+}
+
+.fila--inactiva .nombre { color: var(--texto-suave); }
+
+.oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.botones {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+
+.baja {
+  padding: 4px 9px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  color: var(--texto-suave);
+  font-size: 12.5px;
+  white-space: nowrap;
+
+  &:hover {
+    border-color: #eccbc7;
+    background: var(--error-suave);
+    color: var(--error);
+  }
+
+  &--neutra:hover {
+    border-color: var(--borde-fuerte);
+    background: var(--color-marca-suave);
+    color: var(--color-marca-oscuro);
+  }
+}
+
+.fila-clave td { background: var(--fondo); }
+
+.clave {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+
+  label {
+    flex: 1 1 260px;
+
+    span {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: var(--texto-medio);
+    }
+  }
+
+  input {
+    width: 100%;
+    height: 34px;
+    padding: 0 11px;
+    background: var(--superficie);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    font-size: 13.5px;
+  }
+}
+
+@media (max-width: 760px) {
+  .titulo { flex-direction: column; }
+  .tabla th:nth-child(3), .tabla td:nth-child(3) { display: none; }
+}
+
+// ------------------------------------------------------------- Suscripción
+
+.suscripcion {
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) 1fr;
+  gap: 14px;
+  align-items: start;
+
+  .formulario { max-width: none; }
+
+  // La columna es angosta: los pares van lado a lado y sin hueco extra al apilarse.
+  .campos { gap: 0 12px; }
+  .campos > .campo { flex-basis: 140px; }
+  .cifra { white-space: nowrap; }
+}
+
+.derecha { text-align: right; }
+
+a.baja { display: inline-block; text-decoration: none; }
+
+// El resumen en vivo: lo que se va a cobrar antes de cobrarlo.
+.cotizacion {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 6px 0 12px;
+
+  div {
+    padding: 8px 10px;
+    background: var(--fondo);
+    border-radius: var(--radio);
+  }
+
+  dt { font-size: 11.5px; color: var(--texto-suave); }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  &__total {
+    background: var(--color-marca-suave) !important;
+
+    dd { font-size: 17px; color: var(--color-marca-oscuro); }
+  }
+}
+
+@media (max-width: 900px) {
+  .suscripcion { grid-template-columns: 1fr; }
+}

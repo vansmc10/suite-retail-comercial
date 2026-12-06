@@ -47,7 +47,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ReglaNegocioException.class)
     public ProblemDetail reglaNegocio(ReglaNegocioException e, HttpServletRequest req) {
-        return construir(HttpStatus.UNPROCESSABLE_ENTITY, "Operación no permitida", e.getMessage(), req);
+        return construir(HttpStatus.UNPROCESSABLE_CONTENT, "Operación no permitida", e.getMessage(), req);
     }
 
     /** Errores de validación: devuelve el detalle campo por campo. */

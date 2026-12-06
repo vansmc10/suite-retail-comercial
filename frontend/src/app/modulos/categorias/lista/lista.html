@@ -2,10 +2,16 @@
   <div>
     <h1>Categorías</h1>
     <p class="resumen">
-      <span class="cifra">{{ total() }}</span>
-      {{ total() === 1 ? 'categoría' : 'categorías' }}
-      @if (productosClasificados() > 0) {
-        · <span class="cifra">{{ productosClasificados() }}</span> productos clasificados
+      @if (totalConocido()) {
+        <span class="cifra">{{ total() }}</span>
+        {{ total() === 1 ? 'categoría' : 'categorías' }}
+        @if (productosClasificados() > 0) {
+          · <span class="cifra">{{ productosClasificados() }}</span> productos clasificados
+        }
+      } @else if (cargando()) {
+        Cargando…
+      } @else {
+        Conteo no disponible
       }
     </p>
   </div>

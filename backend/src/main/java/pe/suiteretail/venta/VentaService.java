@@ -186,7 +186,7 @@ public class VentaService {
                                           Pageable pagina) {
         String estadoValido = Venta.PAGADA.equals(estado) || Venta.ANULADA.equals(estado)
                 ? estado : null;
-        String tipoValido = SERIES.containsKey(tipo) ? tipo : null;
+        String tipoValido = tipo != null && SERIES.containsKey(tipo) ? tipo : null;
 
         return ventas.buscar(clienteId, estadoValido, tipoValido,
                         desde == null ? null : instanteDe(desde),

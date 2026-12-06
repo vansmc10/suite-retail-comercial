@@ -55,6 +55,26 @@
     {
       "key": "hoy",
       "value": ""
+    },
+    {
+      "key": "tokenSuper",
+      "value": ""
+    },
+    {
+      "key": "planId",
+      "value": ""
+    },
+    {
+      "key": "empresaId",
+      "value": ""
+    },
+    {
+      "key": "pagoId",
+      "value": ""
+    },
+    {
+      "key": "periodo",
+      "value": ""
     }
   ],
   "item": [
@@ -2011,6 +2031,462 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Responde 204 No Content\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "8 · Consola SaaS",
+      "description": "",
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{tokenSuper}}",
+            "type": "string"
+          }
+        ]
+      },
+      "item": [
+        {
+          "name": "S1 · Login del superadministrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"superadmin@suiteretail.pe\",\n  \"password\": \"{{claveDemo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Devuelve token de superadministrador\", () => {",
+                  "  pm.expect(b.token).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(b.usuario.superadmin).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"tokenSuper\", b.token);",
+                  "if (!pm.collectionVariables.get(\"sufijo\")) {",
+                  "  pm.collectionVariables.set(\"sufijo\", String(Date.now() % 1000000));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S2 · Crear plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/admin/planes",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "admin",
+                "planes"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Plan Postman {{sufijo}}\",\n  \"slug\": \"postman-{{sufijo}}\",\n  \"precio\": 100.00,\n  \"ciclo\": \"mensual\",\n  \"descripcion\": \"Plan de prueba creado desde Postman\",\n  \"maxUsuarios\": 5,\n  \"orden\": 99,\n  \"activo\": true,\n  \"modulos\": [\n    \"dashboard\",\n    \"pos\",\n    \"productos\",\n    \"categorias\",\n    \"ajustes\",\n    \"kardex\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Devuelve el plan creado con su id y slug\", () => {",
+                  "  pm.expect(b.id).to.be.a(\"number\");",
+                  "  pm.expect(b.slug).to.eql(\"postman-\" + pm.collectionVariables.get(\"sufijo\"));",
+                  "  pm.expect(b.activo).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"planId\", b.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S3 · Crear empresa con su administrador",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/admin/empresas",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "admin",
+                "empresas"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"empresa\": {\n    \"razonSocial\": \"Comercial Postman {{sufijo}} S.A.C.\",\n    \"nombreComercial\": \"Comercial {{sufijo}}\",\n    \"rubroId\": 1,\n    \"planId\": {{planId}},\n    \"direccion\": \"Av. Prueba 123\",\n    \"ciudad\": \"Lima\",\n    \"email\": \"contacto.{{sufijo}}@prueba.pe\"\n  },\n  \"administrador\": {\n    \"nombre\": \"Administrador Prueba\",\n    \"email\": \"admin.{{sufijo}}@prueba.pe\",\n    \"clave\": \"{{claveDemo}}\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Devuelve la empresa creada con su id y plan\", () => {",
+                  "  pm.expect(b.id).to.be.a(\"number\");",
+                  "  pm.expect(b.planId).to.eql(pm.collectionVariables.get(\"planId\"));",
+                  "  pm.expect(b.activo).to.eql(true);",
+                  "});",
+                  "pm.collectionVariables.set(\"empresaId\", b.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S4 · Cobrar suscripción de 12 meses con 10 % de descuento",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/admin/empresas/{{empresaId}}/suscripciones",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "admin",
+                "empresas",
+                "{{empresaId}}",
+                "suscripciones"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planId\": {{planId}},\n  \"duracion\": 12,\n  \"unidad\": \"meses\",\n  \"descuento\": 10,\n  \"tipoDescuento\": \"porcentaje\",\n  \"metodo\": \"transferencia\",\n  \"nota\": \"Suscripción anual Postman {{sufijo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201 Created\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Verifica subtotal, descuento del 10 % y total\", () => {",
+                  "  const s = pm.response.json().suscripcion;",
+                  "  pm.expect(s.subtotal).to.eql(1200);",
+                  "  pm.expect(s.descuento).to.eql(10);",
+                  "  pm.expect(s.descuentoMonto).to.eql(120);",
+                  "  pm.expect(s.total).to.eql(1080);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S5 · Suscripción con descuento mayor que el subtotal",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/admin/empresas/{{empresaId}}/suscripciones",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "admin",
+                "empresas",
+                "{{empresaId}}",
+                "suscripciones"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planId\": {{planId}},\n  \"duracion\": 1,\n  \"unidad\": \"meses\",\n  \"descuento\": 150.00,\n  \"tipoDescuento\": \"monto\",\n  \"metodo\": \"efectivo\",\n  \"nota\": \"Descuento excede el subtotal\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 422 Unprocessable Entity\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"El error llega en formato ProblemDetail con detail\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b).to.have.property(\"detail\");",
+                  "  pm.expect(b.detail).to.include(\"mayor que el subtotal\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S6 · Registrar pago manual",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/admin/pagos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "admin",
+                "pagos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"empresaId\": {{empresaId}},\n  \"monto\": 50.00,\n  \"periodo\": \"{{periodo}}\",\n  \"metodoPago\": \"yape_plin\",\n  \"fecha\": \"{{hoy}}\",\n  \"nota\": \"Pago manual Postman {{sufijo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Fecha de hoy en Lima (UTC-5), formato AAAA-MM-DD, y periodo AAAA-MM",
+                  "const hoy = new Date(Date.now() - 5 * 3600 * 1000).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set(\"hoy\", hoy);",
+                  "pm.collectionVariables.set(\"periodo\", hoy.slice(0, 7));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 201 Created\", () => pm.response.to.have.status(201));",
+                  "const b = pm.response.json();",
+                  "pm.test(\"Devuelve el pago registrado sin anular\", () => {",
+                  "  pm.expect(b.id).to.be.a(\"number\");",
+                  "  pm.expect(b.monto).to.eql(50);",
+                  "  pm.expect(b.anulado).to.eql(false);",
+                  "});",
+                  "pm.collectionVariables.set(\"pagoId\", b.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S7 · Anular pago manual",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "http://localhost:9080/api/admin/pagos/{{pagoId}}/anular",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "admin",
+                "pagos",
+                "{{pagoId}}",
+                "anular"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Pago registrado por error en prueba Postman\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Responde 200 OK\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Marca el pago como anulado con su motivo\", () => {",
+                  "  const b = pm.response.json();",
+                  "  pm.expect(b.anulado).to.eql(true);",
+                  "  pm.expect(b.motivoAnulacion).to.eql(\"Pago registrado por error en prueba Postman\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "S8 · Administrador de minimarket no accede al tablero SaaS",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:9080/api/admin/dashboard",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "9080",
+              "path": [
+                "api",
+                "admin",
+                "dashboard"
+              ]
+            },
+            "description": "",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// En Tomcat, el 403 del filtro puede salir como 401 tras el dispatch a /error.",
+                  "pm.test(\"Es rechazado: 401 o 403\", () => pm.expect([401, 403]).to.include(pm.response.code));",
+                  "pm.test(\"No expone indicadores del tablero SaaS\", () => {",
+                  "  const texto = pm.response.text();",
+                  "  pm.expect(texto).to.not.include(\"mrr\");",
+                  "  if (texto) {",
+                  "    pm.expect([401, 403]).to.include(pm.response.json().status);",
+                  "  }",
+                  "});"
                 ]
               }
             }

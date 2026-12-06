@@ -42,8 +42,29 @@ Usuario de demostración: `admin@miminimarket.pe` / `admin123`.
 Los detalles de cada parte están en [`backend/README.md`](backend/README.md) y
 [`frontend/README.md`](frontend/README.md).
 
+## Usuarios de demostración
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Superadministrador | `superadmin@suiteretail.pe` | `admin123` |
+| Administrador | `admin@miminimarket.pe` | `admin123` |
+| Cajero | `cajero@miminimarket.pe` | `admin123` |
+
+Son solo para desarrollo.
+
 ## Pruebas
 
 - **Integración (backend):** `mvn test` desde `backend/` (necesita Docker).
 - **API con Postman:** importa `postman/Suite-Retail-API.postman_collection.json` y
   ejecútala completa con *Run collection*, con el backend levantado.
+
+## Pruebas de extremo a extremo
+
+Desde `frontend/`, con el backend levantado y tras instalar el navegador con
+`npx playwright install chromium`, se ejecutan con:
+
+```bash
+cd frontend
+npx playwright install chromium
+npm run e2e
+```

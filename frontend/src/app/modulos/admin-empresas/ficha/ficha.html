@@ -46,7 +46,6 @@
     </button>
   </nav>
 
-  <!-- ============================================================ DATOS -->
   @if (pestana() === 'datos') {
     @if (errorDatos()) {
       <p class="aviso aviso--error" role="alert">{{ errorDatos() }}</p>
@@ -152,7 +151,6 @@
     </form>
   }
 
-  <!-- ======================================================= SUSCRIPCIÓN -->
   @if (pestana() === 'suscripcion') {
     @if (errorSuscripcion()) {
       <p class="aviso aviso--error" role="alert">{{ errorSuscripcion() }}</p>
@@ -299,7 +297,6 @@
     </div>
   }
 
-  <!-- ========================================================== MÓDULOS -->
   @if (pestana() === 'modulos') {
     @if (errorModulos()) {
       <p class="aviso aviso--error" role="alert">{{ errorModulos() }}</p>
@@ -357,7 +354,6 @@
     </section>
   }
 
-  <!-- ========================================================= USUARIOS -->
   @if (pestana() === 'usuarios') {
     @if (errorUsuarios()) {
       <p class="aviso aviso--error" role="alert">{{ errorUsuarios() }}</p>

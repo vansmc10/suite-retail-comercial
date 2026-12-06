@@ -7,7 +7,6 @@ public record RespuestaLogin(
         String token,
         long expiraEnSegundos,
         Perfil usuario) {
-
     public record Perfil(
             Long id,
             String nombre,

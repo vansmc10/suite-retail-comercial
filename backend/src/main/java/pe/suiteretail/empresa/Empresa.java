@@ -15,7 +15,6 @@ import java.time.OffsetDateTime;
 @Entity
 @Table(name = "empresas")
 public class Empresa extends EntidadAuditable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -37,8 +36,6 @@ public class Empresa extends EntidadAuditable {
 
     private String direccion;
 
-    // Las longitudes deben coincidir con el esquema: Hibernate valida el tipo
-    // exacto de cada columna al arrancar y se detiene si difiere.
     @Column(length = 80)
     private String ciudad;
 
@@ -74,12 +71,7 @@ public class Empresa extends EntidadAuditable {
 
     protected Empresa() { }
 
-    /**
-     * Empresa nueva, tal como la da de alta el superadministrador del SaaS.
-     *
-     * <p>Moneda, símbolo, color e IGV toman los valores de un negocio peruano
-     * típico; la propia empresa los ajusta después en su Configuración.
-     */
+    /** Empresa nueva, tal como la da de alta el superadministrador del SaaS. */
     public static Empresa nueva(String razonSocial, Long rubroId, Long planId) {
         Empresa e = new Empresa();
         e.razonSocial = razonSocial;
@@ -93,13 +85,7 @@ public class Empresa extends EntidadAuditable {
         return e;
     }
 
-    /**
-     * Datos que administra el superadministrador.
-     *
-     * <p>Cambiar el rubro o el plan no toca la selección manual de módulos
-     * ({@code empresa_modulo}): si existe, sigue mandando. Para volver a lo
-     * que sugiere el rubro está la acción «Según rubro».
-     */
+    /** Datos que administra el superadministrador. */
     public void actualizar(String razonSocial, String nombreComercial, String ruc,
                            Long rubroId, Long planId, String direccion, String ciudad,
                            String telefono, String email, LocalDate fechaVencimiento) {
@@ -115,24 +101,12 @@ public class Empresa extends EntidadAuditable {
         this.fechaVencimiento = fechaVencimiento;
     }
 
-    /**
-     * Activa o desactiva el acceso de la empresa.
-     *
-     * <p>Desactivar no borra nada: sus usuarios dejan de poder entrar (lo
-     * comprueba el login) y, al reactivarla, todo sigue donde quedó. Es lo
-     * que se hace con un cliente que deja de pagar.
-     */
+    /** Activa o desactiva el acceso de la empresa. */
     public void cambiarEstado(boolean activo) {
         this.activo = activo;
     }
 
-    /**
-     * Aplica una suscripción recién cobrada: el plan contratado y hasta
-     * cuándo puede entrar.
-     *
-     * <p>No reactiva la empresa: si estaba desactivada, reactivarla es una
-     * decisión aparte del superadministrador.
-     */
+    /** Aplica una suscripción recién cobrada. */
     public void renovar(Long planId, LocalDate vence) {
         this.planId = planId;
         this.fechaVencimiento = vence;

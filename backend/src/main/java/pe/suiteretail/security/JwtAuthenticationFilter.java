@@ -17,20 +17,9 @@ import pe.suiteretail.tenant.TenantContext;
 import java.io.IOException;
 import java.util.List;
 
-/**
- * Valida el JWT de cada petición y fija el contexto de tenant.
- *
- * <p>El orden importa: el tenant queda fijado antes de que el controlador
- * toque la base de datos, porque {@code TenantDataSource} lo lee al pedir
- * la conexión.
- *
- * <p>El {@code finally} que limpia el contexto no es opcional. El hilo vuelve
- * al pool de Tomcat y, sin esa limpieza, la siguiente petición podría heredar
- * la empresa de la anterior.
- */
+/** Valida el JWT de cada petición y fija el contexto de tenant. */
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
-
     private static final String CABECERA = "Authorization";
     private static final String PREFIJO = "Bearer ";
 
@@ -71,8 +60,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             } else if (empresaId != null) {
                 TenantContext.fijarEmpresa(empresaId.longValue());
             } else {
-                // Token sin empresa y sin superadmin: no se puede resolver el
-                // tenant, así que la petición sigue como anónima.
                 return;
             }
 
@@ -96,8 +83,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             SecurityContextHolder.getContext().setAuthentication(autenticacion);
 
         } catch (JwtException | IllegalArgumentException e) {
-            // Token inválido, manipulado o vencido: se deja la petición como
-            // anónima y Spring Security responderá 401 donde corresponda.
             SecurityContextHolder.clearContext();
             TenantContext.limpiar();
         }

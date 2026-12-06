@@ -1,7 +1,7 @@
 # Pruebas rapidas de la API. Ejecutar en una SEGUNDA ventana de PowerShell,
 # dejando el backend corriendo en la primera.
 #
-#   cd C:\proyectos\web-saass\retail-comercial-suite-integrada-web-saas\backend
+#   cd backend
 #   .\probar-api.ps1
 
 $base = "http://localhost:9080"
@@ -65,7 +65,7 @@ try {
 
 
 # =============================================================================
-#  Modulo de Productos y menu  (anadido tras la Fase 1)
+#  Modulo de Productos y menu
 # =============================================================================
 
 Write-Host "`n[5] Menu del administrador" -ForegroundColor Cyan

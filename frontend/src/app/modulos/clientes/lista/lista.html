@@ -82,9 +82,6 @@
 
             <td class="apagado">{{ c.telefono ?? '—' }}</td>
 
-            <!-- Cero significa que solo compra al contado. Se escribe con
-                 palabras en vez de un 0.00 porque es la situación normal y
-                 una columna de ceros no dice nada. -->
             <td class="derecha">
               @if (c.creditoLimite > 0) {
                 <span class="credito cifra">{{ c.creditoLimite | number:'1.2-2' }}</span>

@@ -9,22 +9,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
-/**
- * Comprueba de punta a punta que el contexto de tenant llega a la base.
- *
- * <p>Devuelve lo que PostgreSQL ve en la conexión de esta petición. Si
- * {@code empresaEnBaseDeDatos} coincide con la del token, la cadena
- * JWT → TenantContext → TenantDataSource → RLS está funcionando.
- *
- * <p>Pensado para la puesta en marcha y para la prueba de integración que
- * verifica la cadena completa. No existe con el perfil {@code prod}: allí la
- * ruta responde 404.
- */
+/** Comprueba de punta a punta que el contexto de tenant llega a la base. */
 @Profile("!prod")
 @RestController
 @RequestMapping("/api/diagnostico")
 public class TenantDiagnosticoController {
-
     private final EntityManager entityManager;
 
     public TenantDiagnosticoController(EntityManager entityManager) {

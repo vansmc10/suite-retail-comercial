@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "44e4e0bc-32bf-432d-9e0d-95e87bd1e0ca",
     "name": "Suite Retail — API del núcleo de inventario",
-    "description": "Pruebas de los endpoints REST del backend (Capítulo 5 del informe).\n\n1. Levanta la base (docker compose up -d) y el backend (mvn spring-boot:run).\n2. Importa esta colección en Postman.\n3. Ejecútala completa con *Run collection*, en orden: cada petición deja en variables lo que necesita la siguiente (token, ids).\n\nSe puede ejecutar varias veces: los nombres y códigos llevan un sufijo distinto en cada corrida.",
+    "description": "Pruebas de los endpoints REST del backend.\n\n1. Levanta la base (docker compose up -d) y el backend (mvn spring-boot:run).\n2. Importa esta colección en Postman.\n3. Ejecútala completa con *Run collection*, en orden: cada petición deja en variables lo que necesita la siguiente (token, ids).\n\nSe puede ejecutar varias veces: los nombres y códigos llevan un sufijo distinto en cada corrida.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {

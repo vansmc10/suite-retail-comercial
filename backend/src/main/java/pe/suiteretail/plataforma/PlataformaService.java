@@ -11,7 +11,6 @@ import java.time.temporal.ChronoUnit;
 /** Arma el tablero de la plataforma. */
 @Service
 public class PlataformaService {
-
     /** Cuántos días antes del vencimiento se avisa. */
     private static final int DIAS_DE_AVISO = 7;
 

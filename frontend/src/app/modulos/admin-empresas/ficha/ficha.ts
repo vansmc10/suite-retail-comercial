@@ -32,13 +32,7 @@ import { mensajeDeError } from '../mensajes';
 
 type Pestana = 'datos' | 'suscripcion' | 'modulos' | 'usuarios';
 
-/**
- * Ficha de una empresa cliente: sus datos, los módulos que ve y sus usuarios.
- *
- * <p>Las tres cosas en una sola pantalla con pestañas porque es lo que el
- * superadministrador revisa junto cuando un cliente llama: «¿por qué no veo
- * tal módulo?» o «olvidé mi contraseña».
- */
+/** Ficha de una empresa cliente. */
 @Component({
   selector: 'app-ficha-empresa',
   imports: [ReactiveFormsModule, FormsModule, RouterLink, DecimalPipe],
@@ -46,7 +40,6 @@ type Pestana = 'datos' | 'suscripcion' | 'modulos' | 'usuarios';
   styleUrl: './ficha.scss',
 })
 export class FichaEmpresa {
-
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(EmpresaAdminService);
   private readonly avisos = inject(AvisoService);
@@ -64,10 +57,7 @@ export class FichaEmpresa {
   /** Todos los planes, activos o no, con su precio mensual. */
   protected readonly todosLosPlanes = signal<PlanResumen[]>([]);
 
-  /**
-   * Los planes que se pueden elegir para esta empresa: los activos y, si el
-   * suyo está desactivado, también el suyo, que puede conservar y renovar.
-   */
+  /** Los planes que se pueden elegir para esta empresa. */
   protected readonly planes = computed(() => {
     const actual = this.empresa()?.planId;
     return this.todosLosPlanes().filter((p) => p.activo || p.id === actual);
@@ -85,8 +75,6 @@ export class FichaEmpresa {
     return e ? (e.nombreComercial ?? e.razonSocial) : '';
   });
 
-  // ---------------------------------------------------------------- Datos
-
   protected readonly guardandoDatos = signal(false);
   protected readonly errorDatos = signal<string | null>(null);
 
@@ -103,24 +91,20 @@ export class FichaEmpresa {
     fechaVencimiento: [''],
   });
 
-  // -------------------------------------------------------------- Módulos
-
   protected readonly modulos = signal<ModuloEmpresa[]>([]);
   /** Lo marcado en pantalla, que puede diferir de lo guardado. */
   protected readonly marcados = signal<ReadonlySet<string>>(new Set());
   protected readonly guardandoModulos = signal(false);
   protected readonly errorModulos = signal<string | null>(null);
 
-  /** ¿Hay una selección manual guardada, o manda el rubro? */
+  /** ¿Hay una selección manual guardada, o manda el rubro?. */
   protected readonly seleccionManual = computed(() => this.modulos().some((m) => m.manual));
 
-  /** ¿Lo marcado difiere de lo que la empresa ve ahora? */
+  /** ¿Lo marcado difiere de lo que la empresa ve ahora?. */
   protected readonly modulosCambiados = computed(() => {
     const marcados = this.marcados();
     return this.modulos().some((m) => m.enPlan && marcados.has(m.slug) !== m.visible);
   });
-
-  // ------------------------------------------------------------- Usuarios
 
   protected readonly usuarios = signal<UsuarioEmpresa[]>([]);
   protected readonly creandoUsuario = signal(false);
@@ -156,8 +140,6 @@ export class FichaEmpresa {
     this.cargarUsuarios();
   }
 
-  // ---------------------------------------------------------------- Datos
-
   private cargar(): void {
     this.api.obtener(this.id).subscribe({
       next: (e) => {
@@ -174,7 +156,6 @@ export class FichaEmpresa {
 
   private mostrar(e: EmpresaDetalleAdmin): void {
     this.empresa.set(e);
-    // La suscripción propone, por defecto, renovar el plan que ya tiene.
     if (this.suscripcion.pristine && e.planId) {
       this.suscripcion.controls.planId.setValue(e.planId);
     }
@@ -223,8 +204,6 @@ export class FichaEmpresa {
         this.mostrar(e);
         this.guardandoDatos.set(false);
         this.avisos.exito(`Se guardaron los datos de «${this.nombre()}».`);
-        // El plan y el rubro deciden qué módulos se pueden mostrar: si
-        // cambiaron, la pestaña de módulos tiene que reflejarlo.
         this.cargarModulos();
       },
       error: (e: HttpErrorResponse) => {
@@ -255,8 +234,6 @@ export class FichaEmpresa {
     });
   }
 
-  // ---------------------------------------------------------- Suscripción
-
   protected readonly suscripciones = signal<Suscripcion[]>([]);
   protected readonly generando = signal(false);
   protected readonly errorSuscripcion = signal<string | null>(null);
@@ -273,10 +250,7 @@ export class FichaEmpresa {
 
   private readonly valoresSuscripcion = toSignal(this.suscripcion.valueChanges);
 
-  /**
-   * El resumen que se recalcula mientras se escribe, con la misma fórmula
-   * que el backend. Lo que vale es lo que devuelve el servidor al emitir.
-   */
+  /** El resumen que se recalcula mientras se escribe, con la misma fórmula que el backend. */
   protected readonly cotizacion = computed(() => {
     this.valoresSuscripcion();
     const v = this.suscripcion.getRawValue();
@@ -303,10 +277,7 @@ export class FichaEmpresa {
     return !!control && control.touched && control.invalid;
   }
 
-  /**
-   * Cobra la suscripción: guarda el comprobante, registra el pago, cambia el
-   * plan y el vencimiento de la empresa, y abre el ticket para imprimirlo.
-   */
+  /** Cobra la suscripción. */
   generarSuscripcion(): void {
     const c = this.cotizacion();
     if (this.suscripcion.invalid || !c) {
@@ -353,8 +324,6 @@ export class FichaEmpresa {
     const [uno, varios] = nombres[unidad] ?? [unidad, unidad];
     return cantidad === 1 ? uno : varios;
   }
-
-  // -------------------------------------------------------------- Módulos
 
   private cargarModulos(): void {
     this.api.modulos(this.id).subscribe({
@@ -415,8 +384,6 @@ export class FichaEmpresa {
       },
     });
   }
-
-  // ------------------------------------------------------------- Usuarios
 
   private cargarUsuarios(): void {
     this.api.usuarios(this.id).subscribe({

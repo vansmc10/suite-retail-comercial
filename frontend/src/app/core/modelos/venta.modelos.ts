@@ -3,7 +3,7 @@ export interface VentaResumen {
   id: number;
   serie: string;
   numero: number;
-  /** Cómo se nombra el comprobante: B001-15. */
+  /** Cómo se nombra el comprobante. */
   referencia: string;
   tipoComprobante: 'ticket' | 'boleta' | 'factura';
   fecha: string;
@@ -63,10 +63,7 @@ export interface GuardarVenta {
   tipoComprobante: string;
   metodoPago: string;
   montoRecibido: number | null;
-  /**
-   * Identifica el intento, no la venta. Si llega repetida, el servidor
-   * devuelve la venta ya registrada en vez de cobrar dos veces.
-   */
+  /** Identifica el intento, no la venta. */
   claveIdempotencia: string;
   lineas: LineaGuardarVenta[];
 }
@@ -78,7 +75,7 @@ export interface ResultadoVenta {
   total: number;
   vuelto: number;
   lineas: number;
-  /** El servidor reconoció la clave: no se cobró de nuevo. */
+  /** El servidor reconoció la clave. */
   repetida: boolean;
 }
 

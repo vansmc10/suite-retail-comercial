@@ -9,26 +9,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Acceso a proveedores.
- *
- * <p>Ninguna consulta filtra por empresa: lo hace PostgreSQL con las
- * políticas RLS a partir del contexto de la conexión.
- */
+/** Acceso a proveedores. */
 public interface ProveedorRepository extends JpaRepository<Proveedor, Long> {
-
-    /**
-     * Listado con búsqueda y paginación.
-     *
-     * <p>Busca por razón social sin tildes ni mayúsculas —  hay un índice GIN
-     * trigram sobre esa misma expresión— y también por número de documento,
-     * porque quien tiene la factura delante busca por el RUC.
-     *
-     * <p>Valen las tres reglas de las consultas nativas: alias en minúsculas
-     * con guion bajo, ningún {@code ORDER BY} aquí (lo añade Spring Data
-     * desde el {@code Pageable}, con el alias de la consulta delante) y
-     * {@code CAST(:param AS tipo) IS NULL} para los filtros opcionales.
-     */
+    /** Listado con búsqueda y paginación. */
     @Query(value = """
             SELECT p.id               AS id,
                    p.tipo_documento   AS tipo_documento,
@@ -59,25 +42,13 @@ public interface ProveedorRepository extends JpaRepository<Proveedor, Long> {
                                @Param("soloActivos") Boolean soloActivos,
                                Pageable pagina);
 
-    /**
-     * Proveedores vivos y activos, por orden alfabético.
-     *
-     * <p>Para el desplegable de Compras. Es una consulta derivada y no la
-     * paginada de arriba porque un desplegable no tiene páginas: o están
-     * todos o la lista miente por omisión.
-     */
+    /** Proveedores vivos y activos, por orden alfabético. */
     List<Proveedor> findByEliminadoEnIsNullAndActivoTrueOrderByRazonSocialAsc();
 
-    /** Un proveedor vivo por id. RLS garantiza que sea de la empresa en curso. */
+    /** Un proveedor vivo por id. */
     Optional<Proveedor> findByIdAndEliminadoEnIsNull(Long id);
 
-    /**
-     * ¿Ya hay otro proveedor vivo con este documento?
-     *
-     * <p>La garantía real es el índice único parcial de la migración V7.
-     * Esto solo sirve para devolver un mensaje claro en vez de dejar que
-     * explote una violación de restricción.
-     */
+    /** ¿Ya hay otro proveedor vivo con este documento?. */
     @Query("""
            select count(p) > 0 from Proveedor p
             where p.numeroDocumento = :documento

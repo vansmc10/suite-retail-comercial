@@ -10,24 +10,11 @@ import java.time.OffsetDateTime;
 import java.util.Optional;
 
 public interface CompraRepository extends JpaRepository<Compra, Long> {
-
-    /**
-     * Toma el turno para numerar dentro de esta serie.
-     *
-     * <p>Sin esto, dos compras registradas a la vez podrían leer el mismo
-     * «último número» y chocar contra la restricción única — y una violación
-     * de restricción aborta la transacción entera, así que ni siquiera se
-     * podría reintentar con elegancia. El bloqueo es de transacción: se
-     * suelta solo al confirmar o deshacer, sin nada que recordar liberar.
-     *
-     * <p>La clave incluye la empresa porque los bloqueos consultivos son del
-     * servidor entero y no pasan por RLS: sin ella, dos negocios distintos
-     * se estorbarían al numerar.
-     */
+    /** Toma el turno para numerar dentro de esta serie. */
     @Query(value = "SELECT pg_advisory_xact_lock(hashtext(:clave))", nativeQuery = true)
     void tomarTurnoDeNumeracion(@Param("clave") String clave);
 
-    /** El siguiente correlativo de la serie. RLS ya lo acota a la empresa. */
+    /** El siguiente correlativo de la serie. */
     @Query(value = """
             SELECT COALESCE(MAX(numero), 0) + 1 FROM compras WHERE serie = :serie
             """, nativeQuery = true)
@@ -35,14 +22,7 @@ public interface CompraRepository extends JpaRepository<Compra, Long> {
 
     Optional<Compra> findByIdAndEstado(Long id, String estado);
 
-    /**
-     * Listado con filtros opcionales.
-     *
-     * <p>Valen las tres reglas de siempre: alias con guion bajo, el
-     * {@code ORDER BY} lo pone Spring Data desde el {@code Pageable}, y
-     * {@code CAST(:param AS tipo) IS NULL} para los filtros que pueden
-     * llegar nulos.
-     */
+    /** Listado con filtros opcionales. */
     @Query(value = """
             SELECT c.id        AS id,
                    c.serie     AS serie,

@@ -18,7 +18,6 @@ import { OpcionCliente } from '../../../core/modelos/cliente.modelos';
   styleUrl: './lista.scss',
 })
 export class ListaVentas {
-
   private readonly api = inject(VentaService);
   private readonly clientesApi = inject(ClienteService);
   private readonly menu = inject(MenuService);
@@ -61,12 +60,7 @@ export class ListaVentas {
         ?? { leer: false, crear: false, editar: false, anular: false };
   });
 
-  /**
-   * Lo vendido en lo que se está viendo.
-   *
-   * Las anuladas no suman: siguen en la lista porque conservan su
-   * correlativo, pero no son dinero cobrado.
-   */
+  /** Lo vendido en lo que se está viendo. */
   protected readonly cobrado = computed(() =>
     this.ventas()
       .filter((v) => v.estado === 'pagada')

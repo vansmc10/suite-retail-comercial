@@ -9,20 +9,9 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-/** Acceso a clientes. RLS acota todas las consultas a la empresa en curso. */
+/** Acceso a clientes. */
 public interface ClienteRepository extends JpaRepository<Cliente, Long> {
-
-    /**
-     * Listado con búsqueda y paginación.
-     *
-     * <p>Busca por nombre sin tildes ni mayúsculas —  hay un índice GIN
-     * trigram sobre esa expresión— y también por documento y por teléfono:
-     * en el mostrador se busca al cliente por el número que uno recuerda.
-     *
-     * <p>Valen las tres reglas de las consultas nativas: alias en minúsculas
-     * con guion bajo, ningún {@code ORDER BY} aquí, y
-     * {@code CAST(:param AS tipo) IS NULL} para los filtros opcionales.
-     */
+    /** Listado con búsqueda y paginación. */
     @Query(value = """
             SELECT c.id               AS id,
                    c.tipo_documento   AS tipo_documento,
@@ -58,17 +47,12 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
                              @Param("soloCredito") Boolean soloCredito,
                              Pageable pagina);
 
-    /** Para el desplegable de Ventas: todos, en orden, sin paginar. */
+    /** Para el desplegable de Ventas. */
     List<Cliente> findByEliminadoEnIsNullAndActivoTrueOrderByNombreAsc();
 
     Optional<Cliente> findByIdAndEliminadoEnIsNull(Long id);
 
-    /**
-     * ¿Ya hay otro cliente vivo con este documento?
-     *
-     * <p>La garantía real es el índice único parcial de V8; esto solo sirve
-     * para dar un mensaje claro en vez de dejar que explote la restricción.
-     */
+    /** ¿Ya hay otro cliente vivo con este documento?. */
     @Query("""
            select count(c) > 0 from Cliente c
             where c.numeroDocumento = :documento

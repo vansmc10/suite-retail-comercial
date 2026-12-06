@@ -8,13 +8,7 @@ import { ProveedorService } from '../../../core/api/proveedor.service';
 import { MenuService } from '../../../core/api/menu.service';
 import { ProveedorResumen } from '../../../core/modelos/proveedor.modelos';
 
-/**
- * Listado de proveedores.
- *
- * <p>Mismo patrón que Productos: estado en señales, búsqueda con espera y
- * filtrado en el servidor. La búsqueda también acepta el número de
- * documento, porque quien tiene la factura delante busca por el RUC.
- */
+/** Listado de proveedores. */
 @Component({
   selector: 'app-lista-proveedores',
   imports: [FormsModule, RouterLink],
@@ -22,7 +16,6 @@ import { ProveedorResumen } from '../../../core/modelos/proveedor.modelos';
   styleUrl: './lista.scss',
 })
 export class ListaProveedores {
-
   private readonly api = inject(ProveedorService);
   private readonly avisos = inject(AvisoService);
   private readonly menu = inject(MenuService);
@@ -107,13 +100,7 @@ export class ListaProveedores {
     }
   }
 
-  /**
-   * Da de baja un proveedor.
-   *
-   * <p>Aquí sí se pregunta, al revés que con las categorías vacías: la baja
-   * siempre va a funcionar —  nada lo impide— , así que la única protección
-   * contra un clic equivocado es preguntar.
-   */
+  /** Da de baja un proveedor. */
   eliminar(proveedor: ProveedorResumen, evento: Event): void {
     evento.stopPropagation();
 

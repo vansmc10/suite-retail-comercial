@@ -12,19 +12,11 @@ import pe.suiteretail.common.EntidadAuditable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/**
- * Un plan que la plataforma vende: precio por ciclo, límite de usuarios y
- * los módulos que incluye (estos en {@code plan_modulo}).
- *
- * <p>No pertenece a ninguna empresa: es catálogo de la plataforma y solo lo
- * administra el superadministrador. Como el resto de datos con historia, no
- * se borra: se desactiva, y las empresas que ya lo tienen lo conservan.
- */
+/** Un plan que la plataforma vende. */
 @Entity
 @Table(name = "planes")
 @DynamicUpdate
 public class Plan extends EntidadAuditable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -32,11 +24,11 @@ public class Plan extends EntidadAuditable {
     @Column(nullable = false, length = 60)
     private String nombre;
 
-    /** Identificador interno. No cambia: puede estar en enlaces y en datos semilla. */
+    /** Identificador interno. */
     @Column(nullable = false, length = 40, updatable = false)
     private String slug;
 
-    /** Precio por ciclo, no por mes: un plan anual guarda el precio del año. */
+    /** Precio por ciclo, no por mes. */
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal precio;
 
@@ -46,7 +38,7 @@ public class Plan extends EntidadAuditable {
     @Column(length = 255)
     private String descripcion;
 
-    /** Usuarios activos que admite cada empresa. Nulo = sin límite. */
+    /** Usuarios activos que admite cada empresa. */
     @Column(name = "max_usuarios")
     private Integer maxUsuarios;
 
@@ -89,10 +81,7 @@ public class Plan extends EntidadAuditable {
         };
     }
 
-    /**
-     * El precio llevado a un mes, para comparar planes de ciclos distintos y
-     * para calcular suscripciones de cualquier duración.
-     */
+    /** El precio llevado a un mes, para comparar planes de ciclos distintos y para calcular suscripciones de cualquier duración. */
     public BigDecimal precioMensual() {
         return precio.divide(BigDecimal.valueOf(mesesDelCiclo(ciclo)), 2, RoundingMode.HALF_UP);
     }

@@ -15,12 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Consola del superadministrador: cobros de la plataforma. */
+/** Consola del superadministrador. */
 @RestController
 @RequestMapping("/api/admin/pagos")
 @PreAuthorize("hasRole('SUPERADMIN')")
 public class PagoController {
-
     private final PagoService servicio;
 
     public PagoController(PagoService servicio) {

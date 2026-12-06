@@ -22,16 +22,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Compras: el primer documento con cabecera y detalle.
- *
- * <p>Lo que de verdad se prueba aquí no es que se guarden filas, sino que la
- * compra y el stock se muevan juntos: si una compra se registrara sin tocar
- * el almacén, o al revés, el kardex dejaría de explicar el stock actual.
- */
+/** Compras. */
 @AutoConfigureMockMvc
 class CompraApiTest extends PruebaIntegracion {
-
     @Autowired private MockMvc mvc;
 
     private String token;
@@ -43,7 +36,7 @@ class CompraApiTest extends PruebaIntegracion {
         creados.clear();
     }
 
-    /** Ver la nota de AjusteApiTest: si no, descuadran las pruebas del Dashboard. */
+    /** Ver la nota de AjusteApiTest. */
     @AfterEach
     void retirarProductos() throws Exception {
         for (int id : creados) {
@@ -90,8 +83,6 @@ class CompraApiTest extends PruebaIntegracion {
 
         String referencia = JsonPath.read(creada, "$.referencia");
 
-        // El stock de verdad: el que ve el listado de productos, que sale de
-        // la vista que suma almacen_producto.
         mvc.perform(get("/api/productos/" + id).header("Authorization", token))
                 .andExpect(status().isOk());
 
@@ -109,7 +100,6 @@ class CompraApiTest extends PruebaIntegracion {
     void elIgvSoloGravaLoGravado() throws Exception {
         int gravado = producto("10");
 
-        // 10 × 5.00 = 50.00 de base, 18% = 9.00, total 59.00
         String creada = mvc.perform(post("/api/compras").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(conUnaLinea(gravado, "10", "5.00", "")))
@@ -147,7 +137,6 @@ class CompraApiTest extends PruebaIntegracion {
     void elRedondeoDelDocumentoSeAcepta() throws Exception {
         int id = producto("10");
 
-        // Calculado 59.00; la factura dice 59.01 por redondeo del proveedor.
         mvc.perform(post("/api/compras").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(conUnaLinea(id, "10", "5.00", "\"totalDocumento\":59.01,")))
@@ -160,8 +149,6 @@ class CompraApiTest extends PruebaIntegracion {
     void unTotalQueNoCuadraSeRechaza() throws Exception {
         int id = producto("10");
 
-        // 120 frente a 59 no es un redondeo: es un error de captura o un
-        // documento que no corresponde a este detalle.
         mvc.perform(post("/api/compras").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(conUnaLinea(id, "10", "5.00", "\"totalDocumento\":120.00,")))
@@ -174,7 +161,6 @@ class CompraApiTest extends PruebaIntegracion {
     void elPrecioSoloCambiaSiSePide() throws Exception {
         int id = producto("10");
 
-        // Sin marcar: el catálogo no se toca.
         mvc.perform(post("/api/compras").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(conUnaLinea(id, "1", "8.50", "")))
@@ -184,7 +170,6 @@ class CompraApiTest extends PruebaIntegracion {
         mvc.perform(get("/api/productos/" + id).header("Authorization", token))
                 .andExpect(jsonPath("$.precioCompra").value(4.00));
 
-        // Marcando la casilla: ahora sí.
         mvc.perform(post("/api/compras").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -238,8 +223,6 @@ class CompraApiTest extends PruebaIntegracion {
                         .header("Authorization", token))
                 .andExpect(status().isNoContent());
 
-        // El movimiento de vuelta queda escrito, no se borra el de ida: el
-        // kardex es un libro mayor y un asiento no se corrige borrándolo.
         mvc.perform(get("/api/kardex?productoId=" + id).header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(2))
@@ -282,7 +265,6 @@ class CompraApiTest extends PruebaIntegracion {
                 .andReturn().getResponse().getContentAsString();
         int idCompra = JsonPath.read(creada, "$.id");
 
-        // Sale toda la mercadería por un ajuste: ya no hay qué devolver.
         mvc.perform(post("/api/ajustes").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -291,8 +273,6 @@ class CompraApiTest extends PruebaIntegracion {
                                  """.formatted(id)))
                 .andExpect(status().isCreated());
 
-        // Debe fallar y además decir de qué producto se trata, que es lo que
-        // hay que ir a mirar.
         mvc.perform(post("/api/compras/" + idCompra + "/anular").header("Authorization", token))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("No se puede anular")))

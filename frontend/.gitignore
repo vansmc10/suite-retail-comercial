@@ -48,3 +48,8 @@ Thumbs.db
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# Recorrido de capturas para documentación (local)
+/manual/
+/capturas-manual/
+/playwright.capturas.config.ts

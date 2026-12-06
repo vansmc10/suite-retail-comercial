@@ -21,17 +21,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * El módulo de Productos a través de su API.
- *
- * <p>Cubre lo mismo que {@code probar-api.ps1} comprobaba a mano, con dos
- * diferencias que importan: corre en cada compilación sin que nadie se
- * acuerde de lanzarlo, y levanta su propia base, así que no depende de que
- * alguien tenga el backend encendido ni de en qué estado lo dejó.
- */
+/** El módulo de Productos a través de su API. */
 @AutoConfigureMockMvc
 class ProductoApiTest extends PruebaIntegracion {
-
     @Autowired private MockMvc mvc;
 
     private String token;
@@ -68,8 +60,6 @@ class ProductoApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("La búsqueda ignora las tildes")
     void busquedaSinTildes() throws Exception {
-        // "azucar" tiene que encontrar "Azúcar". Depende de normalizar() y
-        // del índice trigram, no del código Java.
         mvc.perform(get("/api/productos?texto=azucar").header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1))
@@ -87,11 +77,6 @@ class ProductoApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("El filtro de reposición devuelve solo lo que está bajo mínimo")
     void filtroDeReposicion() throws Exception {
-        // Se comprueba "al menos cuatro" y no "exactamente cuatro" a
-        // propósito: otras pruebas de esta clase crean productos sin stock,
-        // que por definición también están bajo mínimo mientras existen.
-        // Atar la cifra exacta haría que esta prueba fallara por el orden en
-        // que se ejecutan las demás, que es la peor clase de prueba frágil.
         mvc.perform(get("/api/productos?bajoMinimo=true").header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements", greaterThanOrEqualTo(4)))
@@ -125,8 +110,6 @@ class ProductoApiTest extends PruebaIntegracion {
         mvc.perform(delete("/api/productos/" + id).header("Authorization", token))
                 .andExpect(status().isNoContent());
 
-        // Baja lógica: desaparece del listado pero la fila sigue ahí, porque
-        // el producto puede estar en comprobantes ya emitidos.
         mvc.perform(get("/api/productos?texto=" + codigo).header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(0));
@@ -135,8 +118,6 @@ class ProductoApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("Un código repetido se rechaza con 422")
     void codigoDuplicado() throws Exception {
-        // 422 y no 400: la petición está bien formada, lo que falla es una
-        // regla de negocio.
         mvc.perform(post("/api/productos")
                         .header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -160,8 +141,6 @@ class ProductoApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("Una afectación de IGV fuera del catálogo 07 se rechaza")
     void afectacionIgvInvalida() throws Exception {
-        // No es quisquillosidad: ese código viaja en el XML de la factura
-        // electrónica y SUNAT rechaza el comprobante si no es válido.
         mvc.perform(post("/api/productos")
                         .header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -204,8 +183,6 @@ class ProductoApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("El tamaño de página tiene techo")
     void elTamanoDePaginaEstaAcotado() throws Exception {
-        // Sin tope, un ?tamano=100000 convierte el listado en una forma
-        // cómoda de tumbar el servidor.
         mvc.perform(get("/api/productos?tamano=100000").header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.size").value(200));
@@ -214,8 +191,6 @@ class ProductoApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("Un campo de orden desconocido no rompe el listado")
     void ordenDesconocidoCaeEnNombre() throws Exception {
-        // El parámetro llega del cliente y acaba dentro de un ORDER BY, así
-        // que solo se aceptan columnas de una lista cerrada.
         mvc.perform(get("/api/productos?ordenarPor=; DROP TABLE productos--")
                         .header("Authorization", token))
                 .andExpect(status().isOk())

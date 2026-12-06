@@ -91,8 +91,6 @@
   line-height: 1.4;
 }
 
-// ------------------------------------------------------------- buscador
-
 .buscador {
   position: relative;
   margin-bottom: 12px;
@@ -128,8 +126,6 @@
 
   .nombre { font-weight: 500; }
 }
-
-// ---------------------------------------------------------------- tabla
 
 .tabla {
   width: 100%;
@@ -186,8 +182,6 @@
   vertical-align: 1px;
 }
 
-// El aviso de precio distinto solo sale cuando hay algo que decidir, así
-// que puede permitirse ocupar su propia línea bajo el nombre.
 .precio {
   display: flex;
   align-items: flex-start;
@@ -227,8 +221,6 @@
   text-align: center;
 }
 
-// --------------------------------------------------------------- totales
-
 .bloque--totales {
   display: flex;
   flex-wrap: wrap;
@@ -249,8 +241,6 @@
     font-size: 13.5px;
   }
 
-  // El total es la cifra que se compara con la factura: es la única que
-  // sube de tamaño.
   .total {
     margin-top: 8px;
     padding-top: 8px;

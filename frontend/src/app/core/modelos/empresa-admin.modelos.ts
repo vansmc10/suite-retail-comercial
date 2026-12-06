@@ -1,6 +1,4 @@
-/**
- * Tipos de la consola del superadministrador. Reflejan EmpresaDtos del API.
- */
+/** Tipos de la consola del superadministrador. */
 
 export interface Rubro {
   id: number;
@@ -82,7 +80,7 @@ export interface ModuloEmpresa {
   slug: string;
   nombre: string;
   grupo: string;
-  /** Entra en el plan contratado. Si no, no se puede mostrar. */
+  /** Entra en el plan contratado. */
   enPlan: boolean;
   /** El rubro lo trae por defecto. */
   porRubro: boolean;

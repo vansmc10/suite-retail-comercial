@@ -85,8 +85,6 @@
         <span>Límite de crédito</span>
         <input type="number" min="0" step="0.01" inputmode="decimal"
                formControlName="creditoLimite" class="cifra" />
-        <!-- Cero es el caso por defecto y conviene decirlo con palabras:
-             un 0.00 suelto no explica qué significa. -->
         @if (tieneCredito()) {
           <small class="ayuda">
             Hasta cuánto se le puede fiar. Ventas lo usará para avisar cuando

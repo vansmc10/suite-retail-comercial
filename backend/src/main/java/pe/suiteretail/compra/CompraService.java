@@ -30,27 +30,13 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Registro y anulación de compras.
- *
- * <p>Como Ajustes, este servicio no toca el stock por su cuenta: se lo pide a
- * {@link InventarioService}. Cada línea entra como un movimiento de kardex con
- * origen {@code compra} y su costo unitario, de modo que el kardex siga
- * explicando el stock actual sin que este módulo reimplemente la regla.
- */
+/** Registro y anulación de compras. */
 @Service
 public class CompraService {
-
-    /** Serie interna. Mientras no haya varias cajas o almacenes, basta una. */
+    /** Serie interna. */
     private static final String SERIE = "C001";
 
-    /**
-     * Cuánto puede discrepar el total del documento del calculado.
-     *
-     * <p>Un sol. Por encima de eso no es un redondeo: es un error de captura
-     * o un documento que no corresponde a este detalle, y guardarlo dejaría
-     * una compra cuyas cifras no se explican entre sí.
-     */
+    /** Cuánto puede discrepar el total del documento del calculado. */
     private static final BigDecimal TOLERANCIA = new BigDecimal("1.00");
 
     private static final ZoneId ZONA = ZoneId.systemDefault();
@@ -79,8 +65,6 @@ public class CompraService {
         this.kardex = kardex;
     }
 
-    // ------------------------------------------------------------- registro
-
     @Transactional
     public CompraDtos.Resultado registrar(CompraDtos.Guardar datos) {
         Long almacenId = kardex.idAlmacenPrincipal();
@@ -94,8 +78,6 @@ public class CompraService {
             throw new RecursoNoEncontradoException("Proveedor", datos.proveedorId());
         }
 
-        // Los productos, de una vez: una consulta por línea sería N+1 sobre
-        // un documento que puede tener cincuenta renglones.
         Map<Long, Producto> catalogo = cargarProductos(datos.lineas());
 
         BigDecimal tasaIgv = tasaIgv();
@@ -107,7 +89,6 @@ public class CompraService {
             BigDecimal importe = importeDe(linea);
             subtotal = subtotal.add(importe);
 
-            // Solo lo gravado (catálogo 07 de SUNAT, código 10) paga IGV.
             if ("10".equals(producto.getTipoAfectacionIgv())) {
                 baseGravada = baseGravada.add(importe);
             }
@@ -122,13 +103,9 @@ public class CompraService {
             igv = total.subtract(subtotal);
         }
 
-        // --- cabecera ---
         compras.tomarTurnoDeNumeracion("compras:" + TenantContext.empresaId() + ":" + SERIE);
         long numero = compras.siguienteNumero(SERIE);
 
-        // Sin fecha indicada se usa el instante real y no la medianoche de
-        // hoy: dos compras del mismo día tienen que poder ordenarse entre sí.
-        // Con fecha indicada manda el día impreso en el documento.
         OffsetDateTime fecha = datos.fecha() == null
                 ? OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS)
                 : instanteDe(datos.fecha());
@@ -143,7 +120,6 @@ public class CompraService {
 
         compra.asignarImportes(subtotal, igv, total);
 
-        // --- líneas, stock y precios ---
         int preciosActualizados = 0;
 
         for (CompraDtos.LineaGuardar linea : datos.lineas()) {
@@ -155,8 +131,6 @@ public class CompraService {
                     producto.getCodigo(), producto.getNombre(),
                     linea.cantidad(), linea.costoUnitario(), importe));
 
-            // La mercadería entra. El kardex queda escrito en esta misma
-            // transacción: o la compra y el stock, o ninguno de los dos.
             inventario.mover(almacenId, producto.getId(), linea.cantidad(),
                              Origen.COMPRA, compra.referencia(), compra.getId(),
                              linea.costoUnitario());
@@ -172,15 +146,7 @@ public class CompraService {
                                         total, datos.lineas().size(), preciosActualizados);
     }
 
-    // ------------------------------------------------------------ anulación
-
-    /**
-     * Anula una compra y devuelve el stock que había entrado.
-     *
-     * <p>Puede fallar, y es correcto que falle: si la mercadería ya se vendió,
-     * devolverla dejaría el stock en negativo. El mensaje nombra el producto
-     * porque es lo que hay que ir a mirar.
-     */
+    /** Anula una compra y devuelve el stock que había entrado. */
     @Transactional
     public void anular(Long id) {
         Compra compra = compras.findById(id)
@@ -207,8 +173,6 @@ public class CompraService {
         compra.anular();
     }
 
-    // -------------------------------------------------------------- consulta
-
     @Transactional(readOnly = true)
     public Page<CompraDtos.Resumen> buscar(Long proveedorId, String estado,
                                            LocalDate desde, LocalDate hasta,
@@ -219,7 +183,6 @@ public class CompraService {
 
         return compras.buscar(proveedorId, estadoValido,
                         desde == null ? null : instanteDe(desde),
-                        // Límite exclusivo: «hasta el 26» incluye todo el 26.
                         hasta == null ? null : instanteDe(hasta.plusDays(1)),
                         pagina)
                 .map(f -> new CompraDtos.Resumen(
@@ -252,8 +215,6 @@ public class CompraService {
                 compra.getEstado(), compra.getObservacion(), lineas);
     }
 
-    // ------------------------------------------------------------- auxiliares
-
     private Map<Long, Producto> cargarProductos(List<CompraDtos.LineaGuardar> lineas) {
         Map<Long, Producto> catalogo = new LinkedHashMap<>();
         List<Long> faltantes = new ArrayList<>();
@@ -268,8 +229,6 @@ public class CompraService {
         }
 
         if (!faltantes.isEmpty()) {
-            // Con RLS, un producto de otra empresa tampoco aparece: el 404 es
-            // la respuesta correcta y además no confirma que exista.
             throw new RecursoNoEncontradoException("Producto", faltantes.getFirst());
         }
         return catalogo;
@@ -286,11 +245,7 @@ public class CompraService {
                 .orElse(new BigDecimal("18.00"));
     }
 
-    /**
-     * Acepta el total del documento si la diferencia es de redondeo.
-     *
-     * @return el total que se guardará
-     */
+    /** Acepta el total del documento si la diferencia es de redondeo. */
     private static BigDecimal conciliarConElDocumento(BigDecimal subtotal,
                                                       BigDecimal calculado,
                                                       BigDecimal delDocumento) {

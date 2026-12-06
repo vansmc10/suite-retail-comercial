@@ -7,7 +7,6 @@ import jakarta.validation.constraints.Size;
 
 /** Lo que entra y sale del módulo de Proveedores. */
 public final class ProveedorDtos {
-
     private ProveedorDtos() { }
 
     /** Una fila del listado. */
@@ -20,7 +19,6 @@ public final class ProveedorDtos {
             String telefono,
             String email,
             boolean activo) {
-
         static Resumen de(ProveedorRepository.FilaProveedor f) {
             return new Resumen(f.getId(), f.getTipoDocumento(), f.getNumeroDocumento(),
                                f.getRazonSocial(), f.getContacto(), f.getTelefono(),
@@ -39,7 +37,6 @@ public final class ProveedorDtos {
             String email,
             String direccion,
             boolean activo) {
-
         static Detalle de(Proveedor p) {
             return new Detalle(p.getId(), p.getTipoDocumento(), p.getNumeroDocumento(),
                                p.getRazonSocial(), p.getContacto(), p.getTelefono(),
@@ -53,8 +50,6 @@ public final class ProveedorDtos {
 
     /** Lo que llega al crear o editar. */
     public record Guardar(
-            // El tipo manda sobre la validación del número: ver
-            // ProveedorService.comprobarDocumento.
             @Pattern(regexp = "RUC|DNI|CE|OTRO",
                      message = "El tipo de documento debe ser RUC, DNI, CE u OTRO.")
             String tipoDocumento,

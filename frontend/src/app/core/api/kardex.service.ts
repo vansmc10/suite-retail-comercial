@@ -10,19 +10,13 @@ import {
   OpcionOrigen,
 } from '../modelos/kardex.modelos';
 
-/**
- * Acceso a la API del kardex.
- *
- * Solo lectura: el kardex se escribe como efecto de un movimiento de stock,
- * nunca por su cuenta. Por eso aquí no hay crear, actualizar ni eliminar.
- */
+/** Acceso a la API del kardex. */
 @Injectable({ providedIn: 'root' })
 export class KardexService {
-
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/kardex`;
 
-  /** Los orígenes posibles. Se piden al servidor para no duplicar la lista. */
+  /** Los orígenes posibles. */
   origenes(): Observable<OpcionOrigen[]> {
     return this.http.get<OpcionOrigen[]>(`${this.base}/origenes`);
   }

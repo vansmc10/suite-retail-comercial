@@ -1,11 +1,6 @@
 import { expect, Page, test } from '@playwright/test';
 
-/**
- * Registro de una empresa cliente desde la consola del superadministrador:
- * alta del negocio con su administrador inicial y primer ingreso de ese
- * administrador. Corre contra el backend real, así que cada ejecución crea
- * una empresa nueva con datos únicos.
- */
+/** Registro de una empresa cliente desde la consola del superadministrador. */
 
 const SUPERADMIN = {
   email: process.env['E2E_EMAIL'] ?? 'superadmin@suiteretail.pe',
@@ -15,7 +10,6 @@ const SUPERADMIN = {
 async function ingresar(page: Page, email: string, clave: string) {
   await page.goto('/login');
   await page.getByLabel('Correo').fill(email);
-  // exact: el botón «Mostrar contraseña» también contiene la palabra.
   await page.getByLabel('Contraseña', { exact: true }).fill(clave);
   await page.getByRole('button', { name: 'Ingresar' }).click();
 }
@@ -67,7 +61,6 @@ test.describe('Registro de una empresa cliente', () => {
     await page.getByLabel('Ciudad').fill('Lima');
     await page.getByLabel('Teléfono').fill('987654321');
     await page.getByLabel('Correo de la empresa').fill(`contacto.${sello}@prueba.pe`);
-    // El plan se elige por posición: el nombre lleva el precio, que cambia.
     await page.getByRole('combobox', { name: /^Plan/ }).selectOption({ index: 1 });
 
     await page.getByLabel('Nombre', { exact: true }).fill(admin.nombre);
@@ -76,13 +69,11 @@ test.describe('Registro de una empresa cliente', () => {
 
     await page.getByRole('button', { name: 'Crear empresa' }).click();
 
-    // Aterriza en la ficha de la empresa recién creada.
     await expect(page).toHaveURL(/\/admin\/empresas\/\d+$/);
     await expect(page.getByRole('heading', { level: 1, name: empresa.nombreComercial })).toBeVisible();
     await expect(page.getByRole('status')).toContainText(`Se creó «${empresa.nombreComercial}»`);
     await expect(page.getByText('Activa', { exact: true })).toBeVisible();
 
-    // El administrador nuevo entra a SU negocio, no a la consola.
     await page.getByRole('button', { name: 'Cerrar sesión' }).click();
     await ingresar(page, admin.email, admin.clave);
 

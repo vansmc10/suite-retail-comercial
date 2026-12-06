@@ -16,12 +16,7 @@ import java.util.List;
 
 /** Lo que entra y sale de la consola del superadministrador. */
 public final class EmpresaDtos {
-
     private EmpresaDtos() { }
-
-    // ------------------------------------------------------------------
-    //  Catálogos para los formularios
-    // ------------------------------------------------------------------
 
     public record Rubro(Long id, String nombre, String slug) {
         static Rubro de(ModuloRepository.FilaRubro f) {
@@ -40,10 +35,6 @@ public final class EmpresaDtos {
 
     public record Catalogos(List<Rubro> rubros, List<Plan> planes) { }
 
-    // ------------------------------------------------------------------
-    //  Empresas
-    // ------------------------------------------------------------------
-
     /** Una fila del listado. */
     public record Resumen(
             Long id,
@@ -52,13 +43,12 @@ public final class EmpresaDtos {
             String ruc,
             String rubro,
             String plan,
-            /** Para sugerir el monto de un cobro. Nulo si no tiene plan. */
+            /** Para sugerir el monto de un cobro. */
             BigDecimal planPrecioMensual,
             boolean activo,
             LocalDate fechaVencimiento,
             boolean suscripcionVencida,
             long usuarios) {
-
         static Resumen de(EmpresaRepository.FilaEmpresa f) {
             LocalDate vence = f.getFechaVencimiento() == null
                     ? null
@@ -88,7 +78,6 @@ public final class EmpresaDtos {
             String email,
             boolean activo,
             LocalDate fechaVencimiento) {
-
         static Detalle de(Empresa e, EmpresaRepository.FilaPlan nombres) {
             return new Detalle(e.getId(), e.getRazonSocial(), e.getNombreComercial(),
                                e.getRuc(), e.getRubroId(),
@@ -110,8 +99,6 @@ public final class EmpresaDtos {
             @Size(max = 255, message = "El nombre comercial no puede pasar de 255 caracteres.")
             String nombreComercial,
 
-            // Opcional: un negocio puede empezar sin RUC. Si viene, son once
-            // dígitos, igual que el CHECK de la tabla.
             @Pattern(regexp = "^$|^\\d{11}$", message = "El RUC son 11 dígitos, sin letras ni guiones.")
             String ruc,
 
@@ -134,7 +121,7 @@ public final class EmpresaDtos {
             @Size(max = 255, message = "El correo no puede pasar de 255 caracteres.")
             String email,
 
-            /** Hasta cuándo puede entrar. Vacío = sin vencimiento. */
+            /** Hasta cuándo puede entrar. */
             LocalDate fechaVencimiento) {
     }
 
@@ -149,13 +136,12 @@ public final class EmpresaDtos {
             @Size(max = 255, message = "El correo no puede pasar de 255 caracteres.")
             String email,
 
-            // 72 es el máximo que BCrypt tiene en cuenta: más allá lo ignora.
             @NotBlank(message = "La contraseña inicial es obligatoria.")
             @Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres.")
             String clave) {
     }
 
-    /** Alta de empresa: la empresa y su administrador, en una sola operación. */
+    /** Alta de empresa. */
     public record Alta(
             @NotNull(message = "Faltan los datos de la empresa.")
             @Valid
@@ -168,22 +154,10 @@ public final class EmpresaDtos {
 
     public record Estado(@NotNull(message = "Indica si queda activo o no.") Boolean activo) { }
 
-    // ------------------------------------------------------------------
-    //  Módulos de una empresa
-    // ------------------------------------------------------------------
-
-    /**
-     * Un módulo opcional visto desde una empresa.
-     *
-     * @param enPlan    entra en el plan contratado; si no, no se puede mostrar
-     * @param porRubro  el rubro lo trae por defecto
-     * @param manual    hay una selección manual que manda sobre el rubro
-     * @param visible   lo que la empresa ve de verdad en su menú
-     */
+    /** Un módulo opcional visto desde una empresa. */
     public record ModuloEmpresa(String slug, String nombre, String grupo,
                                 boolean enPlan, boolean porRubro,
                                 boolean manual, boolean visible) {
-
         static ModuloEmpresa de(ModuloRepository.FilaModuloEmpresa f) {
             boolean manual = f.getSeleccion() != null;
             boolean elegido = manual ? f.getSeleccion() : f.getPorRubro();
@@ -193,20 +167,15 @@ public final class EmpresaDtos {
         }
     }
 
-    /** La selección manual completa: los opcionales que la empresa verá. */
+    /** La selección manual completa. */
     public record Seleccion(
             @NotNull(message = "Envía la lista de módulos visibles, aunque esté vacía.")
             List<String> visibles) {
     }
 
-    // ------------------------------------------------------------------
-    //  Usuarios de una empresa
-    // ------------------------------------------------------------------
-
     public record UsuarioEmpresa(Long id, String nombre, String email, String cargo,
                                  String rol, String rolNombre, boolean activo,
                                  String ultimoAcceso) {
-
         static UsuarioEmpresa de(UsuarioRepository.FilaUsuario f) {
             return new UsuarioEmpresa(f.getId(), f.getNombre(), f.getEmail(), f.getCargo(),
                                       f.getRol(), f.getRolNombre(), f.getActivo(),

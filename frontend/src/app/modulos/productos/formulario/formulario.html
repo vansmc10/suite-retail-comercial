@@ -128,9 +128,6 @@
           }
         </label>
 
-        <!-- El margen se calcula mientras se teclea. Es el número que de
-             verdad se mira al dar de alta un producto, y tenerlo delante
-             evita teclear el precio de venta en la casilla de compra. -->
         <div class="margen" [class.margen--negativo]="(margen() ?? 0) < 0">
           <span>Margen</span>
           @if (margen() === null) {

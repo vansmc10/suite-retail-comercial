@@ -14,13 +14,7 @@ interface Grupo {
   modulos: ModuloCatalogo[];
 }
 
-/**
- * Alta y edición de un plan: precio, ciclo, límite de usuarios y los módulos
- * que incluye.
- *
- * <p>El slug solo se escribe al crear: es el identificador interno y no
- * cambia después.
- */
+/** Alta y edición de un plan. */
 @Component({
   selector: 'app-formulario-plan',
   imports: [ReactiveFormsModule, RouterLink],
@@ -28,7 +22,6 @@ interface Grupo {
   styleUrl: './formulario.scss',
 })
 export class FormularioPlan {
-
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(PlataformaService);
   private readonly avisos = inject(AvisoService);
@@ -87,7 +80,6 @@ export class FormularioPlan {
           });
           this.marcados.set(new Set(plan.modulos));
         } else {
-          // Un plan nuevo arranca con el núcleo: es lo que necesita cualquier negocio.
           this.marcados.set(new Set(catalogo.filter((m) => m.nucleo).map((m) => m.slug)));
         }
         this.cargando.set(false);

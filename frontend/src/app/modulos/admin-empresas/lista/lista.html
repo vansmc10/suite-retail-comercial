@@ -76,8 +76,6 @@
 
             <td class="derecha cifra">{{ e.usuarios }}</td>
 
-            <!-- Una suscripción vencida es lo único que pide atención en esta
-                 tabla: el login ya la rechaza, y el cliente va a llamar. -->
             <td>
               @if (e.fechaVencimiento) {
                 <span [class.vencida]="e.suscripcionVencida">{{ fecha(e.fechaVencimiento) }}</span>

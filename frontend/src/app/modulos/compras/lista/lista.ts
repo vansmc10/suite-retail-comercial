@@ -18,7 +18,6 @@ import { OpcionProveedor } from '../../../core/modelos/proveedor.modelos';
   styleUrl: './lista.scss',
 })
 export class ListaCompras {
-
   private readonly api = inject(CompraService);
   private readonly proveedoresApi = inject(ProveedorService);
   private readonly menu = inject(MenuService);

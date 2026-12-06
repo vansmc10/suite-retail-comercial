@@ -21,15 +21,9 @@ export interface FiltroCompras {
   tamano?: number;
 }
 
-/**
- * Acceso a la API de compras.
- *
- * No hay `actualizar` ni `eliminar`: una compra movió stock y ocupa un
- * correlativo. Lo que hay es `anular`, que escribe los movimientos de vuelta.
- */
+/** Acceso a la API de compras. */
 @Injectable({ providedIn: 'root' })
 export class CompraService {
-
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/compras`;
 
@@ -54,7 +48,7 @@ export class CompraService {
     return this.http.post<ResultadoCompra>(this.base, datos);
   }
 
-  /** Devuelve el stock y deja el documento marcado. No borra nada. */
+  /** Devuelve el stock y deja el documento marcado. */
   anular(id: number): Observable<void> {
     return this.http.post<void>(`${this.base}/${id}/anular`, {});
   }

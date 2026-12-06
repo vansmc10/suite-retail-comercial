@@ -18,15 +18,9 @@ import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/**
- * Traduce excepciones a respuestas JSON uniformes (RFC 7807).
- *
- * <p>Angular recibe siempre la misma forma, así que el interceptor de errores
- * del frontend se escribe una sola vez.
- */
+/** Traduce excepciones a respuestas JSON uniformes (RFC 7807). */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(CredencialesInvalidasException.class)
@@ -50,7 +44,7 @@ public class GlobalExceptionHandler {
         return construir(HttpStatus.UNPROCESSABLE_CONTENT, "Operación no permitida", e.getMessage(), req);
     }
 
-    /** Errores de validación: devuelve el detalle campo por campo. */
+    /** Errores de validación. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail validacion(MethodArgumentNotValidException e, HttpServletRequest req) {
         Map<String, String> errores = new LinkedHashMap<>();
@@ -63,15 +57,9 @@ public class GlobalExceptionHandler {
         return problema;
     }
 
-    /**
-     * Un parámetro de la ruta o de la consulta con un tipo que no corresponde:
-     * {@code /api/productos/abc}, {@code ?desde=ayer}, {@code ?categoriaId=xx}.
-     * Es un error del cliente (400), no del servidor.
-     */
+    /** Un parámetro de la ruta o de la consulta con un tipo que no corresponde. */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ProblemDetail tipoInvalido(MethodArgumentTypeMismatchException e, HttpServletRequest req) {
-        // Se describe el formato esperado en palabras: el nombre de la clase
-        // Java (Long, LocalDate…) es un detalle interno que no debe salir.
         Class<?> tipo = e.getRequiredType();
         String esperado;
         if (tipo != null && Number.class.isAssignableFrom(tipo) || tipo == long.class || tipo == int.class) {
@@ -87,17 +75,14 @@ public class GlobalExceptionHandler {
                 "El valor de '" + e.getName() + "' no es válido: se esperaba " + esperado + ".", req);
     }
 
-    /**
-     * El cuerpo no se pudo leer: JSON mal formado o un valor que no encaja en
-     * el campo, como un tipo de ajuste que no existe. También es un 400.
-     */
+    /** El cuerpo no se pudo leer. */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ProblemDetail cuerpoIlegible(HttpMessageNotReadableException e, HttpServletRequest req) {
         return construir(HttpStatus.BAD_REQUEST, "Datos inválidos",
                 "El cuerpo de la petición no es un JSON válido o algún campo tiene un valor no permitido.", req);
     }
 
-    /** Red de seguridad: nunca se filtra el detalle interno al cliente. */
+    /** Red de seguridad. */
     @ExceptionHandler(Exception.class)
     public ProblemDetail inesperado(Exception e, HttpServletRequest req) {
         String referencia = Long.toHexString(System.nanoTime());

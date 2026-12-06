@@ -28,24 +28,11 @@ function aCentimos(valor: number): number {
 
 /** Una clave por intento de cobro. */
 function nuevaClave(): string {
-  // randomUUID existe en contextos seguros, y localhost cuenta como tal.
-  // El respaldo evita que la pantalla deje de funcionar si no estuviera.
   return globalThis.crypto?.randomUUID?.()
       ?? `v-${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
 }
 
-/**
- * Pantalla de cobro.
- *
- * <p>Está pensada para el mostrador, no para el escritorio: el lector de
- * código de barras teclea el código y pulsa Enter, así que el buscador
- * añade la línea solo y devuelve el foco para el siguiente artículo. Quien
- * cobra no debería tener que tocar el ratón entre producto y producto.
- *
- * <p>Los totales son una previsión: el servidor los recalcula y lo que
- * guarda es lo suyo. Se muestran porque hay que decirle al cliente cuánto
- * paga antes de cobrarle.
- */
+/** Pantalla de cobro. */
 @Component({
   selector: 'app-formulario-venta',
   imports: [FormsModule, RouterLink, DecimalPipe],
@@ -53,7 +40,6 @@ function nuevaClave(): string {
   styleUrl: './formulario.scss',
 })
 export class FormularioVenta {
-
   private readonly api = inject(VentaService);
   private readonly productos = inject(ProductoService);
   private readonly clientesApi = inject(ClienteService);
@@ -67,7 +53,6 @@ export class FormularioVenta {
   /** El buscador, para devolverle el foco tras cada línea. */
   private readonly buscador = viewChild<ElementRef<HTMLInputElement>>('buscador');
 
-  // --- comprobante ---
   protected tipoComprobante = 'ticket';
   protected clienteId: number | null = null;
   protected metodoPago = 'efectivo';
@@ -75,7 +60,6 @@ export class FormularioVenta {
 
   protected readonly clientes = signal<OpcionCliente[]>([]);
 
-  // --- carrito ---
   protected readonly lineas = signal<LineaEnCurso[]>([]);
   protected termino = '';
   protected readonly sugerencias = signal<ProductoResumen[]>([]);
@@ -84,7 +68,7 @@ export class FormularioVenta {
   protected readonly cobrando = signal(false);
   protected readonly error = signal<string | null>(null);
 
-  /** Se renueva tras cada cobro: identifica el intento, no la venta. */
+  /** Se renueva tras cada cobro. */
   private clave = nuevaClave();
 
   private temporizador?: ReturnType<typeof setTimeout>;
@@ -94,7 +78,7 @@ export class FormularioVenta {
 
   protected readonly tasaIgv = computed(() => this.auth.empresa()?.igv ?? 18);
 
-  /** El precio del catálogo ya incluye IGV: el total es la suma directa. */
+  /** El precio del catálogo ya incluye IGV. */
   protected readonly total = computed(() =>
     aCentimos(this.lineas().reduce((suma, l) => suma + this.importe(l), 0)));
 
@@ -129,10 +113,7 @@ export class FormularioVenta {
   protected readonly cliente = computed(() =>
     this.clientes().find((c) => c.id === this.clienteId) ?? null);
 
-  /**
-   * Una factura se emite a nombre de una empresa, y eso significa RUC. Se
-   * avisa aquí para no emitir un comprobante que el servidor va a rechazar.
-   */
+  /** Una factura se emite a nombre de una empresa, y eso significa RUC. */
   protected readonly facturaSinRuc = computed(() => {
     if (this.tipoComprobante !== 'factura') {
       return false;
@@ -150,12 +131,9 @@ export class FormularioVenta {
   constructor() {
     this.clientesApi.opciones().subscribe({
       next: (lista) => this.clientes.set(lista),
-      // Sin clientes se puede vender igual: el ticket no exige uno.
       error: () => this.clientes.set([]),
     });
   }
-
-  // ------------------------------------------------------------- buscador
 
   protected importe(linea: LineaEnCurso): number {
     const bruto = aCentimos(linea.cantidad * linea.producto.precioVenta);
@@ -174,14 +152,7 @@ export class FormularioVenta {
     this.temporizador = setTimeout(() => this.buscar(texto, false), 250);
   }
 
-  /**
-   * Enter en el buscador.
-   *
-   * <p>Es la tecla que pulsa el lector de código de barras al terminar de
-   * teclear. Se busca de inmediato sin esperar la pausa —  el lector escribe
-   * más rápido que el temporizador— y, si hay una sola coincidencia o el
-   * texto es exactamente un código, se añade sin más.
-   */
+  /** Enter en el buscador. */
   alPulsarEnter(): void {
     clearTimeout(this.temporizador);
     const texto = this.termino.trim();
@@ -219,14 +190,7 @@ export class FormularioVenta {
     });
   }
 
-  /**
-   * Añade el producto al carrito.
-   *
-   * <p>Si ya está, suma una unidad en vez de abrir otra línea: al pasar dos
-   * veces el mismo artículo por el lector, lo que uno quiere es «dos», no
-   * dos renglones iguales. Es lo contrario que en Compras, donde una factura
-   * sí puede traer el mismo producto a precios distintos.
-   */
+  /** Añade el producto al carrito. */
   agregar(producto: ProductoResumen): void {
     const indice = this.lineas().findIndex((l) => l.producto.id === producto.id);
 
@@ -240,7 +204,6 @@ export class FormularioVenta {
     this.sugerencias.set([]);
     this.termino = '';
     this.error.set(null);
-    // El foco vuelve al buscador: el siguiente artículo entra sin tocar nada.
     this.buscador()?.nativeElement.focus();
   }
 
@@ -249,14 +212,7 @@ export class FormularioVenta {
     this.buscador()?.nativeElement.focus();
   }
 
-  /**
-   * Salto de las flechas del campo de cantidad, y a la vez su mínimo.
-   *
-   * <p>Van juntos a propósito: en HTML el escalón se cuenta desde el `min`,
-   * no desde cero, así que `min="0.001"` con `step="1"` produce la serie
-   * 0.001, 1.001, 2.001… Siendo el mínimo igual al salto, la cuenta sale
-   * redonda en ambos casos: 1, 2, 3 o 0.001, 0.002, 0.003.
-   */
+  /** Salto de las flechas del campo de cantidad, y a la vez su mínimo. */
   protected salto(producto: ProductoResumen): number {
     return saltoDeCantidad(producto);
   }
@@ -265,8 +221,6 @@ export class FormularioVenta {
     const linea = this.lineas()[indice];
     let cantidad = valor == null || valor <= 0 ? 1 : valor;
 
-    // Lo que no se parte, no se parte: media lata de leche no se vende, y si
-    // alguien teclea 2.5 lo que quiso decir fue 2. Al kilo no se le toca.
     if (!admiteFraccion(linea.producto)) {
       cantidad = Math.max(1, Math.floor(cantidad));
     }
@@ -281,15 +235,13 @@ export class FormularioVenta {
       i === indice ? { ...l, descuento } : l));
   }
 
-  /** ¿La línea pide más de lo que hay en el almacén? */
+  /** ¿La línea pide más de lo que hay en el almacén?. */
   protected sinStock(linea: LineaEnCurso): boolean {
     return linea.cantidad > linea.producto.stock;
   }
 
   protected readonly algunaSinStock = computed(() =>
     this.lineas().some((l) => l.cantidad > l.producto.stock));
-
-  // ----------------------------------------------------------------- cobro
 
   cobrar(): void {
     if (!this.puedeCobrar()) {
@@ -319,7 +271,6 @@ export class FormularioVenta {
         this.router.navigate(['/ventas', r.id]);
       },
       error: (e: HttpErrorResponse) => {
-        // Clave nueva: el intento fallido no debe bloquear el siguiente.
         this.clave = nuevaClave();
         this.error.set(this.mensajeDe(e));
         this.cobrando.set(false);

@@ -21,17 +21,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * El kardex: el libro mayor de existencias.
- *
- * <p>Las pruebas se apoyan en Ajustes para generar movimientos, porque hoy
- * es el único módulo que mueve stock. Cuando lleguen Compras y Ventas, sus
- * movimientos deberán aparecer aquí sin tocar este módulo — y si no
- * aparecen, será que alguien escribió stock por fuera de InventarioService.
- */
+/** El kardex. */
 @AutoConfigureMockMvc
 class KardexApiTest extends PruebaIntegracion {
-
     @Autowired private MockMvc mvc;
 
     private String token;
@@ -55,7 +47,7 @@ class KardexApiTest extends PruebaIntegracion {
         idProducto = JsonPath.read(creado, "$.id");
     }
 
-    /** Ver la nota de AjusteApiTest: si no, descuadra las pruebas del Dashboard. */
+    /** Ver la nota de AjusteApiTest. */
     @AfterEach
     void retirarElProducto() throws Exception {
         mvc.perform(delete("/api/productos/" + idProducto).header("Authorization", token));
@@ -81,8 +73,6 @@ class KardexApiTest extends PruebaIntegracion {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].tipo").value("entrada"))
                 .andExpect(jsonPath("$.content[0].origen").value("ajuste"))
-                // La etiqueta la pone el servidor, no el frontend: así añadir
-                // un origen nuevo es tocar el enum y nada más.
                 .andExpect(jsonPath("$.content[0].origenNombre").value("Ajustes de inventario"))
                 .andExpect(jsonPath("$.content[0].referencia").value("Carga inicial"))
                 .andExpect(jsonPath("$.content[0].stockAnterior").value(0.0))
@@ -116,7 +106,6 @@ class KardexApiTest extends PruebaIntegracion {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(1));
 
-        // Todavía no hay ventas, así que el filtro debe dejar la lista vacía.
         mvc.perform(get("/api/kardex?productoId=" + idProducto + "&origen=venta")
                         .header("Authorization", token))
                 .andExpect(status().isOk())
@@ -128,8 +117,6 @@ class KardexApiTest extends PruebaIntegracion {
     void unOrigenDesconocidoNoFiltra() throws Exception {
         ajustar("ENTRADA", "3", "Carga inicial");
 
-        // El listado es una consulta: devolver un 400 porque alguien escribió
-        // mal un parámetro en la URL no le sirve a nadie.
         mvc.perform(get("/api/kardex?productoId=" + idProducto + "&origen=inventado")
                         .header("Authorization", token))
                 .andExpect(status().isOk())
@@ -142,9 +129,6 @@ class KardexApiTest extends PruebaIntegracion {
         ajustar("ENTRADA", "12", "Carga inicial");
         String hoy = LocalDate.now().toString();
 
-        // La prueba que justifica el límite exclusivo del servicio: si
-        // 'hasta' se tomara literal, un movimiento de esta misma tarde
-        // quedaría fuera de un filtro que dice incluir hoy.
         mvc.perform(get("/api/kardex?productoId=" + idProducto
                         + "&desde=" + hoy + "&hasta=" + hoy)
                         .header("Authorization", token))
@@ -172,9 +156,6 @@ class KardexApiTest extends PruebaIntegracion {
         mvc.perform(get("/api/kardex/origenes").header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(8))
-                // hasItem y no value(...): una expresión de filtro de JsonPath
-                // devuelve una lista, así que compararla con una cadena nunca
-                // sería cierto.
                 .andExpect(jsonPath("$[*].valor", hasItem("ajuste")))
                 .andExpect(jsonPath("$[*].etiqueta", hasItem("Ajustes de inventario")));
     }
@@ -182,8 +163,6 @@ class KardexApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("El cajero no tiene acceso al kardex")
     void elCajeroNoVeElKardex() throws Exception {
-        // El kardex explica de dónde sale cada unidad. No es información de
-        // caja, y el rol de cajero no lo tiene asignado.
         String cajero = Sesiones.tokenDe(mvc, Sesiones.CAJERO, Sesiones.CLAVE_DEMO);
 
         mvc.perform(get("/api/kardex").header("Authorization", cajero))

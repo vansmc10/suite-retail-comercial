@@ -11,7 +11,6 @@
   <p class="aviso">Cargando…</p>
 } @else if (datos(); as d) {
 
-  <!-- Lo primero es lo que hay que decidir hoy: qué pedir al proveedor. -->
   <section class="panel panel--accion">
     <header class="panel__cabecera">
       <h2>
@@ -30,8 +29,6 @@
     @if (d.reposicion.length === 0) {
       <p class="sereno">Todo el catálogo está por encima de su stock mínimo.</p>
     } @else {
-      <!-- Ordenados por lo lejos que están de su mínimo, no por el stock:
-           3 yogures de 8 aprietan más que 40 galletas de 40. -->
       <ul class="reposicion">
         @for (p of d.reposicion; track p.id) {
           <li>
@@ -108,8 +105,6 @@
     </section>
   </div>
 
-  <!-- Decir qué falta es más honesto que rellenar la pantalla con gráficos
-       de datos que todavía no existen. -->
   <p class="nota">
     Cuando entren Ventas y Caja, esta pantalla abrirá con lo que se vendió
     ayer y lo que hay en caja.

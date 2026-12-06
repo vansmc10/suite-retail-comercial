@@ -9,19 +9,10 @@ import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 
-/**
- * Una línea de la compra.
- *
- * <p>Guarda el código y la descripción del producto <b>copiados en el
- * momento</b>, no solo su id. No es redundancia: si el producto se renombra
- * o se da de baja, la compra del año pasado tiene que seguir diciendo qué se
- * compró y con qué nombre figuraba entonces. Un documento que cambia de
- * contenido cuando se edita el catálogo no sirve para cuadrar nada.
- */
+/** Una línea de la compra. */
 @Entity
 @Table(name = "compra_detalles")
 public class CompraDetalle {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

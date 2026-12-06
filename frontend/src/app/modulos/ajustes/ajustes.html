@@ -12,7 +12,6 @@
   <section class="registro" aria-labelledby="titulo-registro">
     <h2 id="titulo-registro">Registrar un ajuste</h2>
 
-    <!-- Paso 1: el producto. Hasta elegirlo no hay nada más que decidir. -->
     <div class="paso">
       <label class="etiqueta" for="buscador">Producto</label>
 
@@ -62,7 +61,6 @@
     </div>
 
     @if (elegido()) {
-      <!-- Paso 2: qué clase de ajuste. -->
       <div class="paso">
         <span class="etiqueta" id="etiqueta-tipo">Tipo de ajuste</span>
         <div class="tipos" role="group" aria-labelledby="etiqueta-tipo">
@@ -80,7 +78,6 @@
         <p class="pista">{{ tipoActual().ayuda }}</p>
       </div>
 
-      <!-- Paso 3: cuánto, y qué va a pasar con el stock. -->
       <div class="paso paso--doble">
         <div>
           <label class="etiqueta" for="cantidad">{{ tipoActual().etiquetaCantidad }}</label>
@@ -96,8 +93,6 @@
             placeholder="0" />
         </div>
 
-        <!-- La cuenta hecha a la vista. En un conteo es el punto entero de
-             la pantalla: quien cuenta sabe que había 37, no que faltan 3. -->
         @if (stockResultante() !== null) {
           <div class="prevision" [class.prevision--imposible]="noCabe()">
             <span class="cifra">{{ stockActual() | number:'1.0-3' }}</span>
@@ -124,7 +119,6 @@
         </p>
       }
 
-      <!-- Paso 4: el motivo. Obligatorio, y por una razón. -->
       <div class="paso">
         <label class="etiqueta" for="motivo">Motivo</label>
         <input
@@ -206,8 +200,6 @@
                 </span>
                 @if (m.unidad) { <span class="unidad">{{ m.unidad }}</span> }
               </td>
-              <!-- El antes y el después de cada línea: es lo que convierte
-                   el historial en una explicación y no en una lista. -->
               <td class="derecha cifra">
                 <span class="antes">{{ m.stockAnterior | number:'1.0-3' }}</span>
                 <span class="flecha" aria-hidden="true">→</span>

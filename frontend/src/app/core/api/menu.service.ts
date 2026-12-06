@@ -5,16 +5,9 @@ import { tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { GrupoMenu } from '../modelos/menu.modelos';
 
-/**
- * Menú lateral del usuario.
- *
- * Lo decide el backend combinando rubro de la empresa, plan contratado,
- * selección del superadministrador y permisos del rol. El frontend solo
- * pinta lo que recibe: la autorización real vive en el servidor.
- */
+/** Menú lateral del usuario. */
 @Injectable({ providedIn: 'root' })
 export class MenuService {
-
   private readonly http = inject(HttpClient);
 
   private readonly _grupos = signal<GrupoMenu[]>([]);

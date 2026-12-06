@@ -8,41 +8,16 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Acceso a empresas.
- *
- * <p>Como todo lo que tiene RLS, lo que devuelve depende del contexto de la
- * petición: una empresa se ve solo a sí misma, y el superadministrador del
- * SaaS —  que es quien usa casi todo lo de aquí—  las ve todas.
- */
+/** Acceso a empresas. */
 public interface EmpresaRepository extends JpaRepository<Empresa, Long> {
-
-    /**
-     * Carga la empresa durante el login.
-     *
-     * <p>Se ejecuta después de que {@code AuthService} haya fijado el contexto
-     * de empresa, así que pasa por las políticas RLS como cualquier otra
-     * consulta: devuelve la empresa del usuario o nada.
-     */
+    /** Carga la empresa durante el login. */
     @Query(value = "SELECT * FROM empresas WHERE id = :id AND deleted_at IS NULL",
            nativeQuery = true)
     Optional<Empresa> buscarParaLogin(@Param("id") Long id);
 
-    // ------------------------------------------------------------------
-    //  Consola del superadministrador
-    // ------------------------------------------------------------------
-
     Optional<Empresa> findByIdAndEliminadoEnIsNull(Long id);
 
-    /**
-     * Listado de la consola SaaS, con el nombre del rubro y del plan y cuántos
-     * usuarios tiene cada empresa.
-     *
-     * <p>Sin paginación: una plataforma de este tamaño tiene decenas de
-     * clientes, no miles. La fecha sale como texto ISO para no depender de
-     * qué tipo Java devuelva el controlador JDBC para una columna
-     * {@code date} en una consulta nativa.
-     */
+    /** Listado de la consola SaaS, con el nombre del rubro y del plan y cuántos usuarios tiene cada empresa. */
     @Query(value = """
             SELECT e.id                AS id,
                    e.razon_social      AS razon_social,
@@ -76,7 +51,7 @@ public interface EmpresaRepository extends JpaRepository<Empresa, Long> {
     List<FilaEmpresa> listarParaConsola(@Param("texto") String texto,
                                         @Param("activas") Boolean activas);
 
-    /** ¿Otra empresa viva usa ya este RUC? */
+    /** ¿Otra empresa viva usa ya este RUC?. */
     @Query(value = """
             SELECT count(*) > 0
               FROM empresas
@@ -96,12 +71,7 @@ public interface EmpresaRepository extends JpaRepository<Empresa, Long> {
             """, nativeQuery = true)
     Optional<FilaPlan> rubroYPlanDe(@Param("id") Long id);
 
-    // ------------------------------------------------------------------
-    //  Lo mínimo para que una empresa recién creada pueda operar.
-    //  Repite, para una sola empresa, lo que V2 hizo con la de demostración.
-    // ------------------------------------------------------------------
-
-    /** Todo negocio necesita al menos un almacén: el stock siempre vive en uno. */
+    /** Todo negocio necesita al menos un almacén. */
     @Modifying
     @Query(value = """
             INSERT INTO almacenes (empresa_id, nombre, direccion, principal)
@@ -142,7 +112,7 @@ public interface EmpresaRepository extends JpaRepository<Empresa, Long> {
             """, nativeQuery = true)
     void crearCorrelativos(@Param("empresaId") Long empresaId);
 
-    /** Facturación electrónica: creada pero desactivada y sin credenciales. */
+    /** Facturación electrónica. */
     @Modifying
     @Query(value = """
             INSERT INTO facturacion_configs (empresa_id, habilitada, proveedor, entorno,

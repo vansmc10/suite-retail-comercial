@@ -16,7 +16,6 @@ import java.time.OffsetDateTime;
 
 /** Lo que entra y sale al cobrar una suscripción. */
 public final class SuscripcionDtos {
-
     private SuscripcionDtos() { }
 
     /** Métodos de cobro que acepta la plataforma. */
@@ -71,7 +70,6 @@ public final class SuscripcionDtos {
             LocalDate fechaFin,
             String metodo,
             String nota) {
-
         static Vista de(Suscripcion s) {
             return new Vista(s.getId(), numero(s.getId()), s.getPlanNombre(), s.getPrecioUnitario(),
                              s.getDuracion(), s.getUnidad(), s.getSubtotal(), s.getDescuento(),
@@ -80,7 +78,7 @@ public final class SuscripcionDtos {
                              s.getFechaFin(), s.getMetodo(), s.getNota());
         }
 
-        /** Número correlativo del ticket: SUS-000042. */
+        /** Número correlativo del ticket. */
         static String numero(Long id) {
             return "SUS-%06d".formatted(id);
         }

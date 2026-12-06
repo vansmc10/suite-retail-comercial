@@ -9,13 +9,7 @@ import { ClienteService } from '../../../core/api/cliente.service';
 import { MenuService } from '../../../core/api/menu.service';
 import { ClienteResumen } from '../../../core/modelos/cliente.modelos';
 
-/**
- * Listado de clientes.
- *
- * <p>Mismo patrón que Proveedores. La búsqueda acepta además el teléfono,
- * porque en el mostrador se busca al cliente por el número que uno recuerda
- * antes que por su nombre completo.
- */
+/** Listado de clientes. */
 @Component({
   selector: 'app-lista-clientes',
   imports: [FormsModule, RouterLink, DecimalPipe],
@@ -23,7 +17,6 @@ import { ClienteResumen } from '../../../core/modelos/cliente.modelos';
   styleUrl: './lista.scss',
 })
 export class ListaClientes {
-
   private readonly api = inject(ClienteService);
   private readonly avisos = inject(AvisoService);
   private readonly menu = inject(MenuService);
@@ -116,13 +109,7 @@ export class ListaClientes {
     }
   }
 
-  /**
-   * Da de baja un cliente.
-   *
-   * <p>Aquí sí se pregunta, al revés que con las categorías vacías: la baja
-   * siempre va a funcionar —  nada lo impide— , así que la única protección
-   * contra un clic equivocado es preguntar.
-   */
+  /** Da de baja un cliente. */
   eliminar(cliente: ClienteResumen, evento: Event): void {
     evento.stopPropagation();
 

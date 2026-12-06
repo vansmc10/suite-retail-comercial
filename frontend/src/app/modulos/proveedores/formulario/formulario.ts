@@ -16,7 +16,6 @@ import { TIPOS_DOCUMENTO } from '../../../core/modelos/proveedor.modelos';
   styleUrl: './formulario.scss',
 })
 export class FormularioProveedor {
-
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(ProveedorService);
   private readonly avisos = inject(AvisoService);
@@ -43,13 +42,7 @@ export class FormularioProveedor {
     activo: [true],
   });
 
-  /**
-   * Los cambios del formulario, como señal.
-   *
-   * Un FormControl no es una señal, así que sin esto la ayuda del documento
-   * se quedaría clavada en el valor inicial. Es la misma razón por la que el
-   * margen del formulario de productos lo necesita.
-   */
+  /** Los cambios del formulario, como señal. */
   private readonly cambios = toSignal(this.formulario.valueChanges);
 
   /** El tipo elegido ahora mismo, con los dígitos que exige. */
@@ -59,13 +52,7 @@ export class FormularioProveedor {
     return this.tipos.find((t) => t.valor === valor) ?? this.tipos[0];
   });
 
-  /**
-   * ¿El documento escrito tiene la longitud que pide su tipo?
-   *
-   * Se avisa mientras se escribe en vez de esperar al guardado: el servidor
-   * lo rechaza igual, pero enterarse después de rellenar toda la ficha es
-   * una pérdida de tiempo evitable.
-   */
+  /** ¿El documento escrito tiene la longitud que pide su tipo?. */
   protected readonly documentoIncompleto = computed(() => {
     this.cambios();
     const { digitos } = this.tipoActual();
@@ -135,8 +122,6 @@ export class FormularioProveedor {
 
     peticion.subscribe({
       next: (guardado) => {
-        // Se avisa antes de navegar: el aviso vive en el armazón y
-        // sobrevive al cambio de pantalla, que es cuando hace falta.
         this.avisos.exito(nuevo
           ? `Se creó «${guardado.razonSocial}».`
           : `Se guardaron los cambios de «${guardado.razonSocial}».`);

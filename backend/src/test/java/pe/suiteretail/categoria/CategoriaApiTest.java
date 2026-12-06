@@ -22,7 +22,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** El módulo de Categorías a través de su API. */
 @AutoConfigureMockMvc
 class CategoriaApiTest extends PruebaIntegracion {
-
     @Autowired private MockMvc mvc;
 
     private String token;
@@ -51,8 +50,6 @@ class CategoriaApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("El listado dice cuántos productos usa cada categoría")
     void listadoConRecuento() throws Exception {
-        // El recuento no es adorno: es lo que decide si se puede dar de baja,
-        // y verlo antes de intentarlo evita el error.
         mvc.perform(get("/api/categorias").header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].nombre").value("Abarrotes"))
@@ -92,8 +89,6 @@ class CategoriaApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("Un nombre repetido se rechaza, aunque cambie el uso de mayúsculas")
     void nombreDuplicadoSinDistinguirMayusculas() throws Exception {
-        // "Bebidas" y "bebidas" son la misma categoría para cualquiera que
-        // mire la lista; la base lo impide con un índice sobre lower(nombre).
         mvc.perform(post("/api/categorias")
                         .header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -104,9 +99,6 @@ class CategoriaApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("Un nombre dado de baja vuelve a quedar libre")
     void elNombreSeLiberaTrasLaBaja() throws Exception {
-        // Esta prueba cubre la migración V6. Antes, el índice único contaba
-        // también las filas dadas de baja: la aplicación decía "no existe",
-        // la base decía "ya existe", y el usuario recibía un 500 opaco.
         String nombre = "Reutilizable " + System.nanoTime() % 100000;
 
         int primera = crear(nombre);
@@ -128,8 +120,6 @@ class CategoriaApiTest extends PruebaIntegracion {
                 .andReturn().getResponse().getContentAsString();
         int idAbarrotes = JsonPath.read(json, "$.content[0].id");
 
-        // El mensaje dice cuántos productos son, porque es lo primero que
-        // pregunta quien lo recibe: "¿cuántos tengo que mover?".
         mvc.perform(delete("/api/categorias/" + idAbarrotes).header("Authorization", token))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("5 productos")));
@@ -138,8 +128,6 @@ class CategoriaApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("Un color que no es hexadecimal se rechaza")
     void colorInvalido() throws Exception {
-        // El color acaba dentro de un atributo de estilo en el navegador;
-        // aceptar texto libre sería dejar inyectar CSS en la pantalla ajena.
         mvc.perform(post("/api/categorias")
                         .header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)

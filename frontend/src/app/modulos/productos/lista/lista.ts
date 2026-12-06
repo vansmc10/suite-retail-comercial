@@ -12,14 +12,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { Icono } from '../../../core/ui/icono';
 import { ProductoResumen, Opcion } from '../../../core/modelos/producto.modelos';
 
-/**
- * Listado de productos.
- *
- * El estado vive en señales y cada cambio de filtro vuelve a pedir la página
- * al servidor. No se filtra en el navegador: con un catálogo de miles de
- * artículos, traérselo entero para filtrarlo aquí sería lento y, con el
- * tiempo, insostenible.
- */
+/** Listado de productos. */
 @Component({
   selector: 'app-lista-productos',
   imports: [FormsModule, RouterLink, DecimalPipe, Icono],
@@ -27,7 +20,6 @@ import { ProductoResumen, Opcion } from '../../../core/modelos/producto.modelos'
   styleUrl: './lista.scss',
 })
 export class ListaProductos {
-
   private readonly api = inject(ProductoService);
   private readonly avisos = inject(AvisoService);
   private readonly menu = inject(MenuService);
@@ -54,19 +46,14 @@ export class ListaProductos {
   protected categoriaId: number | null = null;
   protected soloBajoMinimo = false;
 
-  /** Símbolo de moneda de la empresa; en Perú, S/. Va en la cabecera de
-   *  columna y no en cada celda: repetirlo quince veces no informa de nada. */
+  /** Símbolo de moneda de la empresa; en Perú, S/. */
   protected readonly moneda = computed(() => this.auth.empresa()?.simboloMoneda ?? '');
 
   protected readonly desde = computed(() => this.pagina() * this.tamano + 1);
   protected readonly hasta = computed(() =>
     Math.min((this.pagina() + 1) * this.tamano, this.total()));
 
-  /**
-   * Permisos sobre este módulo, para no ofrecer botones que darían 403.
-   * Si el menú aún no cargó, se asume que no puede: es preferible esconder
-   * de más un instante que enseñar un botón que falla.
-   */
+  /** Permisos sobre este módulo, para no ofrecer botones que darían 403. */
   protected readonly permisos = computed(() => {
     const modulos = this.menu.grupos().flatMap((g) => g.modulos);
     return modulos.find((m) => m.slug === 'productos')?.permisos
@@ -76,9 +63,6 @@ export class ListaProductos {
   private temporizador?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    // La pantalla de inicio enlaza aquí con ?bajoMinimo=true. Leerlo hace
-    // que ese enlace llegue al listado ya filtrado, que es lo que espera
-    // quien venía a ver qué reponer.
     this.soloBajoMinimo = this.ruta.snapshot.queryParamMap.get('bajoMinimo') === 'true';
 
     this.cargar();
@@ -93,25 +77,13 @@ export class ListaProductos {
     return this.texto.trim() !== '' || this.categoriaId !== null || this.soloBajoMinimo;
   }
 
-  /**
-   * Margen sobre el precio de compra.
-   *
-   * Es el número por el que se abre esta pantalla —  cuánto deja cada
-   * producto— y hasta ahora había que calcularlo de cabeza comparando dos
-   * columnas. Se devuelve null cuando no hay precio de compra, porque
-   * entonces el porcentaje no significa nada.
-   */
+  /** Margen sobre el precio de compra. */
   protected margen(producto: ProductoResumen): number | null {
     if (!producto.precioCompra || producto.precioCompra <= 0) return null;
     return ((producto.precioVenta - producto.precioCompra) / producto.precioCompra) * 100;
   }
 
-  /**
-   * Espera 300 ms desde la última tecla antes de consultar.
-   *
-   * Sin esto, escribir "azúcar" dispara seis peticiones y pinta los
-   * resultados de "azúc" si esa respuesta llega la última.
-   */
+  /** Espera 300 ms desde la última tecla antes de consultar. */
   alEscribir(): void {
     clearTimeout(this.temporizador);
     this.temporizador = setTimeout(() => this.cargar(0), 300);
@@ -152,9 +124,7 @@ export class ListaProductos {
     });
   }
 
-  /** Pone y quita el filtro de reposición. Es un interruptor, no un
-   *  camino de ida: quien lo activa para pedir al proveedor quiere volver
-   *  al catálogo completo sin tener que limpiar todos los filtros. */
+  /** Pone y quita el filtro de reposición. */
   alternarReponer(): void {
     this.soloBajoMinimo = !this.soloBajoMinimo;
     this.cargar(0);
@@ -181,12 +151,7 @@ export class ListaProductos {
     }
   }
 
-  /**
-   * Da de baja un producto.
-   *
-   * Se pide confirmación porque, aunque la baja es lógica y reversible en
-   * base de datos, desde la aplicación no hay botón para deshacerla.
-   */
+  /** Da de baja un producto. */
   eliminar(producto: ProductoResumen, evento: Event): void {
     evento.stopPropagation();
 

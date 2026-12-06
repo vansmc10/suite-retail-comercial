@@ -34,12 +34,7 @@ export interface OpcionProveedor {
   numeroDocumento: string | null;
 }
 
-/**
- * Tipos de documento admitidos, con los dígitos que exige cada uno.
- *
- * `digitos` en null significa que no se valida la longitud: un carné de
- * extranjería o un documento extranjero no tienen un formato único.
- */
+/** Tipos de documento admitidos, con los dígitos que exige cada uno. */
 export const TIPOS_DOCUMENTO = [
   { valor: 'RUC',  nombre: 'RUC',                   digitos: 11 },
   { valor: 'DNI',  nombre: 'DNI',                   digitos: 8 },

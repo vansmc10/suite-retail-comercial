@@ -15,12 +15,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Consola del superadministrador: los planes que vende la plataforma. */
+/** Consola del superadministrador. */
 @RestController
 @RequestMapping("/api/admin/planes")
 @PreAuthorize("hasRole('SUPERADMIN')")
 public class PlanController {
-
     private final PlanService servicio;
 
     public PlanController(PlanService servicio) {

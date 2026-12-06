@@ -16,7 +16,6 @@ import { COLORES } from '../../../core/modelos/categoria.modelos';
   styleUrl: './formulario.scss',
 })
 export class FormularioCategoria {
-
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(CategoriaService);
   private readonly avisos = inject(AvisoService);
@@ -39,10 +38,7 @@ export class FormularioCategoria {
     activo: [true],
   });
 
-  /**
-   * Los cambios del formulario, como señal. Un FormControl no lo es, así
-   * que sin esto la vista previa se quedaría clavada en el valor inicial.
-   */
+  /** Los cambios del formulario, como señal. */
   private readonly cambios = toSignal(this.formulario.valueChanges);
 
   /** Color elegido en este momento, para la muestra de abajo. */
@@ -88,13 +84,7 @@ export class FormularioCategoria {
     this.formulario.controls.color.setValue(valor);
   }
 
-  /**
-   * ¿El color elegido es uno de los doce de la paleta?
-   *
-   * Sirve para marcar el selector libre cuando el color viene de fuera, de
-   * modo que siempre se vea cuál está seleccionado y no parezca que no hay
-   * ninguno.
-   */
+  /** ¿El color elegido es uno de los doce de la paleta?. */
   protected esColorDePaleta(): boolean {
     const actual = this.colorActual().toLowerCase();
     return this.colores.some((c) => c.valor === actual);
@@ -123,8 +113,6 @@ export class FormularioCategoria {
 
     peticion.subscribe({
       next: (guardado) => {
-        // Se avisa antes de navegar: el aviso vive en el armazón y
-        // sobrevive al cambio de pantalla, que es cuando hace falta.
         this.avisos.exito(nuevo
           ? `Se creó «${guardado.nombre}».`
           : `Se guardaron los cambios de «${guardado.nombre}».`);
@@ -137,8 +125,7 @@ export class FormularioCategoria {
     });
   }
 
-  /** El backend responde con ProblemDetail; su `detail` ya está escrito
-   *  para una persona, así que se muestra tal cual. */
+  /** El backend responde con ProblemDetail; su `detail` ya está escrito para una persona, así que se muestra tal cual. */
   private mensajeDe(e: HttpErrorResponse): string {
     if (e.status === 0) return 'No hay conexión con el servidor.';
     if (e.error?.errores) {

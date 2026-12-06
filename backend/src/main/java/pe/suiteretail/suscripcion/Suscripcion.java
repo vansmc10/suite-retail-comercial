@@ -12,18 +12,10 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 
-/**
- * Una contratación de la plataforma: qué plan, por cuánto tiempo, con qué
- * descuento y cuánto se cobró.
- *
- * <p>Es un comprobante: una vez emitida no cambia. Por eso guarda copia del
- * nombre del plan y de su precio, para que el ticket de hace un año siga
- * diciendo lo mismo aunque el plan cambie de precio.
- */
+/** Una contratación de la plataforma. */
 @Entity
 @Table(name = "suscripciones")
 public class Suscripcion extends EntidadAuditable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -31,7 +23,7 @@ public class Suscripcion extends EntidadAuditable {
     @Column(name = "empresa_id", nullable = false, updatable = false)
     private Long empresaId;
 
-    /** Quién la registró: el superadministrador. */
+    /** Quién la registró. */
     @Column(name = "user_id", updatable = false)
     private Long usuarioId;
 
@@ -51,7 +43,7 @@ public class Suscripcion extends EntidadAuditable {
     @Column(nullable = false, length = 10, updatable = false)
     private String unidad;
 
-    /** El valor escrito: un monto en soles o un porcentaje, según {@link #tipoDescuento}. */
+    /** El valor escrito. */
     @Column(nullable = false, precision = 10, scale = 2, updatable = false)
     private BigDecimal descuento;
 

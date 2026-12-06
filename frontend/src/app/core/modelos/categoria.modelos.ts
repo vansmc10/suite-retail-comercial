@@ -4,7 +4,7 @@ export interface CategoriaResumen {
   nombre: string;
   descripcion: string | null;
   color: string;
-  /** Cuántos productos la usan. Decide si se puede dar de baja. */
+  /** Cuántos productos la usan. */
   productos: number;
   activo: boolean;
 }
@@ -26,14 +26,7 @@ export interface GuardarCategoria {
   activo: boolean;
 }
 
-/**
- * Paleta de la aplicación.
- *
- * Es una lista cerrada y no un selector de color libre: con doce colores
- * escogidos para leerse sobre blanco, el listado conserva un aspecto
- * coherente por muchas categorías que cree cada negocio. Un selector libre
- * acaba, sin falta, en amarillo sobre blanco.
- */
+/** Paleta de la aplicación. */
 export const COLORES = [
   { valor: '#10b981', nombre: 'Verde' },
   { valor: '#0ea5e9', nombre: 'Celeste' },

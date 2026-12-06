@@ -158,8 +158,6 @@
 .col-documento { width: 1%; white-space: nowrap; }
 .col-acciones  { width: 1%; }
 
-// El tipo va delante del número y en voz baja: identifica qué se está
-// leyendo sin robarle protagonismo al número, que es lo que se busca.
 .tipo {
   margin-right: 6px;
   padding: 0 5px;
@@ -265,6 +263,4 @@
   .tabla th:nth-child(3), .tabla td:nth-child(3) { display: none; }
 }
 
-
-// El crédito concedido, cuando lo hay. Sin color: es un dato, no un aviso.
 .credito { font-weight: 600; }

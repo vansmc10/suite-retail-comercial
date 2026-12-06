@@ -8,16 +8,10 @@ import { authGuard, invitadoGuard, zonaGuard } from './core/auth/auth.guard';
 const soloSuperadmin = () =>
   inject(AuthService).esSuperadmin() || inject(Router).createUrlTree(['/inicio']);
 
-/** La portada de cada quien: la consola SaaS o el tablero de su negocio. */
+/** La portada de cada quien. */
 const portada = () => (inject(AuthService).esSuperadmin() ? 'admin/dashboard' : 'dashboard');
 
-/**
- * Rutas de la aplicación.
- *
- * Cada módulo de negocio se carga en diferido: Angular descarga su código
- * solo cuando el usuario entra. Con 33 módulos previstos, esto evita que
- * el paquete inicial crezca sin control.
- */
+/** Rutas de la aplicación. */
 export const routes: Routes = [
   {
     path: 'login',
@@ -25,7 +19,6 @@ export const routes: Routes = [
     loadComponent: () => import('./paginas/login/login').then((m) => m.Login),
     title: 'Ingresar · Suite Retail',
   },
-  // El ticket va fuera del layout: es una hoja para imprimir, sin menú.
   {
     path: 'admin/suscripciones/:id/ticket',
     canActivate: [authGuard, soloSuperadmin],
@@ -39,9 +32,6 @@ export const routes: Routes = [
     canActivateChild: [zonaGuard],
     loadComponent: () => import('./layout/layout').then((m) => m.Layout),
     children: [
-      // Consola del superadministrador del SaaS. El zonaGuard impide que un
-      // usuario de empresa entre aquí y que el superadministrador entre en
-      // los módulos de negocio.
       {
         path: 'admin/dashboard',
         loadComponent: () => import('./modulos/admin-dashboard/admin-dashboard')
@@ -70,10 +60,7 @@ export const routes: Routes = [
         loadComponent: () => import('./modulos/dashboard/dashboard').then((m) => m.Dashboard),
         title: 'Inicio · Suite Retail',
       },
-      // El menú apunta a /dashboard. 'inicio' se mantiene redirigiendo para
-      // que no se rompa ningún enlace guardado de la versión anterior.
       { path: 'inicio', pathMatch: 'full', redirectTo: portada },
-      // Los módulos de negocio se agregan aquí, uno por línea.
       {
         path: 'productos',
         loadChildren: () => import('./modulos/productos/productos.routes')
@@ -84,9 +71,6 @@ export const routes: Routes = [
         loadChildren: () => import('./modulos/categorias/categorias.routes')
                               .then((m) => m.rutas),
       },
-      // Ajustes es una sola pantalla y no un lista + formulario: no hay
-      // nada que editar, así que se carga el componente directamente en
-      // vez de un archivo de rutas con un solo hijo.
       {
         path: 'ajustes',
         loadComponent: () => import('./modulos/ajustes/ajustes').then((m) => m.Ajustes),
@@ -112,7 +96,6 @@ export const routes: Routes = [
         loadChildren: () => import('./modulos/ventas/ventas.routes')
                               .then((m) => m.rutas),
       },
-      // El kardex es solo consulta: una pantalla y ninguna acción.
       {
         path: 'kardex',
         loadComponent: () => import('./modulos/kardex/kardex').then((m) => m.Kardex),

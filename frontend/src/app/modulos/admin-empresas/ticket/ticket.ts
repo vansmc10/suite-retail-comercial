@@ -7,12 +7,7 @@ import { PlataformaService } from '../../../core/api/plataforma.service';
 import { Ticket, fechaCorta, nombreDeMetodo } from '../../../core/modelos/plataforma.modelos';
 import { mensajeDeError } from '../mensajes';
 
-/**
- * Ticket de una suscripción, listo para imprimir o guardar como PDF y
- * enviárselo al cliente.
- *
- * <p>Vive fuera del layout para que la hoja impresa no lleve el menú.
- */
+/** Ticket de una suscripción, listo para imprimir o guardar como PDF y enviárselo al cliente. */
 @Component({
   selector: 'app-ticket-suscripcion',
   imports: [DatePipe, DecimalPipe, RouterLink],
@@ -20,7 +15,6 @@ import { mensajeDeError } from '../mensajes';
   styleUrl: './ticket.scss',
 })
 export class TicketSuscripcion {
-
   private readonly api = inject(PlataformaService);
   private readonly ruta = inject(ActivatedRoute);
 

@@ -9,13 +9,7 @@ import { EmpresaAdminService } from '../../../core/api/empresa-admin.service';
 import { Plan, Rubro } from '../../../core/modelos/empresa-admin.modelos';
 import { mensajeDeError } from '../mensajes';
 
-/**
- * Alta de una empresa cliente con su administrador inicial.
- *
- * <p>Las dos cosas van en una sola operación: una empresa sin nadie que
- * pueda entrar no sirve de nada, y el backend lo hace en una sola
- * transacción para no dejar una a medias.
- */
+/** Alta de una empresa cliente con su administrador inicial. */
 @Component({
   selector: 'app-alta-empresa',
   imports: [ReactiveFormsModule, RouterLink],
@@ -23,7 +17,6 @@ import { mensajeDeError } from '../mensajes';
   styleUrl: './alta.scss',
 })
 export class AltaEmpresaPagina {
-
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(EmpresaAdminService);
   private readonly avisos = inject(AvisoService);

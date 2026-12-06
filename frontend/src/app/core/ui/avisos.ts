@@ -2,18 +2,7 @@ import { Component, inject } from '@angular/core';
 
 import { AvisoService } from './aviso.service';
 
-/**
- * Dónde se pintan los avisos. Va una sola vez, en el armazón.
- *
- * <p>Se coloca abajo a la derecha y no en el centro: una confirmación no
- * tiene por qué interrumpir, y tapar el contenido que se acaba de guardar
- * sería contraproducente.
- *
- * <p>`role="status"` y `aria-live="polite"` hacen que un lector de pantalla
- * lo anuncie al terminar lo que esté diciendo. Sin eso, quien no ve la
- * pantalla no se entera de que la operación salió bien — que es justo el
- * problema que este componente existe para resolver.
- */
+/** Dónde se pintan los avisos. */
 @Component({
   selector: 'app-avisos',
   template: `

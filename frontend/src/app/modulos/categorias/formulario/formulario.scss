@@ -66,8 +66,6 @@
   box-shadow: inset 0 0 0 1px rgb(22 33 28 / 10%);
 
   &--elegida {
-    // Un anillo separado del color en vez de un borde encima: así la
-    // muestra elegida se reconoce igual de bien con un color claro.
     box-shadow: 0 0 0 2px var(--superficie), 0 0 0 4px var(--texto);
   }
 }
@@ -148,8 +146,6 @@
   }
 }
 
-// El selector del sistema, dentro de la misma fila que la paleta: es una
-// opción más, no una sección aparte.
 .otro {
   position: relative;
   display: grid;
@@ -181,7 +177,6 @@
 
   &:hover { box-shadow: inset 0 0 0 1px var(--texto-suave); }
 
-  // Cuando el color no es de la paleta, el elegido es este.
   &--elegido {
     box-shadow: 0 0 0 2px var(--superficie), 0 0 0 4px var(--texto);
   }
@@ -192,8 +187,6 @@
   }
 }
 
-// Vista previa: el color tal como se verá en el listado, sobre blanco.
-// Enseñar el resultado es mejor que prohibir los colores que se leen mal.
 .previo {
   display: flex;
   align-items: center;

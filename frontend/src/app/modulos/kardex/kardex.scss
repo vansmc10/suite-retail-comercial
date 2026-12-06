@@ -12,8 +12,6 @@
   font-size: 13px;
 }
 
-// ---------------------------------------------------------------- filtros
-
 .filtros {
   display: flex;
   flex-wrap: wrap;
@@ -88,18 +86,12 @@ select.campo { padding-right: 6px; }
   .nombre { font-weight: 500; }
 }
 
-// El producto elegido ocupa el sitio del buscador: se ve qué se está
-// filtrando sin tener que mirar otra parte de la pantalla.
 .elegido {
   display: flex;
   align-items: center;
   gap: 8px;
   height: 34px;
   padding: 0 6px 0 11px;
-  // Sin borde: los elementos teñidos con el verde de marca se marcan
-  // solo con el fondo — así lo hacen el margen del formulario de
-  // productos y la opción activa del menú. Un borde aquí dibuja un
-  // segundo marco dentro del de la tarjeta, y se ven dos.
   background: var(--color-marca-suave);
   border-radius: var(--radio);
   font-size: 13.5px;
@@ -152,8 +144,6 @@ select.campo { padding-right: 6px; }
     color: var(--error);
   }
 }
-
-// ----------------------------------------------------------------- tabla
 
 .panel {
   overflow-x: auto;
@@ -220,10 +210,6 @@ select.campo { padding-right: 6px; }
   }
 }
 
-// El origen va en una pastilla gris y no en colores por tipo: son ocho
-// orígenes, y ocho colores en una tabla densa la vuelven ilegible. El dato
-// que importa a simple vista es si el stock subió o bajó, no de qué módulo
-// vino, así que el color se reserva para esa columna.
 .origen {
   display: inline-block;
   padding: 1px 8px;

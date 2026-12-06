@@ -16,19 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * Consola del superadministrador del SaaS: las empresas cliente.
- *
- * <p>Vive bajo {@code /api/admin}, que {@code SecurityConfig} ya reserva al
- * rol de superadministrador. La anotación de clase repite esa regla a
- * propósito: si alguien cambia las rutas de la configuración, esta API no
- * queda abierta por accidente.
- */
+/** Consola del superadministrador del SaaS. */
 @RestController
 @RequestMapping("/api/admin/empresas")
 @PreAuthorize("hasRole('SUPERADMIN')")
 public class EmpresaController {
-
     private final EmpresaService servicio;
 
     public EmpresaController(EmpresaService servicio) {
@@ -66,16 +58,12 @@ public class EmpresaController {
         return servicio.actualizar(id, datos);
     }
 
-    /** Activar o desactivar. Desactivar no borra nada: solo corta el acceso. */
+    /** Activar o desactivar. */
     @PatchMapping("/{id}/estado")
     public EmpresaDtos.Detalle cambiarEstado(@PathVariable Long id,
                                              @Valid @RequestBody EmpresaDtos.Estado estado) {
         return servicio.cambiarEstado(id, estado.activo());
     }
-
-    // ------------------------------------------------------------------
-    //  Módulos
-    // ------------------------------------------------------------------
 
     @GetMapping("/{id}/modulos")
     public List<EmpresaDtos.ModuloEmpresa> modulos(@PathVariable Long id) {
@@ -92,10 +80,6 @@ public class EmpresaController {
     public List<EmpresaDtos.ModuloEmpresa> segunRubro(@PathVariable Long id) {
         return servicio.segunRubro(id);
     }
-
-    // ------------------------------------------------------------------
-    //  Usuarios
-    // ------------------------------------------------------------------
 
     @GetMapping("/{id}/usuarios")
     public List<EmpresaDtos.UsuarioEmpresa> usuarios(@PathVariable Long id) {

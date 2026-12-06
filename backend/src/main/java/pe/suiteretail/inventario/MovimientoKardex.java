@@ -10,22 +10,10 @@ import jakarta.persistence.Table;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
-/**
- * Una línea del kardex: el libro mayor del inventario.
- *
- * <p><b>Es inmutable.</b> No tiene setters ni método de actualización, y la
- * tabla no lleva {@code updated_at}. Un asiento contable no se corrige
- * editándolo: se corrige con otro asiento en sentido contrario. Si se
- * permitiera editarlo, el kardex dejaría de servir para lo único que sirve,
- * que es explicar cómo se llegó al stock actual.
- *
- * <p>Toda línea guarda el stock antes y después, así que la historia se puede
- * auditar sin recalcular nada.
- */
+/** Una línea del kardex. */
 @Entity
 @Table(name = "movimientos_kardex")
 public class MovimientoKardex {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -39,18 +27,18 @@ public class MovimientoKardex {
     @Column(name = "producto_id", nullable = false, updatable = false)
     private Long productoId;
 
-    /** Quién lo hizo. Nulo si el usuario se eliminó después. */
+    /** Quién lo hizo. */
     @Column(name = "user_id", updatable = false)
     private Long usuarioId;
 
-    /** entrada o salida. Redundante con el signo, pero es lo que se consulta. */
+    /** entrada o salida. */
     @Column(nullable = false, length = 15, updatable = false)
     private String tipo;
 
     @Column(nullable = false, length = 25, updatable = false)
     private String origen;
 
-    /** Texto libre: el motivo de un ajuste, el número de una factura. */
+    /** Texto libre. */
     @Column(length = 50, updatable = false)
     private String referencia;
 
@@ -58,7 +46,7 @@ public class MovimientoKardex {
     @Column(name = "referencia_id", updatable = false)
     private Long referenciaId;
 
-    /** Siempre positiva. El sentido lo da {@code tipo}. */
+    /** Siempre positiva. */
     @Column(nullable = false, precision = 14, scale = 3, updatable = false)
     private BigDecimal cantidad;
 

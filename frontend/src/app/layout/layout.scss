@@ -10,8 +10,6 @@
   background: var(--superficie);
   border-right: 1px solid var(--borde);
 
-  // La barra se queda fija y solo rueda su propio contenido: con 18
-  // módulos y un listado largo, perder el menú al bajar es molesto.
   position: sticky;
   top: 0;
   height: 100vh;
@@ -66,8 +64,6 @@
   font-weight: 500;
   color: var(--texto-suave);
 
-  // Los grupos llegan en mayúsculas desde la base. Se bajan a caja
-  // normal aquí: una barra entera en versales grita y se lee peor.
   text-transform: lowercase;
   &::first-letter { text-transform: uppercase; }
 
@@ -112,9 +108,6 @@
   }
 }
 
-// Módulo previsto pero sin pantalla. Se apaga en vez de desaparecer: así
-// se ve el alcance del sistema sin ofrecer algo que no lleva a ningún
-// sitio. No reacciona al cursor, que es la señal de que no es pulsable.
 .opcion--pronto {
   align-items: flex-start;
   cursor: default;
@@ -123,9 +116,6 @@
 
   .glifo { color: var(--borde-fuerte); }
 
-  // Aquí el nombre ajusta en dos líneas en vez de cortarse: la etiqueta
-  // le quita sitio, y «Lotes y vencimien…» esconde justo la parte que
-  // distingue un módulo de otro.
   .nombre {
     min-width: 0;
     line-height: 1.25;
@@ -214,26 +204,14 @@
   padding: 22px 20px 48px;
 }
 
-// El contenido no se estira hasta el borde de un monitor ancho: una
-// tabla de 1700 px deja huecos entre columnas y obliga a recorrer la
-// vista de izquierda a derecha para leer una sola fila.
 .centrado {
   max-width: var(--ancho-contenido);
   margin: 0 auto;
 }
 
-// El botón del menú y el telón solo existen en pantallas estrechas.
 .menu-boton,
 .telon { display: none; }
 
-// ---------------------------------------------------------------------
-//  Pantallas estrechas
-//
-//  Antes, la barra lateral se apilaba encima del contenido. Con dieciocho
-//  módulos eso deja la pantalla que acabas de pedir a ochocientos píxeles
-//  de distancia: elegir un módulo parecía no hacer nada. Aquí se convierte
-//  en un cajón que se abre sobre el contenido y se cierra al elegir.
-// ---------------------------------------------------------------------
 @media (max-width: 880px) {
   .armazon { grid-template-columns: 1fr; }
 
@@ -247,8 +225,6 @@
     border-right: 1px solid var(--borde);
     box-shadow: 0 0 28px rgb(22 33 28 / 16%);
 
-    // Fuera de la pantalla y además sin foco: un menú invisible al que se
-    // llega con el tabulador es peor que no tenerlo.
     transform: translateX(-100%);
     visibility: hidden;
     transition: transform 0.18s ease, visibility 0.18s;
@@ -283,7 +259,6 @@
 
     &:hover { border-color: var(--borde-fuerte); }
 
-    // Tres rayas dibujadas con el propio borde: no merece un glifo nuevo.
     .barras {
       width: 15px;
       height: 1.6px;

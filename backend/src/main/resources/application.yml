@@ -6,10 +6,8 @@ spring:
     # Puerto 5433: el contenedor Docker. El 5432 queda libre para
     # una instalación de PostgreSQL nativa en la misma máquina.
     url: jdbc:postgresql://localhost:5433/retail
-    # app_retail NO es superusuario ni dueño de las tablas. Esto no es un
-    # detalle de higiene: PostgreSQL ignora las políticas RLS para un
-    # superusuario, así que conectarse como `retail` dejaba las 39 políticas
-    # creadas pero sin efecto. Con este rol sí se aplican.
+    # app_retail no es superusuario ni dueño de las tablas, para que
+    # PostgreSQL aplique las políticas RLS a sus consultas.
     username: ${DB_USUARIO:app_retail}
     password: ${DB_CLAVE:app_dev}
     hikari:
@@ -51,7 +49,7 @@ spring:
       write-dates-as-timestamps: false
 
 server:
-  # EDB PEM ocupa 8080 y 8090 en esta maquina; 8081 es Adminer.
+  # 8081 lo usa Adminer (docker-compose.yml).
   port: 9080
   error:
     include-message: never

@@ -1,16 +1,6 @@
 import { Component, input } from '@angular/core';
 
-/**
- * Iconos del menú.
- *
- * Un juego propio y pequeño, dibujado con primitivas simples a trazo de 1.6
- * sobre una retícula de 20. No se usa una librería de iconos por una razón
- * concreta: traerían cientos de glifos para usar veinticinco, y el peso lo
- * paga cada persona que abre la aplicación en una PC modesta de mostrador.
- *
- * Los nombres son los que ya guarda {@code modulos.icono} en la base.
- * Un nombre desconocido no pinta nada en vez de romper la fila.
- */
+/** Iconos del menú. */
 @Component({
   selector: 'app-icono',
   template: `

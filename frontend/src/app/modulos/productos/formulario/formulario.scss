@@ -17,9 +17,6 @@
   max-width: 820px;
 }
 
-// Cada bloque lleva su explicación a la izquierda y los campos a la
-// derecha: el rótulo dice para qué sirve la sección en vez de limitarse
-// a etiquetarla, que es lo que convierte un formulario en un trámite.
 .bloque {
   display: grid;
   grid-template-columns: 220px 1fr;

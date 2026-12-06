@@ -12,15 +12,9 @@ import pe.suiteretail.security.UsuarioAutenticado;
 import java.time.YearMonth;
 import java.util.List;
 
-/**
- * Cobros de la plataforma registrados a mano, y su anulación.
- *
- * <p>Los que nacen de una suscripción los crea {@code SuscripcionService};
- * aquí solo se listan.
- */
+/** Cobros de la plataforma registrados a mano, y su anulación. */
 @Service
 public class PagoService {
-
     private final PagoRepository pagos;
     private final EmpresaRepository empresas;
 
@@ -44,11 +38,7 @@ public class PagoService {
                                     fila.getRegistros());
     }
 
-    /**
-     * Registra un cobro suelto, por ejemplo el mes de un cliente que todavía
-     * no renueva. No cambia el plan ni el vencimiento: para eso está la
-     * suscripción.
-     */
+    /** Registra un cobro suelto, por ejemplo el mes de un cliente que todavía no renueva. */
     @Transactional
     public PagoDtos.Fila registrar(PagoDtos.Registrar datos) {
         empresas.findByIdAndEliminadoEnIsNull(datos.empresaId())
@@ -65,13 +55,7 @@ public class PagoService {
         return fila(pago.getId());
     }
 
-    /**
-     * Anula un cobro registrado por error. Deja de sumar, pero no se borra.
-     *
-     * <p>El pago de una suscripción no se anula suelto: el comprobante ya se
-     * emitió y la empresa ya tiene su nuevo vencimiento. Anular solo el pago
-     * dejaría ambas cosas contando una historia distinta.
-     */
+    /** Anula un cobro registrado por error. */
     @Transactional
     public PagoDtos.Fila anular(Long id, PagoDtos.Anular datos) {
         Pago pago = pagos.findById(id)
@@ -89,8 +73,6 @@ public class PagoService {
         pagos.flush();
         return fila(id);
     }
-
-    // ------------------------------------------------------------------
 
     private PagoDtos.Fila fila(Long id) {
         return pagos.listar(null, null, id).stream()

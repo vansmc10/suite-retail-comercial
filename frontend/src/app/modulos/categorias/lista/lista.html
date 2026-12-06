@@ -61,9 +61,6 @@
         </p>
       </div>
 
-      <!-- El botón solo aparece si la categoría está vacía: el servidor
-           rechaza borrar una categoría en uso, así que ofrecerlo sería
-           invitar a un error anunciado. -->
       @if (permisos().anular && categoria.productos === 0) {
         <button
           type="button"

@@ -10,13 +10,9 @@ import java.util.List;
 
 /** Acceso a los planes de la plataforma y a sus módulos. */
 public interface PlanRepository extends JpaRepository<Plan, Long> {
-
     boolean existsBySlug(String slug);
 
-    /**
-     * Los planes con cuántos módulos incluyen y cuántas empresas vivas los
-     * tienen contratados: es lo que muestra cada tarjeta.
-     */
+    /** Los planes con cuántos módulos incluyen y cuántas empresas vivas los tienen contratados. */
     @Query(value = """
             SELECT p.id           AS id,
                    p.nombre       AS nombre,
@@ -60,7 +56,7 @@ public interface PlanRepository extends JpaRepository<Plan, Long> {
     @Query(value = "DELETE FROM plan_modulo WHERE plan_id = :planId", nativeQuery = true)
     void quitarModulos(@Param("planId") Long planId);
 
-    /** Llamar antes a {@link #quitarModulos}. {@code slugs} nunca vacía. */
+    /** Llamar antes a {@link #quitarModulos}. */
     @Modifying
     @Query(value = """
             INSERT INTO plan_modulo (plan_id, modulo_id)

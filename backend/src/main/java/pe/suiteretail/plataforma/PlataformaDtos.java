@@ -6,7 +6,6 @@ import java.util.List;
 
 /** El tablero de la plataforma. */
 public final class PlataformaDtos {
-
     private PlataformaDtos() { }
 
     public record Cantidad(String etiqueta, long cantidad) {
@@ -36,15 +35,7 @@ public final class PlataformaDtos {
         }
     }
 
-    /**
-     * Todo el tablero.
-     *
-     * @param mrr        lo que la plataforma debería facturar al mes: el precio
-     *                   mensual del plan de cada empresa activa
-     * @param cobradoMes lo que de verdad entró este mes. Si es mucho menor que
-     *                   el MRR, hay clientes que no han pagado; si es mayor,
-     *                   alguien pagó varios meses por adelantado
-     */
+    /** Todo el tablero. */
     public record Tablero(
             long empresas,
             long activas,

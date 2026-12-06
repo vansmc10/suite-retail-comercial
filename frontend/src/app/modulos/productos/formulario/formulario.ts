@@ -10,14 +10,7 @@ import { ProductoService } from '../../../core/api/producto.service';
 import { AuthService } from '../../../core/auth/auth.service';
 import { AFECTACIONES_IGV, Opcion } from '../../../core/modelos/producto.modelos';
 
-/**
- * Alta y edición de un producto.
- *
- * Las validaciones del formulario repiten las del backend a propósito: aquí
- * sirven para avisar al instante, allí para garantizar. Si algún día
- * discrepan, manda el backend — por eso los errores que devuelve se pintan
- * tal cual, en vez de traducirlos a mensajes propios que podrían mentir.
- */
+/** Alta y edición de un producto. */
 @Component({
   selector: 'app-formulario-producto',
   imports: [ReactiveFormsModule, RouterLink, DecimalPipe],
@@ -25,7 +18,6 @@ import { AFECTACIONES_IGV, Opcion } from '../../../core/modelos/producto.modelos
   styleUrl: './formulario.scss',
 })
 export class FormularioProducto {
-
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(ProductoService);
   private readonly avisos = inject(AvisoService);
@@ -59,20 +51,8 @@ export class FormularioProducto {
     activo: [true],
   });
 
-  /**
-   * Margen sobre el precio de compra, en vivo.
-   *
-   * Es el número que de verdad mira quien registra un producto, y tenerlo
-   * delante evita el error clásico de teclear el precio de venta en el
-   * campo equivocado y no notarlo hasta cuadrar la caja.
-   */
-  /**
-   * Los cambios del formulario, como señal.
-   *
-   * Hace falta porque un FormControl no es una señal: un computed que lea
-   * .value directamente se calcula una vez y se queda ahí. Con esto, el
-   * margen de abajo se recalcula de verdad en cada tecla.
-   */
+  /** Margen sobre el precio de compra, en vivo. */
+  /** Los cambios del formulario, como señal. */
   private readonly cambios = toSignal(this.formulario.valueChanges);
 
   protected readonly margen = computed(() => {
@@ -112,9 +92,6 @@ export class FormularioProducto {
           tipoAfectacionIgv: p.tipoAfectacionIgv,
           activo: p.activo,
         });
-        // El código identifica al producto en comprobantes ya emitidos y en
-        // el kardex. El backend rechaza cambiarlo, así que aquí se bloquea
-        // en vez de dejar al usuario escribir algo que será rechazado.
         this.formulario.controls.codigo.disable();
         this.cargando.set(false);
       },
@@ -134,8 +111,6 @@ export class FormularioProducto {
     this.guardando.set(true);
     this.error.set(null);
 
-    // getRawValue incluye los controles deshabilitados: hace falta para que
-    // el código viaje al editar, aunque el campo esté bloqueado.
     const v = this.formulario.getRawValue();
     const datos = {
       codigo: v.codigo.trim(),
@@ -160,8 +135,6 @@ export class FormularioProducto {
 
     peticion.subscribe({
       next: (guardado) => {
-        // Se avisa antes de navegar: el aviso vive en el armazón y
-        // sobrevive al cambio de pantalla, que es cuando hace falta.
         this.avisos.exito(nuevo
           ? `Se creó «${guardado.nombre}».`
           : `Se guardaron los cambios de «${guardado.nombre}».`);
@@ -174,14 +147,7 @@ export class FormularioProducto {
     });
   }
 
-  /**
-   * Traduce la respuesta de error a algo que se pueda leer.
-   *
-   * El backend responde con ProblemDetail (RFC 9457). Para un 422 el campo
-   * `detail` ya trae el motivo escrito para una persona, así que se muestra
-   * tal cual; inventar aquí otro mensaje solo serviría para que un día diga
-   * algo distinto de lo que de verdad pasó.
-   */
+  /** Traduce la respuesta de error a algo que se pueda leer. */
   private mensajeDe(e: HttpErrorResponse): string {
     if (e.status === 0) {
       return 'No hay conexión con el servidor.';

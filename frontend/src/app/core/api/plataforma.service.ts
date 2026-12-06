@@ -17,18 +17,15 @@ import {
   Ticket,
 } from '../modelos/plataforma.modelos';
 
-/** Parte comercial de la consola SaaS: tablero, planes, suscripciones y pagos. */
+/** Parte comercial de la consola SaaS. */
 @Injectable({ providedIn: 'root' })
 export class PlataformaService {
-
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/admin`;
 
   tablero(): Observable<Tablero> {
     return this.http.get<Tablero>(`${this.base}/dashboard`);
   }
-
-  // ---------------------------------------------------------------- Planes
 
   planes(): Observable<PlanResumen[]> {
     return this.http.get<PlanResumen[]>(`${this.base}/planes`);
@@ -54,8 +51,6 @@ export class PlataformaService {
     return this.http.patch<PlanDetalle>(`${this.base}/planes/${id}/estado`, { activo });
   }
 
-  // --------------------------------------------------------- Suscripciones
-
   suscripciones(empresaId: number): Observable<Suscripcion[]> {
     return this.http.get<Suscripcion[]>(`${this.base}/empresas/${empresaId}/suscripciones`);
   }
@@ -67,8 +62,6 @@ export class PlataformaService {
   ticket(id: number): Observable<Ticket> {
     return this.http.get<Ticket>(`${this.base}/suscripciones/${id}/ticket`);
   }
-
-  // ----------------------------------------------------------------- Pagos
 
   pagos(periodo = '', empresaId: number | null = null): Observable<Pago[]> {
     let params = new HttpParams();

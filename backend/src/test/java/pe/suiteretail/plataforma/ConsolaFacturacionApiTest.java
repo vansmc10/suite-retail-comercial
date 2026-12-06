@@ -24,17 +24,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Consola del superadministrador, parte comercial: planes, suscripciones,
- * pagos y el tablero de la plataforma.
- *
- * <p>El contenedor de PostgreSQL es el mismo para toda la suite, así que las
- * cifras globales se comprueban por diferencia (antes y después) y no por
- * valor absoluto.
- */
+/** Consola del superadministrador, parte comercial. */
 @AutoConfigureMockMvc
 class ConsolaFacturacionApiTest extends PruebaIntegracion {
-
     private static final String CLAVE = "clave-inicial-1";
     private static final AtomicInteger SECUENCIA = new AtomicInteger();
 
@@ -46,8 +38,6 @@ class ConsolaFacturacionApiTest extends PruebaIntegracion {
     void preparar() throws Exception {
         superadmin = Sesiones.tokenDe(mvc, Sesiones.SUPERADMIN, Sesiones.CLAVE_DEMO);
     }
-
-    // ------------------------------------------------------------------ apoyo
 
     private static String unico() {
         long n = (System.nanoTime() / 1000 + SECUENCIA.incrementAndGet()) % 1_000_000_000L;
@@ -115,8 +105,6 @@ class ConsolaFacturacionApiTest extends PruebaIntegracion {
         return JsonPath.<Number>read(json, ruta).doubleValue();
     }
 
-    // ------------------------------------------------------------------ pruebas
-
     @Test
     @DisplayName("Planes, pagos y tablero son solo del superadministrador")
     void soloElSuperadmin() throws Exception {
@@ -138,12 +126,10 @@ class ConsolaFacturacionApiTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.slug").value(slug))
                 .andExpect(jsonPath("$.modulos.length()").value(3));
 
-        // Un plan anual de S/ 1,200 equivale a S/ 100 al mes.
         String lista = getJson("/api/admin/planes");
         assertThat(JsonPath.<List<Number>>read(lista, "$[?(@.id==" + id + ")].precioMensual")
                 .get(0).doubleValue()).isEqualTo(100.0);
 
-        // Y se ofrece al dar de alta empresas.
         assertThat(JsonPath.<List<Object>>read(getJson("/api/admin/empresas/catalogos"),
                 "$.planes[?(@.slug=='" + slug + "')]")).hasSize(1);
     }
@@ -221,32 +207,27 @@ class ConsolaFacturacionApiTest extends PruebaIntegracion {
         long profesional = idDe("planes", "profesional");
         Creada empresa = crearEmpresa("kiosco", idDe("planes", "basico"));
 
-        // S/ 99 × 12 = 1,188.00; 10 % = 118.80; total 1,069.20.
         String ticket = suscribir(empresa.id(), profesional, 12, "meses", "10", "porcentaje");
         assertThat(numero(ticket, "$.suscripcion.subtotal")).isEqualTo(1188.0);
         assertThat(numero(ticket, "$.suscripcion.descuentoMonto")).isEqualTo(118.8);
         assertThat(numero(ticket, "$.suscripcion.total")).isEqualTo(1069.2);
         assertThat(JsonPath.<String>read(ticket, "$.suscripcion.numero")).startsWith("SUS-");
 
-        // Sin suscripción vigente, empieza hoy.
         LocalDate hoy = LocalDate.now();
         String fin = hoy.plusMonths(12).toString();
         assertThat(JsonPath.<String>read(ticket, "$.suscripcion.fechaInicio")).isEqualTo(hoy.toString());
         assertThat(JsonPath.<String>read(ticket, "$.suscripcion.fechaFin")).isEqualTo(fin);
 
-        // La empresa pasa al plan contratado y vence cuando la suscripción.
         mvc.perform(get("/api/admin/empresas/" + empresa.id()).header("Authorization", superadmin))
                 .andExpect(jsonPath("$.plan").value("Profesional"))
                 .andExpect(jsonPath("$.fechaVencimiento").value(fin));
 
-        // Y queda su pago, ligado a la suscripción.
         String pagos = getJson("/api/admin/pagos?empresaId=" + empresa.id());
         assertThat(JsonPath.<List<Object>>read(pagos, "$")).hasSize(1);
         assertThat(numero(pagos, "$[0].monto")).isEqualTo(1069.2);
         assertThat(JsonPath.<Object>read(pagos, "$[0].suscripcionId")).isNotNull();
         assertThat(JsonPath.<String>read(pagos, "$[0].periodo")).isEqualTo(YearMonth.from(hoy).toString());
 
-        // El ticket se puede volver a pedir.
         long id = JsonPath.<Number>read(ticket, "$.suscripcion.id").longValue();
         mvc.perform(get("/api/admin/suscripciones/" + id + "/ticket").header("Authorization", superadmin))
                 .andExpect(status().isOk())
@@ -292,7 +273,6 @@ class ConsolaFacturacionApiTest extends PruebaIntegracion {
                         .content(cuerpo.formatted(basico, "150", "porcentaje")))
                 .andExpect(status().isUnprocessableContent());
 
-        // Nada de eso dejó suscripción ni cambió la empresa.
         assertThat(JsonPath.<List<Object>>read(
                 getJson("/api/admin/empresas/" + empresa.id() + "/suscripciones"), "$")).isEmpty();
     }
@@ -374,7 +354,6 @@ class ConsolaFacturacionApiTest extends PruebaIntegracion {
 
         String despues = getJson("/api/admin/dashboard");
         assertThat(JsonPath.<Number>read(despues, "$.empresas").longValue()).isEqualTo(empresasAntes + 1);
-        // El plan Básico cuesta S/ 49 al mes.
         assertThat(numero(despues, "$.mrr") - mrrAntes).isCloseTo(49.0, within(0.001));
         assertThat(JsonPath.<List<Object>>read(despues, "$.porPlan")).isNotEmpty();
         assertThat(JsonPath.<List<Object>>read(despues, "$.recientes")).isNotEmpty();

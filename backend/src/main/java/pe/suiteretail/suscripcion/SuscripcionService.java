@@ -22,16 +22,9 @@ import java.time.YearMonth;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
-/**
- * Cobro de suscripciones de la plataforma.
- *
- * <p>Emitir una suscripción hace cuatro cosas en una sola transacción: guarda
- * el comprobante, registra el pago, cambia el plan de la empresa y corre su
- * fecha de vencimiento. Si una falla, no queda ninguna.
- */
+/** Cobro de suscripciones de la plataforma. */
 @Service
 public class SuscripcionService {
-
     private static final BigDecimal CIEN = BigDecimal.valueOf(100);
     private static final BigDecimal DIAS_POR_MES = BigDecimal.valueOf(30);
 
@@ -72,7 +65,6 @@ public class SuscripcionService {
         Plan plan = planes.findById(datos.planId())
                 .orElseThrow(() -> new ReglaNegocioException("El plan elegido no existe."));
 
-        // Un plan desactivado ya no se vende, pero quien lo tiene puede renovarlo.
         if (!plan.isActivo() && !plan.getId().equals(empresa.getPlanId())) {
             throw new ReglaNegocioException(
                     "El plan «" + plan.getNombre() + "» está desactivado y ya no se ofrece.");
@@ -106,10 +98,6 @@ public class SuscripcionService {
                                           SuscripcionDtos.Cliente.de(empresa));
     }
 
-    // ------------------------------------------------------------------
-    //  Cálculo. Estático y sin estado para que se lea como una fórmula.
-    // ------------------------------------------------------------------
-
     /** Precio mensual por la duración; los días cuentan como 1/30 de mes. */
     static BigDecimal subtotal(BigDecimal precioMensual, int duracion, String unidad) {
         BigDecimal cantidad = BigDecimal.valueOf(duracion);
@@ -121,7 +109,7 @@ public class SuscripcionService {
         return bruto.setScale(2, RoundingMode.HALF_UP);
     }
 
-    /** Lo que se descuenta en soles. Nunca deja el total por debajo de cero. */
+    /** Lo que se descuenta en soles. */
     static BigDecimal rebaja(BigDecimal subtotal, BigDecimal descuento, String tipo) {
         if ("porcentaje".equals(tipo)) {
             if (descuento.compareTo(CIEN) > 0) {
@@ -137,11 +125,7 @@ public class SuscripcionService {
         return descuento.setScale(2, RoundingMode.HALF_UP);
     }
 
-    /**
-     * Las renovaciones se encadenan: si la suscripción actual sigue vigente,
-     * la nueva empieza el día en que vence la anterior, para que el cliente
-     * no pierda días pagados al renovar por adelantado.
-     */
+    /** Las renovaciones se encadenan. */
     static LocalDate inicio(LocalDate venceAhora, LocalDate hoy) {
         return venceAhora != null && venceAhora.isAfter(hoy) ? venceAhora : hoy;
     }
@@ -153,8 +137,6 @@ public class SuscripcionService {
             default -> inicio.plusMonths(duracion);
         };
     }
-
-    // ------------------------------------------------------------------
 
     private Empresa buscarEmpresa(Long id) {
         return empresas.findByIdAndEliminadoEnIsNull(id)

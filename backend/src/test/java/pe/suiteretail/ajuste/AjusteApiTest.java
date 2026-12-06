@@ -19,13 +19,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Ajustes de inventario, y con ellos el patrón de movimiento de stock del
- * que dependerán Compras, Ventas y Devoluciones.
- */
+/** Ajustes de inventario, y con ellos el patrón de movimiento de stock del que dependerán Compras, Ventas y Devoluciones. */
 @AutoConfigureMockMvc
 class AjusteApiTest extends PruebaIntegracion {
-
     @Autowired private MockMvc mvc;
 
     private String token;
@@ -36,8 +32,6 @@ class AjusteApiTest extends PruebaIntegracion {
     void preparar() throws Exception {
         token = Sesiones.tokenAdmin(mvc);
 
-        // Un producto propio para cada prueba: así los ajustes de una no
-        // descuadran las cifras de otra ni dependen del orden de ejecución.
         codigo = "AJ" + System.nanoTime() % 1000000;
         String creado = mvc.perform(post("/api/productos")
                         .header("Authorization", token)
@@ -52,16 +46,7 @@ class AjusteApiTest extends PruebaIntegracion {
         idProducto = JsonPath.read(creado, "$.id");
     }
 
-    /**
-     * Se da de baja el producto al terminar.
-     *
-     * <p>No es limpieza por pulcritud: estos productos quedan con stock y
-     * mínimo en cero, o sea "bajo mínimo", y se colarían en la lista de
-     * reposición del Dashboard —  encabezándola, además, porque su razón
-     * stock/mínimo es cero— rompiendo las pruebas de esa pantalla según el
-     * orden en que se ejecuten. Una prueba no debe dejar rastro que haga
-     * fallar a otra.
-     */
+    /** Se da de baja el producto al terminar. */
     @AfterEach
     void retirarElProducto() throws Exception {
         mvc.perform(delete("/api/productos/" + idProducto).header("Authorization", token));
@@ -114,8 +99,6 @@ class AjusteApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("Un conteo calcula la diferencia solo")
     void conteoCalculaLaDiferencia() throws Exception {
-        // Quien cuenta el estante sabe el número contado, no la diferencia.
-        // Pedirle que calcule el -3 de cabeza es pedirle que se equivoque.
         mvc.perform(post("/api/ajustes").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ajuste("ENTRADA", "40", "Carga inicial")))
@@ -138,7 +121,6 @@ class AjusteApiTest extends PruebaIntegracion {
                         .content(ajuste("ENTRADA", "12", "Carga inicial")))
                 .andExpect(status().isCreated());
 
-        // Anotar una línea de cero en el kardex solo ensuciaría el historial.
         mvc.perform(post("/api/ajustes").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ajuste("CONTEO", "12", "Conteo que cuadra")))
@@ -154,8 +136,6 @@ class AjusteApiTest extends PruebaIntegracion {
                         .content(ajuste("ENTRADA", "5", "Carga inicial")))
                 .andExpect(status().isCreated());
 
-        // Lo impide el CHECK de la tabla, no una comprobación en Java: aunque
-        // dos ajustes llegaran a la vez, la base rechaza el que sobre.
         mvc.perform(post("/api/ajustes").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ajuste("SALIDA", "9", "Imposible")))
@@ -166,8 +146,6 @@ class AjusteApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("El motivo es obligatorio")
     void motivoObligatorio() throws Exception {
-        // Un ajuste sin motivo es un descuadre sin explicar: dentro de seis
-        // meses nadie recordará por qué se hizo.
         mvc.perform(post("/api/ajustes").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(ajuste("ENTRADA", "5", "")))
@@ -190,8 +168,6 @@ class AjusteApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("El cajero no puede ajustar inventario")
     void elCajeroNoAjusta() throws Exception {
-        // Mover inventario a mano es con lo que se tapa un faltante, así que
-        // va con el permiso más restringido del módulo.
         String cajero = Sesiones.tokenDe(mvc, Sesiones.CAJERO, Sesiones.CLAVE_DEMO);
 
         mvc.perform(post("/api/ajustes").header("Authorization", cajero)
@@ -208,9 +184,6 @@ class AjusteApiTest extends PruebaIntegracion {
                         .content(ajuste("ENTRADA", "33", "Carga inicial")))
                 .andExpect(status().isCreated());
 
-        // Cierra el círculo: el stock que ve Productos sale de la vista, que
-        // a su vez suma almacen_producto. Si el movimiento no hubiera tocado
-        // la tabla correcta, aquí seguiría saliendo cero.
         mvc.perform(get("/api/productos/" + idProducto).header("Authorization", token))
                 .andExpect(status().isOk());
 

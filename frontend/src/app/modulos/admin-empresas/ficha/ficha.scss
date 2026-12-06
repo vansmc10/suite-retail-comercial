@@ -39,8 +39,6 @@
   color: var(--texto-suave);
 }
 
-// Dos campos por fila cuando caben. El documento va junto a su tipo porque
-// se leen como una sola cosa: "RUC 20512345678".
 .campos {
   display: flex;
   flex-wrap: wrap;
@@ -160,8 +158,6 @@
   }
 }
 
-// ---------------------------------------------------------------- Cabecera
-
 .titulo {
   display: flex;
   align-items: flex-start;
@@ -196,8 +192,6 @@
     color: var(--texto-suave);
   }
 }
-
-// ---------------------------------------------------------------- Pestañas
 
 .pestanas {
   display: flex;
@@ -243,8 +237,6 @@
   strong { color: var(--texto-medio); font-weight: 600; }
 }
 
-// ---------------------------------------------------------------- Módulos
-
 .modulos {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
@@ -259,7 +251,6 @@
     border-radius: var(--radio);
   }
 
-  // Fuera del plan: se ve para que se sepa que existe, pero no se puede marcar.
   .fuera {
     background: var(--fondo);
 
@@ -267,8 +258,6 @@
     strong { color: var(--texto-suave); }
   }
 }
-
-// ---------------------------------------------------------------- Usuarios
 
 .barra-usuarios {
   display: flex;
@@ -407,8 +396,6 @@
   .tabla th:nth-child(3), .tabla td:nth-child(3) { display: none; }
 }
 
-// ------------------------------------------------------------- Suscripción
-
 .suscripcion {
   display: grid;
   grid-template-columns: minmax(300px, 420px) 1fr;
@@ -417,7 +404,6 @@
 
   .formulario { max-width: none; }
 
-  // La columna es angosta: los pares van lado a lado y sin hueco extra al apilarse.
   .campos { gap: 0 12px; }
   .campos > .campo { flex-basis: 140px; }
   .cifra { white-space: nowrap; }
@@ -427,7 +413,6 @@
 
 a.baja { display: inline-block; text-decoration: none; }
 
-// El resumen en vivo: lo que se va a cobrar antes de cobrarlo.
 .cotizacion {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

@@ -1,11 +1,4 @@
-/**
- * Qué clase de ajuste se está haciendo.
- *
- * `CONTEO` es el caso real más frecuente: alguien cuenta el estante,
- * encuentra 37 donde el sistema dice 40, y lo que sabe es el número
- * contado — no la diferencia. La pantalla calcula el -3 para que no tenga
- * que hacerlo de cabeza.
- */
+/** Qué clase de ajuste se está haciendo. */
 export type TipoAjuste = 'ENTRADA' | 'SALIDA' | 'CONTEO';
 
 /** Lo que se envía al registrar un ajuste. */
@@ -15,7 +8,7 @@ export interface GuardarAjuste {
   /** Para ENTRADA y SALIDA es la diferencia; para CONTEO, lo contado. */
   cantidad: number;
   motivo: string;
-  /** Opcional: si no va, el backend usa el almacén principal. */
+  /** Opcional. */
   almacenId?: number | null;
 }
 
@@ -25,18 +18,11 @@ export interface ResultadoAjuste {
   producto: string;
   stockAnterior: number;
   stockNuevo: number;
-  /** Con signo: positiva entró, negativa salió. */
+  /** Con signo. */
   diferencia: number;
 }
 
-/**
- * Una línea del historial.
- *
- * `tipo` viene del kardex y solo puede ser 'entrada' o 'salida': el kardex
- * no sabe de conteos, porque un conteo acaba siendo una entrada o una
- * salida según de qué lado cayó la diferencia. El motivo es lo que
- * distingue un ajuste de cualquier otro movimiento.
- */
+/** Una línea del historial. */
 export interface MovimientoAjuste {
   id: number;
   fecha: string;

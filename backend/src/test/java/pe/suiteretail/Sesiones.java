@@ -7,20 +7,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Inicia sesión en las pruebas y devuelve la cabecera lista para usar.
- *
- * <p>Vive en su propia clase y no dentro de una clase de prueba porque lo
- * necesitan varias, y hacer pública una clase de prueba para que otra le
- * llame a un método es enredar quién depende de quién.
- *
- * <p>Se entra por el endpoint real en lugar de fabricar un token a mano: así
- * cada prueba que necesita sesión ejercita de paso el login completo —
- * BCrypt, las cuatro validaciones de cuenta y la emisión del JWT— y un fallo
- * ahí se nota en toda la suite, no en una sola prueba.
- */
+/** Inicia sesión en las pruebas y devuelve la cabecera lista para usar. */
 public final class Sesiones {
-
     private Sesiones() { }
 
     /** Contraseña de todos los usuarios de demostración. */

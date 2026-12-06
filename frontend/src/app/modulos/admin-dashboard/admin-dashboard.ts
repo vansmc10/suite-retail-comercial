@@ -7,13 +7,7 @@ import { PlataformaService } from '../../core/api/plataforma.service';
 import { Cantidad, Tablero, fechaCorta } from '../../core/modelos/plataforma.modelos';
 import { mensajeDeCarga } from '../../core/ui/mensajes';
 
-/**
- * Tablero de la plataforma: cuántos clientes hay, cuánto debería entrar al
- * mes y cuánto entró de verdad.
- *
- * <p>Lo primero que se ve son los clientes con la suscripción vencida o por
- * vencer: son las llamadas que hay que hacer esta semana.
- */
+/** Tablero de la plataforma. */
 @Component({
   selector: 'app-admin-dashboard',
   imports: [DecimalPipe, RouterLink],
@@ -21,7 +15,6 @@ import { mensajeDeCarga } from '../../core/ui/mensajes';
   styleUrl: './admin-dashboard.scss',
 })
 export class AdminDashboard {
-
   private readonly api = inject(PlataformaService);
 
   protected readonly datos = signal<Tablero | null>(null);
@@ -47,7 +40,7 @@ export class AdminDashboard {
     });
   }
 
-  /** Ancho de la barra en %: la escala empieza en cero. */
+  /** Ancho de la barra en %. */
   protected ancho(valor: number, maximo: number): number {
     return maximo === 0 ? 0 : Math.max(2, (valor / maximo) * 100);
   }

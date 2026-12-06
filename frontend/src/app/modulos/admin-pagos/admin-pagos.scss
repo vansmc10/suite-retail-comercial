@@ -39,8 +39,6 @@
   color: var(--texto-suave);
 }
 
-// Dos campos por fila cuando caben. El documento va junto a su tipo porque
-// se leen como una sola cosa: "RUC 20512345678".
 .campos {
   display: flex;
   flex-wrap: wrap;
@@ -160,8 +158,6 @@
   }
 }
 
-// ------------------------------------------------------------ Pantalla de pagos
-
 .resumen {
   margin: 3px 0 0;
   color: var(--texto-suave);
@@ -188,8 +184,6 @@
   strong { font-size: 20px; font-weight: 600; }
 }
 
-// El formulario a la izquierda y el historial a la derecha, como en el
-// panel anterior; en pantallas estrechas, uno debajo del otro.
 .columnas {
   display: grid;
   grid-template-columns: minmax(280px, 360px) 1fr;
@@ -278,7 +272,6 @@
   }
 }
 
-// Un pago anulado sigue a la vista, pero tachado: dejó de sumar.
 .anulado {
   .nombre, .monto { color: var(--texto-suave); }
   .monto { text-decoration: line-through; }

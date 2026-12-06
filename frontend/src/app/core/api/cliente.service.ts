@@ -11,7 +11,7 @@ import {
   OpcionCliente,
 } from '../modelos/cliente.modelos';
 
-/** Filtros del listado. Todos opcionales. */
+/** Filtros del listado. */
 export interface FiltroClientes {
   texto?: string;
   activos?: boolean | null;
@@ -25,7 +25,6 @@ export interface FiltroClientes {
 /** Acceso a la API de clientes. */
 @Injectable({ providedIn: 'root' })
 export class ClienteService {
-
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/clientes`;
 
@@ -60,7 +59,7 @@ export class ClienteService {
     return this.http.put<ClienteDetalle>(`${this.base}/${id}`, datos);
   }
 
-  /** Baja lógica: sus ventas lo siguen nombrando. */
+  /** Baja lógica. */
   eliminar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/${id}`);
   }

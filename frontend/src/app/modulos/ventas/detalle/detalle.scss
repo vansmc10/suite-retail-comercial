@@ -10,8 +10,6 @@
   &:hover { color: var(--texto); }
 }
 
-// El comprobante tiene ancho de papel, no de pantalla: se lee como lo que
-// es, un documento, y así sale igual por la impresora.
 .comprobante {
   max-width: 640px;
   margin-bottom: 14px;
@@ -133,7 +131,6 @@
     strong { font-size: 18px; }
   }
 
-  // Recibido y vuelto no son parte del importe: van separados, debajo.
   .pago {
     color: var(--texto-suave);
     font-size: 12px;
@@ -175,7 +172,6 @@
     &:hover { background: var(--color-marca-oscuro); }
   }
 
-  // Anular no es la acción principal: no lleva el verde de la marca.
   &--anular {
     background: var(--superficie);
     border-color: #eccbc7;
@@ -208,8 +204,6 @@
   }
 }
 
-// Al imprimir sale el comprobante y nada más: ni menú, ni botones, ni la
-// tarjeta con su sombra. Lo que se entrega al cliente es el documento.
 @media print {
   .sin-imprimir { display: none !important; }
 

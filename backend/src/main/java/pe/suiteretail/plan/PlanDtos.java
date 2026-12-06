@@ -14,14 +14,12 @@ import java.util.List;
 
 /** Lo que entra y sale de la pantalla de planes. */
 public final class PlanDtos {
-
     private PlanDtos() { }
 
     /** Una tarjeta del listado. */
     public record Resumen(Long id, String nombre, String slug, BigDecimal precio, String ciclo,
                           BigDecimal precioMensual, String descripcion, Integer maxUsuarios,
                           int orden, boolean activo, long modulos, long empresas) {
-
         static Resumen de(PlanRepository.FilaPlan f) {
             BigDecimal mensual = f.getPrecio().divide(
                     BigDecimal.valueOf(Plan.mesesDelCiclo(f.getCiclo())), 2,
@@ -36,7 +34,6 @@ public final class PlanDtos {
     public record Detalle(Long id, String nombre, String slug, BigDecimal precio, String ciclo,
                           String descripcion, Integer maxUsuarios, int orden, boolean activo,
                           List<String> modulos) {
-
         static Detalle de(Plan p, List<String> modulos) {
             return new Detalle(p.getId(), p.getNombre(), p.getSlug(), p.getPrecio(), p.getCiclo(),
                                p.getDescripcion(), p.getMaxUsuarios(), p.getOrden(),
@@ -55,7 +52,6 @@ public final class PlanDtos {
             @Size(max = 60, message = "El nombre no puede pasar de 60 caracteres.")
             String nombre,
 
-            // Solo se usa al crear: el slug no cambia después.
             @Pattern(regexp = "^[a-z0-9]+(-[a-z0-9]+)*$",
                      message = "El slug va en minúsculas, sin espacios ni tildes; puede llevar guiones.")
             @Size(max = 40, message = "El slug no puede pasar de 40 caracteres.")

@@ -20,12 +20,7 @@ import {
 import { mensajeDeCarga } from '../../core/ui/mensajes';
 import { mensajeDeError } from '../admin-empresas/mensajes';
 
-/**
- * Cobros de la plataforma: registrar uno a mano y ver el historial.
- *
- * <p>Los cobros de una suscripción se registran solos al emitirla; aquí se
- * anota lo que entra por fuera, como el mes de un cliente que aún no renueva.
- */
+/** Cobros de la plataforma. */
 @Component({
   selector: 'app-admin-pagos',
   imports: [DecimalPipe, FormsModule, ReactiveFormsModule, RouterLink],
@@ -33,7 +28,6 @@ import { mensajeDeError } from '../admin-empresas/mensajes';
   styleUrl: './admin-pagos.scss',
 })
 export class AdminPagos {
-
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(PlataformaService);
   private readonly empresasApi = inject(EmpresaAdminService);
@@ -134,10 +128,7 @@ export class AdminPagos {
     });
   }
 
-  /**
-   * Anula un pago registrado por error. No se borra: queda tachado, con su
-   * motivo, y deja de sumar.
-   */
+  /** Anula un pago registrado por error. */
   anular(pago: Pago): void {
     const motivo = prompt(`¿Por qué se anula el pago de ${pago.empresa} por S/ ${pago.monto}?\n\n`
                           + 'Dejará de sumar en lo cobrado, pero queda en el historial.');

@@ -42,9 +42,6 @@
               (click)="elegirColor(c.valor)"></button>
           }
 
-          <!-- El selector del sistema, para quien necesite el color exacto
-               de su marca. La paleta de arriba se queda como atajo: doce
-               clics resuelven casi todos los casos y son más rápidos. -->
           <label class="otro" [class.otro--elegido]="!esColorDePaleta()">
             <input type="color" formControlName="color" aria-label="Otro color" />
             <span aria-hidden="true">+</span>

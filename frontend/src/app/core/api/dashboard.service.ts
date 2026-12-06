@@ -8,7 +8,6 @@ import { ResumenInicio } from '../modelos/dashboard.modelos';
 /** Resumen de la pantalla de inicio. */
 @Injectable({ providedIn: 'root' })
 export class DashboardService {
-
   private readonly http = inject(HttpClient);
 
   resumen(): Observable<ResumenInicio> {

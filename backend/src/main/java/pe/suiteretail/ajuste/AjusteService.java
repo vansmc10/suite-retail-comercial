@@ -15,16 +15,9 @@ import pe.suiteretail.producto.ProductoRepository;
 import java.math.BigDecimal;
 import java.time.ZoneOffset;
 
-/**
- * Ajustes manuales de inventario.
- *
- * <p>Este servicio no toca el stock: se lo pide a {@link InventarioService},
- * igual que harán Compras, Ventas y Devoluciones. Lo suyo es traducir lo que
- * dice una persona —  "conté 37"— a un movimiento con su signo y su motivo.
- */
+/** Ajustes manuales de inventario. */
 @Service
 public class AjusteService {
-
     private final InventarioService inventario;
     private final KardexRepository kardex;
     private final ProductoRepository productos;
@@ -54,9 +47,6 @@ public class AjusteService {
         BigDecimal delta = calcularDelta(datos, almacenId);
 
         if (delta.signum() == 0) {
-            // Un conteo que coincide con el sistema no es un error, pero
-            // tampoco es un movimiento: anotar una línea de cero en el
-            // kardex solo ensuciaría el historial.
             throw new ReglaNegocioException(
                     "El conteo coincide con el stock registrado. No hay nada que ajustar.");
         }
@@ -77,14 +67,7 @@ public class AjusteService {
                 delta);
     }
 
-    /**
-     * Convierte lo que dijo la persona en un delta con signo.
-     *
-     * <p>Para un conteo, el delta es la diferencia entre lo contado y lo que
-     * dice el sistema. Se lee el stock en el momento del cálculo, dentro de
-     * la misma transacción que luego lo modifica, así que no hay hueco por
-     * el que se cuele otra venta entre la lectura y la escritura.
-     */
+    /** Convierte lo que dijo la persona en un delta con signo. */
     private BigDecimal calcularDelta(AjusteDtos.Guardar datos, Long almacenId) {
         return switch (datos.tipo()) {
             case ENTRADA -> datos.cantidad();
@@ -97,12 +80,10 @@ public class AjusteService {
 
     @Transactional(readOnly = true)
     public Page<AjusteDtos.Movimiento> historial(Long productoId, Pageable pagina) {
-        // Ajustes solo muestra los suyos: el resto de filtros van en nulo.
         return kardex.historial(Origen.AJUSTE.valor(), productoId,
                                 null, null, null, pagina)
                 .map(f -> new AjusteDtos.Movimiento(
                         f.getId(),
-                        // La consulta la devuelve en UTC sin desplazamiento.
                         f.getFecha().atOffset(ZoneOffset.UTC),
                         f.getTipo(), f.getReferencia(),
                         f.getCantidad(), f.getStockAnterior(), f.getStockNuevo(),

@@ -11,7 +11,7 @@ import {
   ProductoResumen,
 } from '../modelos/producto.modelos';
 
-/** Filtros del listado. Todos opcionales. */
+/** Filtros del listado. */
 export interface FiltroProductos {
   texto?: string;
   categoriaId?: number | null;
@@ -23,24 +23,15 @@ export interface FiltroProductos {
   direccion?: 'asc' | 'desc';
 }
 
-/**
- * Acceso a la API de productos.
- *
- * El servicio no guarda estado: devuelve observables y cada pantalla decide
- * qué hacer con ellos. El estado de la lista (filtros, página en curso) vive
- * en el componente, que es quien lo necesita.
- */
+/** Acceso a la API de productos. */
 @Injectable({ providedIn: 'root' })
 export class ProductoService {
-
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/productos`;
 
   listar(filtro: FiltroProductos = {}): Observable<Pagina<ProductoResumen>> {
     let params = new HttpParams();
 
-    // Solo se envía lo que tiene valor: así la URL queda legible y el
-    // backend recibe null donde corresponde en vez de cadenas vacías.
     if (filtro.texto?.trim())        params = params.set('texto', filtro.texto.trim());
     if (filtro.categoriaId != null)  params = params.set('categoriaId', filtro.categoriaId);
     if (filtro.activos != null)      params = params.set('activos', filtro.activos);
@@ -65,7 +56,7 @@ export class ProductoService {
     return this.http.put<ProductoDetalle>(`${this.base}/${id}`, datos);
   }
 
-  /** Baja lógica: el producto sigue existiendo para el histórico. */
+  /** Baja lógica. */
   eliminar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/${id}`);
   }

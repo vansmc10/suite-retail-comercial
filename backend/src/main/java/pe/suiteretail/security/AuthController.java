@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
-
     private final AuthService authService;
 
     public AuthController(AuthService authService) {
@@ -29,7 +28,7 @@ public class AuthController {
         return authService.login(peticion.email(), peticion.password());
     }
 
-    /** Devuelve la identidad del token actual. Útil para verificar la sesión. */
+    /** Devuelve la identidad del token actual. */
     @GetMapping("/yo")
     public UsuarioAutenticado yo(@AuthenticationPrincipal UsuarioAutenticado usuario) {
         return usuario;

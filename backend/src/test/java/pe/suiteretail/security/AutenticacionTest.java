@@ -15,16 +15,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Autenticación y autorización, de punta a punta.
- *
- * <p>Las peticiones pasan por la cadena completa —  filtro JWT, contexto de
- * empresa, políticas RLS— así que cubren el camino real y no una versión
- * simplificada de él.
- */
+/** Autenticación y autorización, de punta a punta. */
 @AutoConfigureMockMvc
 class AutenticacionTest extends PruebaIntegracion {
-
     @Autowired private MockMvc mvc;
 
     @Test
@@ -42,10 +35,6 @@ class AutenticacionTest extends PruebaIntegracion {
     @Test
     @DisplayName("El login funciona aunque la RLS esté activa")
     void elLoginLeeAlUsuarioSinContextoDeEmpresa() throws Exception {
-        // Parece lo mismo que la prueba anterior y no lo es: esta deja
-        // constancia de por qué existe app_usuario_para_login. El login
-        // busca por correo ANTES de saber de qué empresa es el usuario, y
-        // sin esa función las políticas devolverían cero filas.
         String token = Sesiones.tokenDe(mvc, "admin@miminimarket.pe", "admin123");
         assertThat(token).startsWith("Bearer ");
     }
@@ -62,8 +51,6 @@ class AutenticacionTest extends PruebaIntegracion {
     @Test
     @DisplayName("Un correo que no existe devuelve 401, no 404")
     void correoInexistente() throws Exception {
-        // Mismo código y mismo mensaje que una contraseña mala: responder
-        // distinto permitiría averiguar qué correos están registrados.
         mvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(Sesiones.cuerpoLogin("nadie@ningunsitio.pe", "admin123")))
@@ -96,8 +83,6 @@ class AutenticacionTest extends PruebaIntegracion {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.empresaEnContexto").value("1"))
                 .andExpect(jsonPath("$.empresaEnBaseDeDatos").value("1"))
-                // Si la aplicación se conectara como superusuario, las
-                // políticas no se aplicarían y esta suite entera mentiría.
                 .andExpect(jsonPath("$.usuarioBaseDeDatos").value("app_retail"));
     }
 

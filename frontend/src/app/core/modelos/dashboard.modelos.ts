@@ -19,7 +19,7 @@ export interface ResumenInicio {
   valorCompra: number;
   /** Lo que se obtendría vendiéndolo todo. */
   valorVenta: number;
-  /** Porcentaje entre ambos. Null cuando no hay inventario. */
+  /** Porcentaje entre ambos. */
   margenPotencial: number | null;
   sinCategoria: number;
   sinBarras: number;

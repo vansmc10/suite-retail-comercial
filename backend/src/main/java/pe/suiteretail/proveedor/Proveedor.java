@@ -12,35 +12,23 @@ import pe.suiteretail.common.EntidadAuditable;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 
-/**
- * Proveedor al que la empresa le compra mercadería.
- *
- * <p>A diferencia de una categoría, un proveedor <b>es un dato histórico</b>:
- * cada compra registrada apunta a él. Por eso se da de baja lógicamente y
- * nunca se borra, aunque ya no se le compre: una compra del año pasado tiene
- * que seguir diciendo a quién se le hizo.
- */
+/** Proveedor al que la empresa le compra mercadería. */
 @Entity
 @Table(name = "proveedores")
 @DynamicUpdate
 public class Proveedor extends EntidadAuditable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Invariante: un proveedor no cambia de empresa. */
+    /** Invariante. */
     @Column(name = "empresa_id", nullable = false, updatable = false)
     private Long empresaId;
 
     @Column(name = "tipo_documento", nullable = false, length = 20)
     private String tipoDocumento = "RUC";
 
-    /**
-     * Número del documento. Opcional: hay proveedores informales a los que se
-     * les compra sin comprobante, y obligarlo haría que alguien inventara un
-     * número para poder guardar.
-     */
+    /** Número del documento. */
     @Column(name = "numero_documento", length = 20)
     private String numeroDocumento;
 
@@ -87,14 +75,7 @@ public class Proveedor extends EntidadAuditable {
         this.activo = activo;
     }
 
-    /**
-     * Baja lógica.
-     *
-     * <p>No se comprueba si tiene compras, y es deliberado: a diferencia de
-     * una categoría, dar de baja un proveedor no deja nada huérfano. Las
-     * compras siguen apuntando a él y siguen mostrando su razón social; lo
-     * único que cambia es que deja de ofrecerse al registrar compras nuevas.
-     */
+    /** Baja lógica. */
     public void eliminar() {
         this.eliminadoEn = OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS);
         this.activo = false;

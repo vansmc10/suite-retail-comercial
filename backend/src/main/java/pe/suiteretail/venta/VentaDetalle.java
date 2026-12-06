@@ -9,17 +9,10 @@ import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
 
-/**
- * Una línea de la venta.
- *
- * <p>Copia del producto todo lo que el comprobante necesita decir: código,
- * descripción, unidad SUNAT y afectación de IGV. Un comprobante emitido no
- * puede cambiar porque alguien editó el catálogo después.
- */
+/** Una línea de la venta. */
 @Entity
 @Table(name = "venta_detalles")
 public class VentaDetalle {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

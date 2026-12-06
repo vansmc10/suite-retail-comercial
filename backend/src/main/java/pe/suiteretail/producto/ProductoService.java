@@ -10,18 +10,9 @@ import pe.suiteretail.common.RecursoNoEncontradoException;
 import pe.suiteretail.common.ReglaNegocioException;
 import pe.suiteretail.tenant.TenantContext;
 
-/**
- * Reglas del módulo de Productos.
- *
- * <p>El servicio no comprueba en ninguna parte que el producto sea de la
- * empresa del usuario. No es un olvido: con RLS activa, un id de otra empresa
- * simplemente no aparece —  la consulta devuelve vacío y el resultado es un
- * 404, que además es la respuesta correcta, porque confirmar "existe pero no
- * es tuyo" ya sería filtrar información.
- */
+/** Reglas del módulo de Productos. */
 @Service
 public class ProductoService {
-
     private final ProductoRepository productos;
     private final CategoriaRepository categorias;
     private final UnidadRepository unidades;
@@ -70,9 +61,6 @@ public class ProductoService {
     public ProductoDtos.Detalle actualizar(Long id, ProductoDtos.Guardar datos) {
         Producto producto = buscarVivo(id);
 
-        // El código identifica al producto en comprobantes ya emitidos y en el
-        // kardex, así que no se cambia desde la edición. Si de verdad hace
-        // falta otro código, se crea un producto nuevo y se da de baja este.
         if (!producto.getCodigo().equalsIgnoreCase(datos.codigo().trim())) {
             throw new ReglaNegocioException(
                     "El código de un producto no se puede cambiar. "
@@ -91,8 +79,6 @@ public class ProductoService {
     private void aplicar(Producto producto, ProductoDtos.Guardar datos) {
         Categoria categoria = null;
         if (datos.categoriaId() != null) {
-            // Si el id es de otra empresa, RLS hace que no se encuentre y el
-            // mensaje es el mismo que si no existiera.
             categoria = categorias.findByIdAndEliminadoEnIsNull(datos.categoriaId())
                     .orElseThrow(() -> new ReglaNegocioException(
                             "La categoría indicada no existe."));
@@ -106,8 +92,6 @@ public class ProductoService {
         }
 
         if (datos.codigoBarras() != null && !datos.codigoBarras().isBlank()) {
-            // El índice único de la base ya lo impide; esto es para dar un
-            // mensaje con sentido en vez de un error de restricción.
             comprobarBarrasLibre(datos.codigoBarras().trim(), producto.getId());
         }
 

@@ -13,7 +13,6 @@ import { ProblemDetail } from '../../core/modelos/auth.modelos';
   styleUrl: './login.scss',
 })
 export class Login {
-
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);

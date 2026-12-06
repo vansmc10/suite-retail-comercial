@@ -22,15 +22,9 @@ export interface FiltroVentas {
   tamano?: number;
 }
 
-/**
- * Acceso a la API de ventas.
- *
- * No hay `actualizar` ni `eliminar`: una venta emitió un comprobante, movió
- * stock y ocupó un correlativo. Lo que hay es `anular`.
- */
+/** Acceso a la API de ventas. */
 @Injectable({ providedIn: 'root' })
 export class VentaService {
-
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/ventas`;
 

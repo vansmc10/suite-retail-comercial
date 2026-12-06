@@ -24,16 +24,9 @@ import java.util.Set;
 @RestController
 @RequestMapping("/api/proveedores")
 public class ProveedorController {
-
     private static final int MAXIMO_POR_PAGINA = 200;
 
-    /**
-     * Columnas por las que se deja ordenar.
-     *
-     * <p>Va sin cualificar el alias: Spring Data le antepone el de la
-     * consulta, así que pasar {@code p.razon_social} produciría
-     * {@code p.p.razon_social}.
-     */
+    /** Columnas por las que se deja ordenar. */
     private static final Set<String> ORDENABLES =
             Set.of("razon_social", "numero_documento", "activo");
 
@@ -52,7 +45,6 @@ public class ProveedorController {
             @RequestParam(defaultValue = "25") int tamano,
             @RequestParam(defaultValue = "razon_social") String ordenarPor,
             @RequestParam(defaultValue = "asc") String direccion) {
-
         String columna = ORDENABLES.contains(ordenarPor) ? ordenarPor : "razon_social";
         Sort.Direction sentido = "desc".equalsIgnoreCase(direccion)
                 ? Sort.Direction.DESC
@@ -91,7 +83,7 @@ public class ProveedorController {
         return servicio.actualizar(id, datos);
     }
 
-    /** Baja lógica: sus compras siguen nombrándolo. */
+    /** Baja lógica. */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("@permisos.puede('proveedores','anular')")

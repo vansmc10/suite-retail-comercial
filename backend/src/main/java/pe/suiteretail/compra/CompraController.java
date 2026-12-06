@@ -18,18 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 
-/**
- * API de Compras.
- *
- * <p>No hay PUT ni DELETE, y no es un descuido. Una compra registrada movió
- * stock y ocupa un correlativo: editarla cambiaría el almacén por la puerta
- * de atrás, y borrarla dejaría un hueco en la numeración. Lo que hay es
- * anular, que devuelve el stock y deja el documento marcado.
- */
+/** API de Compras. */
 @RestController
 @RequestMapping("/api/compras")
 public class CompraController {
-
     private static final int MAXIMO_POR_PAGINA = 200;
 
     private final CompraService servicio;
@@ -45,13 +37,7 @@ public class CompraController {
         return servicio.registrar(datos);
     }
 
-    /**
-     * Anula una compra y devuelve su mercadería.
-     *
-     * <p>Es POST sobre un subrecurso y no DELETE porque no se borra nada: se
-     * registra un hecho nuevo —  que esta compra quedó sin efecto— y se
-     * escriben los movimientos de kardex que lo revierten.
-     */
+    /** Anula una compra y devuelve su mercadería. */
     @PostMapping("/{id}/anular")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("@permisos.puede('compras','anular')")
@@ -70,9 +56,6 @@ public class CompraController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             @RequestParam(defaultValue = "0") int pagina,
             @RequestParam(defaultValue = "25") int tamano) {
-
-        // Siempre por fecha descendente: en un registro de documentos, lo
-        // último es lo que se mira.
         return servicio.buscar(proveedorId, estado, desde, hasta,
                 PageRequest.of(Math.max(pagina, 0),
                                Math.clamp(tamano, 1, MAXIMO_POR_PAGINA),

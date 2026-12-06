@@ -7,21 +7,10 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
-/**
- * Módulo funcional del sistema (Productos, Ventas, Caja...).
- *
- * <p>Es catálogo global, no de una empresa: la tabla no tiene {@code
- * empresa_id} y por tanto no lleva políticas RLS. Qué módulos ve cada empresa
- * se decide en otras tres tablas —  {@code rubro_modulo}, {@code plan_modulo} y
- * {@code empresa_modulo}— y qué puede hacer cada rol dentro de uno, en
- * {@code rol_permisos}.
- *
- * <p>Sin setters: estas filas las crean las migraciones, no la aplicación.
- */
+/** Módulo funcional del sistema (Productos, Ventas, Caja...). */
 @Entity
 @Table(name = "modulos")
 public class Modulo {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

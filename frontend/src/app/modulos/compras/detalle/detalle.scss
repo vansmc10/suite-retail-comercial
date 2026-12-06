@@ -147,8 +147,6 @@
   font-weight: 500;
   text-decoration: none;
 
-  // Anular no es la acción principal de la pantalla: no lleva el verde de
-  // la marca, que está reservado para lo que uno viene a hacer.
   &--anular {
     background: var(--superficie);
     border-color: #eccbc7;

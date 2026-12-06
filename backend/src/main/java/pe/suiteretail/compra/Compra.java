@@ -12,25 +12,11 @@ import pe.suiteretail.common.EntidadAuditable;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
-/**
- * Cabecera de una compra de mercadería.
- *
- * <p>No tiene asociaciones JPA con sus líneas ni con el proveedor, igual que
- * el resto de entidades del sistema: las claves foráneas son compuestas
- * {@code (empresa_id, id)} y se navegan por repositorio. Mapearlas como
- * asociaciones obligaría a claves embebidas por todas partes a cambio de
- * nada.
- *
- * <p><b>No hay estado borrador.</b> El esquema solo admite {@code registrada}
- * y {@code anulada}, y es deliberado: una compra existe cuando la mercadería
- * entró. Guardar una compra «a medias» que no mueve stock sería un documento
- * que miente sobre el almacén.
- */
+/** Cabecera de una compra de mercadería. */
 @Entity
 @Table(name = "compras")
 @DynamicUpdate
 public class Compra extends EntidadAuditable {
-
     public static final String REGISTRADA = "registrada";
     public static final String ANULADA = "anulada";
 
@@ -44,7 +30,7 @@ public class Compra extends EntidadAuditable {
     @Column(name = "almacen_id", nullable = false, updatable = false)
     private Long almacenId;
 
-    /** Quién la registró. No cambia aunque después la anule otra persona. */
+    /** Quién la registró. */
     @Column(name = "user_id", nullable = false, updatable = false)
     private Long usuarioId;
 
@@ -61,13 +47,7 @@ public class Compra extends EntidadAuditable {
     @Column(name = "tipo_documento", nullable = false, length = 20, updatable = false)
     private String tipoDocumento = "factura";
 
-    /**
-     * El número impreso en el documento del proveedor.
-     *
-     * <p>Es distinto de {@code serie}/{@code numero}: aquel es el correlativo
-     * de esta empresa, este es el de quien vendió. Cuando alguien busca «la
-     * factura F001-2345», busca este.
-     */
+    /** El número impreso en el documento del proveedor. */
     @Column(name = "documento_proveedor", length = 30, updatable = false)
     private String documentoProveedor;
 
@@ -119,13 +99,7 @@ public class Compra extends EntidadAuditable {
         this.total = total;
     }
 
-    /**
-     * Marca la compra como anulada.
-     *
-     * <p>El documento no se borra ni se edita: queda con su número y sus
-     * líneas, marcado. Un correlativo con huecos es un correlativo que no
-     * sirve para cuadrar nada.
-     */
+    /** Marca la compra como anulada. */
     public void anular() {
         this.estado = ANULADA;
     }
@@ -134,7 +108,7 @@ public class Compra extends EntidadAuditable {
         return ANULADA.equals(estado);
     }
 
-    /** El documento tal como se nombra: {@code C001-15}. */
+    /** El documento tal como se nombra. */
     public String referencia() {
         return serie + "-" + numero;
     }

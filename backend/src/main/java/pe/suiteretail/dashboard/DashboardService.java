@@ -7,19 +7,10 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
 
-/**
- * Arma el resumen de la pantalla de inicio.
- *
- * <p>Hoy todo sale del inventario, porque es lo único que existe. Cuando
- * entren Ventas y Caja, esta pantalla ganará lo que de verdad se mira cada
- * mañana —  cuánto se vendió ayer, qué hay en caja— y el inventario pasará a
- * un segundo plano. Mientras tanto no se inventan cifras de relleno: una
- * pantalla con números falsos es peor que una pantalla con pocos números.
- */
+/** Arma el resumen de la pantalla de inicio. */
 @Service
 public class DashboardService {
-
-    /** Cuántos productos por reponer se listan. Más de ocho ya no se leen. */
+    /** Cuántos productos por reponer se listan. */
     private static final int MAXIMO_REPOSICION = 8;
 
     private final DashboardRepository consultas;
@@ -51,11 +42,7 @@ public class DashboardService {
                 reposicion);
     }
 
-    /**
-     * Margen entre lo que costó el inventario y lo que se obtendría al
-     * venderlo. Devuelve null sin inventario: un porcentaje sobre cero no
-     * significa nada, y mostrar "0 %" haría creer que no se gana nada.
-     */
+    /** Margen entre lo que costó el inventario y lo que se obtendría al venderlo. */
     private static BigDecimal margen(BigDecimal compra, BigDecimal venta) {
         if (compra == null || compra.signum() <= 0) {
             return null;
@@ -65,7 +52,7 @@ public class DashboardService {
                 .divide(compra, 1, RoundingMode.HALF_UP);
     }
 
-    /** Dos decimales: son soles, no una medida científica. */
+    /** Dos decimales. */
     private static BigDecimal redondear(BigDecimal valor) {
         return valor == null
                 ? BigDecimal.ZERO

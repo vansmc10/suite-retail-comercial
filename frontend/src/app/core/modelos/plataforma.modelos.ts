@@ -1,8 +1,4 @@
-/**
- * Tipos de la parte comercial de la consola SaaS: planes, suscripciones,
- * pagos y tablero. Reflejan PlanDtos, SuscripcionDtos, PagoDtos y
- * PlataformaDtos del API.
- */
+/** Tipos de la parte comercial de la consola SaaS. */
 
 export type Ciclo = 'mensual' | 'trimestral' | 'semestral' | 'anual';
 export type Unidad = 'dias' | 'meses' | 'anios';
@@ -30,8 +26,6 @@ export function nombreDeMetodo(valor: string): string {
 export function nombreDeCiclo(valor: string): string {
   return CICLOS.find((c) => c.valor === valor)?.nombre.toLowerCase() ?? valor;
 }
-
-// ------------------------------------------------------------------ Planes
 
 export interface PlanResumen {
   id: number;
@@ -80,8 +74,6 @@ export interface ModuloCatalogo {
   nucleo: boolean;
 }
 
-// ----------------------------------------------------------- Suscripciones
-
 export interface GenerarSuscripcion {
   planId: number;
   duracion: number;
@@ -94,7 +86,7 @@ export interface GenerarSuscripcion {
 
 export interface Suscripcion {
   id: number;
-  /** SUS-000042 */
+  /** SUS-000042. */
   numero: string;
   planNombre: string;
   /** Precio mensual del plan al contratar. */
@@ -102,7 +94,7 @@ export interface Suscripcion {
   duracion: number;
   unidad: Unidad;
   subtotal: number;
-  /** El valor escrito: soles o porcentaje según tipoDescuento. */
+  /** El valor escrito. */
   descuento: number;
   tipoDescuento: TipoDescuento;
   /** Lo descontado en soles. */
@@ -128,15 +120,13 @@ export interface Ticket {
   };
 }
 
-// ------------------------------------------------------------------- Pagos
-
 export interface Pago {
   id: number;
   empresaId: number;
   empresa: string;
   planNombre: string | null;
   monto: number;
-  /** AAAA-MM */
+  /** AAAA-MM. */
   periodo: string;
   metodoPago: string;
   fecha: string;
@@ -161,8 +151,6 @@ export interface RegistrarPago {
   nota: string | null;
 }
 
-// ------------------------------------------------------------------ Tablero
-
 export interface Cantidad {
   etiqueta: string;
   cantidad: number;
@@ -186,12 +174,7 @@ export interface Tablero {
   topVentas: { id: number; nombre: string; ventas: number; total: number }[];
 }
 
-// ------------------------------------------------------------------ Cálculo
-
-/**
- * El mismo cálculo que hace el backend, para el resumen en vivo del
- * formulario. Lo que vale es lo que devuelve el servidor; esto solo anticipa.
- */
+/** El mismo cálculo que hace el backend, para el resumen en vivo del formulario. */
 export function calcularSuscripcion(precioMensual: number, duracion: number, unidad: Unidad,
                                     descuento: number, tipo: TipoDescuento,
                                     venceAhora: string | null, hoy: string) {
@@ -223,7 +206,6 @@ function sumar(iso: string, cantidad: number, unidad: Unidad): string {
   const total = (m - 1) + meses;
   const anio = a + Math.floor(total / 12);
   const mes = total % 12;
-  // Como plusMonths: si el día no existe en el mes destino, el último del mes.
   const ultimo = new Date(Date.UTC(anio, mes + 1, 0)).getUTCDate();
   const f = new Date(Date.UTC(anio, mes, Math.min(d, ultimo)));
   return f.toISOString().slice(0, 10);

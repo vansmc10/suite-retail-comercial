@@ -8,13 +8,7 @@ import { DashboardService } from '../../core/api/dashboard.service';
 import { AuthService } from '../../core/auth/auth.service';
 import { ResumenInicio } from '../../core/modelos/dashboard.modelos';
 
-/**
- * Pantalla de inicio.
- *
- * Hoy resume el inventario, porque es lo único que existe. Cuando entren
- * Ventas y Caja, lo primero pasará a ser cuánto se vendió ayer y qué hay en
- * caja, y el inventario bajará un escalón.
- */
+/** Pantalla de inicio. */
 @Component({
   selector: 'app-dashboard',
   imports: [RouterLink, DecimalPipe],
@@ -22,7 +16,6 @@ import { ResumenInicio } from '../../core/modelos/dashboard.modelos';
   styleUrl: './dashboard.scss',
 })
 export class Dashboard {
-
   private readonly api = inject(DashboardService);
   private readonly auth = inject(AuthService);
 
@@ -38,11 +31,7 @@ export class Dashboard {
   protected readonly nombre = computed(() =>
     (this.auth.perfil()?.nombre ?? '').split(' ')[0]);
 
-  /**
-   * Saludo según la hora. Un minimarket abre temprano y cierra tarde: quien
-   * entra a las seis de la mañana y quien cuadra la caja a las once de la
-   * noche no son la misma persona.
-   */
+  /** Saludo según la hora. */
   protected readonly saludo = computed(() => {
     const hora = new Date().getHours();
     if (hora < 12) return 'Buenos días';

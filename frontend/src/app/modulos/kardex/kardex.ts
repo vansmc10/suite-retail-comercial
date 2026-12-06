@@ -12,17 +12,7 @@ import {
 } from '../../core/modelos/kardex.modelos';
 import { ProductoResumen } from '../../core/modelos/producto.modelos';
 
-/**
- * Kardex: el libro mayor de existencias.
- *
- * <p>Una sola pantalla de consulta. No hay acciones porque no hay nada que
- * hacer aquí: un asiento del kardex no se edita ni se borra, se corrige con
- * otro movimiento en sentido contrario desde el módulo que corresponda.
- *
- * <p>El filtro de almacén existe en la API pero no en esta pantalla: hoy
- * cada empresa trabaja con un almacén principal, y un desplegable de un solo
- * elemento es ruido. Vuelve el día que exista el módulo de Almacenes.
- */
+/** Kardex. */
 @Component({
   selector: 'app-kardex',
   imports: [FormsModule, DatePipe, DecimalPipe],
@@ -30,7 +20,6 @@ import { ProductoResumen } from '../../core/modelos/producto.modelos';
   styleUrl: './kardex.scss',
 })
 export class Kardex {
-
   private readonly api = inject(KardexService);
   private readonly productos = inject(ProductoService);
 
@@ -45,7 +34,6 @@ export class Kardex {
   protected readonly pagina = signal(0);
   protected readonly totalPaginas = signal(0);
 
-  // --- filtros ---
   protected origen = '';
   protected desde = '';
   protected hasta = '';
@@ -60,15 +48,11 @@ export class Kardex {
   protected readonly rangoHasta = computed(() =>
     Math.min((this.pagina() + 1) * this.TAMANO, this.total()));
 
-  // origen, desde y hasta son propiedades enlazadas con ngModel, no señales:
-  // un computed() que las lea se evalúa una sola vez y no vuelve a cambiar.
-  // Por eso estas dos comprobaciones son métodos, que se recalculan en cada
-  // detección de cambios.
   protected hayFiltros(): boolean {
     return !!this.origen || !!this.desde || !!this.hasta || this.producto() !== null;
   }
 
-  /** El rango está al revés: se avisa en vez de devolver una lista vacía. */
+  /** El rango está al revés. */
   protected rangoInvertido(): boolean {
     return !!this.desde && !!this.hasta && this.desde > this.hasta;
   }
@@ -76,17 +60,10 @@ export class Kardex {
   constructor() {
     this.api.origenes().subscribe({
       next: (lista) => this.origenes.set(lista),
-      // Si falla, el desplegable queda vacío y el resto de la pantalla
-      // sigue sirviendo: filtrar por origen es una comodidad, no el motivo
-      // de estar aquí.
       error: () => this.origenes.set([]),
     });
     this.cargar();
   }
-
-  // ------------------------------------------------------------------
-  // Buscador de producto
-  // ------------------------------------------------------------------
 
   alEscribir(): void {
     clearTimeout(this.temporizador);
@@ -115,10 +92,6 @@ export class Kardex {
     this.producto.set(null);
     this.cargar(0);
   }
-
-  // ------------------------------------------------------------------
-  // Listado
-  // ------------------------------------------------------------------
 
   alCambiarFiltro(): void {
     this.cargar(0);

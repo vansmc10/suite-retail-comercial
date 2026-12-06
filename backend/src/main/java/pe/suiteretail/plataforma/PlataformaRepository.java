@@ -10,22 +10,9 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 
-/**
- * Consultas del tablero de la plataforma.
- *
- * <p>Como {@code DashboardRepository}, extiende {@code Repository} a secas:
- * no es el repositorio de una entidad, sino un sitio para consultas de
- * lectura. Corren con el contexto de superadministrador, así que la RLS deja
- * ver todas las empresas: es justo lo que este tablero necesita.
- */
+/** Consultas del tablero de la plataforma. */
 public interface PlataformaRepository extends Repository<Empresa, Long> {
-
-    /**
-     * Las cifras de las tarjetas, en un solo viaje a la base.
-     *
-     * <p>El MRR suma el precio mensual equivalente del plan de cada empresa
-     * activa: un plan anual de S/ 1,200 cuenta S/ 100 al mes.
-     */
+    /** Las cifras de las tarjetas, en un solo viaje a la base. */
     @Query(value = """
             SELECT
               (SELECT count(*) FROM empresas WHERE deleted_at IS NULL)              AS empresas,
@@ -95,10 +82,7 @@ public interface PlataformaRepository extends Repository<Empresa, Long> {
             """, nativeQuery = true)
     List<FilaReciente> recientes();
 
-    /**
-     * Empresas activas cuya suscripción ya venció o vence pronto: son las
-     * llamadas que hay que hacer esta semana.
-     */
+    /** Empresas activas cuya suscripción ya venció o vence pronto. */
     @Query(value = """
             SELECT e.id                                       AS id,
                    coalesce(e.nombre_comercial, e.razon_social) AS nombre,
@@ -115,7 +99,7 @@ public interface PlataformaRepository extends Repository<Empresa, Long> {
             """, nativeQuery = true)
     List<FilaPorVencer> porVencer(@Param("hoy") LocalDate hoy, @Param("limite") LocalDate limite);
 
-    /** Los clientes que más venden en el mes: los que más usan el sistema. */
+    /** Los clientes que más venden en el mes. */
     @Query(value = """
             SELECT e.id                                       AS id,
                    coalesce(e.nombre_comercial, e.razon_social) AS nombre,

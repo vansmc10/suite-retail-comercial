@@ -39,8 +39,6 @@
   color: var(--texto-suave);
 }
 
-// Dos campos por fila cuando caben. El documento va junto a su tipo porque
-// se leen como una sola cosa: "RUC 20512345678".
 .campos {
   display: flex;
   flex-wrap: wrap;

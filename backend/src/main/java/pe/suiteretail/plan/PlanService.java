@@ -10,16 +10,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/**
- * Reglas del catálogo de planes.
- *
- * <p>Un plan no se borra: puede haber empresas que lo tienen y suscripciones
- * que lo citan. Se desactiva, y entonces deja de ofrecerse a clientes nuevos
- * sin afectar a los que ya lo tienen.
- */
+/** Reglas del catálogo de planes. */
 @Service
 public class PlanService {
-
     private final PlanRepository planes;
 
     public PlanService(PlanRepository planes) {
@@ -60,7 +53,7 @@ public class PlanService {
         return PlanDtos.Detalle.de(plan, planes.modulosDe(plan.getId()));
     }
 
-    /** El slug que venga en la petición se ignora: no cambia después de crear. */
+    /** El slug que venga en la petición se ignora. */
     @Transactional
     public PlanDtos.Detalle actualizar(Long id, PlanDtos.Guardar datos) {
         Plan plan = buscar(id);
@@ -76,8 +69,6 @@ public class PlanService {
         return PlanDtos.Detalle.de(plan, planes.modulosDe(id));
     }
 
-    // ------------------------------------------------------------------
-
     private Plan buscar(Long id) {
         return planes.findById(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Plan", id));
@@ -90,12 +81,7 @@ public class PlanService {
                         datos.maxUsuarios(), datos.orden(), datos.activo());
     }
 
-    /**
-     * Reemplaza los módulos del plan.
-     *
-     * <p>Cada slug tiene que existir: un error de tecleo no puede dejar al
-     * plan sin un módulo sin que nadie se entere.
-     */
+    /** Reemplaza los módulos del plan. */
     private void grabarModulos(Long planId, List<String> pedidos) {
         Set<String> conocidos = planes.catalogoDeModulos().stream()
                 .map(PlanRepository.FilaModulo::getSlug)

@@ -18,7 +18,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 /** La pantalla de inicio a través de su API. */
 @AutoConfigureMockMvc
 class DashboardApiTest extends PruebaIntegracion {
-
     @Autowired private MockMvc mvc;
 
     private String token;
@@ -44,9 +43,6 @@ class DashboardApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("La lista de reposición ordena por urgencia relativa, no por stock")
     void reposicionOrdenadaPorUrgencia() throws Exception {
-        // El azúcar (6 de 25, un 24 % del mínimo) aprieta más que las
-        // galletas (40 de 40, justo en el mínimo), aunque su número sea
-        // menor. Ordenar por stock absoluto daría el orden contrario.
         mvc.perform(get("/api/dashboard").header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.reposicion[0].codigo").value("P002"))
@@ -58,9 +54,6 @@ class DashboardApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("El cajero también ve su inicio")
     void elCajeroTambienEntra() throws Exception {
-        // Dashboard es el único módulo que todos los roles leen: si el
-        // cajero no pudiera entrar, se encontraría una pantalla en blanco
-        // nada más iniciar sesión.
         String cajero = Sesiones.tokenDe(mvc, Sesiones.CAJERO, Sesiones.CLAVE_DEMO);
 
         mvc.perform(get("/api/dashboard").header("Authorization", cajero))

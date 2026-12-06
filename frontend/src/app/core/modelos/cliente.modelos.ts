@@ -6,7 +6,7 @@ export interface ClienteResumen {
   nombre: string;
   telefono: string | null;
   email: string | null;
-  /** Cuánto se le fía. Cero significa que solo compra al contado. */
+  /** Cuánto se le fía. */
   creditoLimite: number;
   activo: boolean;
 }
@@ -36,13 +36,7 @@ export interface OpcionCliente {
   creditoLimite: number;
 }
 
-/**
- * Documentos admitidos, con los dígitos que exige cada uno.
- *
- * `digitos` en null significa que no se valida la longitud: un carné de
- * extranjería o un pasaporte no tienen un formato único, y exigirles uno
- * sería inventarse una regla y rechazar documentos legítimos.
- */
+/** Documentos admitidos, con los dígitos que exige cada uno. */
 export const TIPOS_DOCUMENTO_CLIENTE = [
   { valor: 'DNI',       nombre: 'DNI',                  digitos: 8 },
   { valor: 'RUC',       nombre: 'RUC',                  digitos: 11 },

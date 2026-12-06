@@ -13,13 +13,11 @@ import java.time.LocalDate;
 
 /** Lo que entra y sale de la pantalla de pagos. */
 public final class PagoDtos {
-
     private PagoDtos() { }
 
     public record Fila(Long id, Long empresaId, String empresa, String planNombre,
                        BigDecimal monto, String periodo, String metodoPago, LocalDate fecha,
                        String nota, Long suscripcionId, boolean anulado, String motivoAnulacion) {
-
         static Fila de(PagoRepository.FilaPago f) {
             return new Fila(f.getId(), f.getEmpresaId(), f.getEmpresa(), f.getPlanNombre(),
                             f.getMonto(), f.getPeriodo(), f.getMetodoPago(),

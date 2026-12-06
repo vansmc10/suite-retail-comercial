@@ -18,8 +18,6 @@
   }
 </header>
 
-<!-- El aviso de reposición es la única cosa que puede levantar la voz en
-     esta pantalla: es lo que hace falta decidir hoy. -->
 @if (porReponer() > 0 && !soloBajoMinimo) {
   <button type="button" class="alerta" (click)="alternarReponer()">
     <app-icono nombre="package" />
@@ -105,8 +103,6 @@
             }
           </td>
 
-          <!-- El stock se lee contra su mínimo, no suelto: "6 / 25" dice de
-               un vistazo cuánto falta, que es lo que se va a comprar. -->
           <td class="derecha col-stock">
             <span class="cifra" [class.stock--bajo]="producto.bajoMinimo">{{ producto.stock | number:'1.0-2' }}</span>
             <span class="minimo cifra">de {{ producto.stockMinimo | number:'1.0-2' }}</span>

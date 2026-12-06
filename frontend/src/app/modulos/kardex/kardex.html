@@ -10,8 +10,6 @@
 </header>
 
 <section class="filtros">
-  <!-- Producto: buscador y no desplegable, porque un catálogo puede tener
-       miles y un <select> de mil opciones no se usa, se sufre. -->
   <div class="buscador">
     @if (producto(); as p) {
       <div class="elegido">
@@ -108,8 +106,6 @@
             </td>
             <td class="detalle">{{ m.referencia ?? '—' }}</td>
             <td class="derecha">
-              <!-- El signo va en el texto y no solo en el color: quien no
-                   distinga el verde del ámbar tiene que poder leer la fila. -->
               <span class="movimiento cifra"
                     [class.movimiento--salida]="m.tipo === 'salida'">
                 {{ m.tipo === 'salida' ? '−' : '+' }}{{ m.cantidad | number:'1.0-3' }}

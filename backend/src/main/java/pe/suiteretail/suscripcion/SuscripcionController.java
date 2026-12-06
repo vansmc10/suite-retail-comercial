@@ -13,12 +13,11 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/** Consola del superadministrador: cobrar suscripciones y reimprimir tickets. */
+/** Consola del superadministrador. */
 @RestController
 @RequestMapping("/api/admin")
 @PreAuthorize("hasRole('SUPERADMIN')")
 public class SuscripcionController {
-
     private final SuscripcionService servicio;
 
     public SuscripcionController(SuscripcionService servicio) {
@@ -30,7 +29,7 @@ public class SuscripcionController {
         return servicio.historial(empresaId);
     }
 
-    /** Cobra una suscripción: devuelve el ticket listo para imprimir. */
+    /** Cobra una suscripción. */
     @PostMapping("/empresas/{empresaId}/suscripciones")
     @ResponseStatus(HttpStatus.CREATED)
     public SuscripcionDtos.Ticket generar(@PathVariable Long empresaId,

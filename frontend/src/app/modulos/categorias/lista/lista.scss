@@ -74,9 +74,6 @@
   }
 }
 
-// Rejilla y no tabla: una categoría tiene cuatro datos y uno de ellos es un
-// color. Una tabla de cuatro columnas con una llena de puntitos desaprovecha
-// el ancho y se lee peor que fichas que se abarcan de un vistazo.
 .rejilla {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -163,8 +160,6 @@
   color: var(--texto-suave);
   font-size: 12px;
 
-  // Aparece al pasar por encima para no llenar la rejilla de botones, pero
-  // sigue siendo alcanzable con el teclado.
   opacity: 0;
   transition: opacity 0.12s ease;
 

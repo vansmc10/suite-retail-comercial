@@ -1,4 +1,4 @@
-/** Tipos del contrato con el backend. Reflejan RespuestaLogin del API. */
+/** Tipos del contrato con el backend. */
 
 export interface EmpresaResumen {
   id: number;

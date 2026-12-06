@@ -1,16 +1,10 @@
-/**
- * Una línea del kardex: el libro mayor de existencias.
- *
- * `tipo` solo puede ser entrada o salida —  el kardex sabe de stock que sube
- * o que baja— y `origen` dice qué lo provocó. Esa pareja es lo que permite
- * responder «¿por qué cambió este stock?» sin ambigüedad.
- */
+/** Una línea del kardex. */
 export interface MovimientoKardex {
   id: number;
   fecha: string;
   tipo: 'entrada' | 'salida';
   origen: string;
-  /** Cómo se nombra el origen en pantalla. Lo resuelve el servidor. */
+  /** Cómo se nombra el origen en pantalla. */
   origenNombre: string;
   referencia: string | null;
   cantidad: number;
@@ -29,13 +23,13 @@ export interface OpcionOrigen {
   etiqueta: string;
 }
 
-/** Filtros del kardex. Todos opcionales e independientes. */
+/** Filtros del kardex. */
 export interface FiltroKardex {
   origen?: string | null;
   productoId?: number | null;
   /** Primer día incluido, en formato aaaa-mm-dd. */
   desde?: string | null;
-  /** Último día incluido. El servidor lo trata como día completo. */
+  /** Último día incluido. */
   hasta?: string | null;
   pagina?: number;
   tamano?: number;

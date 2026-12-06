@@ -1,16 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-/**
- * Pruebas de extremo a extremo (navegador real contra el sistema levantado).
- *
- * Requisitos antes de `npm run e2e`:
- *  - Backend en http://localhost:9080 (`mvn spring-boot:run` en backend/).
- *  - Frontend en http://localhost:4200 (`npm start`). Si no está levantado,
- *    Playwright lo arranca solo con `webServer`.
- *
- * Las credenciales del superadministrador salen de E2E_EMAIL y E2E_CLAVE;
- * por defecto, las de la semilla de desarrollo (V2__datos_iniciales.sql).
- */
+/** Pruebas de extremo a extremo (navegador real contra el sistema levantado). */
 export default defineConfig({
   testDir: './tests',
   fullyParallel: false,

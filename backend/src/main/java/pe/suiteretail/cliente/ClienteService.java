@@ -12,23 +12,10 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Reglas del módulo de Clientes.
- *
- * <p>No comprueba en ninguna parte que el cliente sea de la empresa del
- * usuario: con RLS activa, un id ajeno no aparece y el resultado es un 404.
- */
+/** Reglas del módulo de Clientes. */
 @Service
 public class ClienteService {
-
-    /**
-     * Longitud exacta de cada documento peruano que la tiene.
-     *
-     * <p>Se comprueba aquí y no con una anotación porque depende de dos
-     * campos a la vez: ocho dígitos son un DNI correcto y un RUC equivocado.
-     * Los que no están en el mapa —  carné de extranjería, pasaporte— no
-     * tienen un formato único y no se validan.
-     */
+    /** Longitud exacta de cada documento peruano que la tiene. */
     private static final Map<String, Integer> DIGITOS = Map.of(
             "DNI", 8,
             "RUC", 11);
@@ -79,26 +66,17 @@ public class ClienteService {
         return ClienteDtos.Detalle.de(cliente);
     }
 
-    /**
-     * Da de baja un cliente.
-     *
-     * <p>No se comprueba si tiene ventas: sus ventas lo siguen nombrando y
-     * nada queda huérfano. Darlo de baja solo significa que deja de
-     * ofrecerse al registrar ventas nuevas.
-     */
+    /** Da de baja un cliente. */
     @Transactional
     public void eliminar(Long id) {
         buscarVivo(id).eliminar();
     }
-
-    // ------------------------------------------------------------------
 
     private Cliente buscarVivo(Long id) {
         return clientes.findByIdAndEliminadoEnIsNull(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cliente", id));
     }
 
-    /** @return el documento limpio, o {@code null} si no se indicó */
     private String comprobarDocumento(ClienteDtos.Guardar datos, Long idExcluido) {
         String documento = datos.numeroDocumento() == null
                 ? null

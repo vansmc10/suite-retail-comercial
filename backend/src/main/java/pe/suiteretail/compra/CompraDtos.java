@@ -15,10 +15,7 @@ import java.util.List;
 
 /** Lo que entra y sale del módulo de Compras. */
 public final class CompraDtos {
-
     private CompraDtos() { }
-
-    // ---------------------------------------------------------------- entrada
 
     /** Una línea de la compra que se está registrando. */
     public record LineaGuardar(
@@ -37,12 +34,7 @@ public final class CompraDtos {
                     message = "El costo admite como mucho cuatro decimales.")
             BigDecimal costoUnitario,
 
-            /**
-             * Si llega en {@code true}, el precio de compra del producto se
-             * actualiza con este costo. Es una casilla por línea y no un
-             * automatismo: un costo mal tecleado corrompería el margen del
-             * producto sin que nadie se enterase.
-             */
+            /** Si llega en {@code true}, el precio de compra del producto se actualiza con este costo. */
             Boolean actualizarPrecio) {
     }
 
@@ -63,21 +55,13 @@ public final class CompraDtos {
             @Size(max = 255, message = "La observación no puede pasar de 255 caracteres.")
             String observacion,
 
-            /**
-             * Total impreso en el documento del proveedor.
-             *
-             * <p>Opcional. Si llega y difiere del calculado por un redondeo,
-             * manda este y el IGV se ajusta para que las tres cifras cuadren.
-             * Una diferencia grande no es un redondeo y se rechaza.
-             */
+            /** Total impreso en el documento del proveedor. */
             @DecimalMin(value = "0.00", message = "El total no puede ser negativo.")
             BigDecimal totalDocumento,
 
             @NotEmpty(message = "La compra necesita al menos una línea.")
             List<@Valid LineaGuardar> lineas) {
     }
-
-    // ---------------------------------------------------------------- salida
 
     /** Una fila del listado. */
     public record Resumen(
@@ -104,7 +88,6 @@ public final class CompraDtos {
             BigDecimal cantidad,
             BigDecimal costoUnitario,
             BigDecimal subtotal) {
-
         static Linea de(CompraDetalle d) {
             return new Linea(d.getId(), d.getProductoId(), d.getCodigo(),
                              d.getDescripcion(), d.getCantidad(),
@@ -130,12 +113,7 @@ public final class CompraDtos {
             List<Linea> lineas) {
     }
 
-    /**
-     * Lo que se devuelve al registrar.
-     *
-     * <p>Lleva cuántos productos cambiaron de precio de compra, porque es la
-     * consecuencia menos evidente de la operación y conviene decirla.
-     */
+    /** Lo que se devuelve al registrar. */
     public record Resultado(
             Long id,
             String referencia,

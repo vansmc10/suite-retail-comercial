@@ -17,15 +17,7 @@ export const authGuard: CanActivateFn = (_ruta, estado) => {
   });
 };
 
-/**
- * Separa las dos zonas de la aplicación.
- *
- * <p>La consola SaaS (/admin) es solo del superadministrador, y los módulos
- * de negocio son solo de los usuarios de una empresa: el superadministrador
- * no pertenece a ninguna. Si alguien entra en la zona que no le toca, se le
- * lleva a la suya en vez de mostrarle una pantalla que el backend le
- * negaría de todos modos.
- */
+/** Separa las dos zonas de la aplicación. */
 export const zonaGuard: CanActivateChildFn = (_ruta, estado) => {
   const auth = inject(AuthService);
   const router = inject(Router);

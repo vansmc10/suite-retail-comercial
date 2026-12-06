@@ -19,10 +19,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Clientes: a quién se le vende. */
+/** Clientes. */
 @AutoConfigureMockMvc
 class ClienteApiTest extends PruebaIntegracion {
-
     @Autowired private MockMvc mvc;
 
     private String token;
@@ -63,7 +62,6 @@ class ClienteApiTest extends PruebaIntegracion {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].nombre").value("María Quispe Huamán"))
                 .andExpect(jsonPath("$.content[0].numeroDocumento").value(documento))
-                // Sin crédito por defecto: el crédito se concede, no se presupone.
                 .andExpect(jsonPath("$.content[0].creditoLimite").value(0))
                 .andExpect(jsonPath("$.content[0].activo").value(true));
     }
@@ -87,8 +85,6 @@ class ClienteApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("Un pasaporte no se valida por longitud")
     void elPasaporteNoSeValida() throws Exception {
-        // No tiene un formato único, así que exigirle una longitud sería
-        // inventarse una regla y rechazar documentos legítimos.
         mvc.perform(post("/api/clientes").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo("PASAPORTE", "XA1234567B", "Turista")))
@@ -99,7 +95,6 @@ class ClienteApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("Un cliente puede no tener documento")
     void elDocumentoEsOpcional() throws Exception {
-        // En el mostrador se vende sin pedir documento constantemente.
         mvc.perform(post("/api/clientes").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -141,7 +136,6 @@ class ClienteApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("La búsqueda encuentra por teléfono")
     void seBuscaPorTelefono() throws Exception {
-        // En el mostrador se busca al cliente por el número que uno recuerda.
         String telefono = "9" + String.format("%08d", System.nanoTime() % 100_000_000L);
 
         mvc.perform(post("/api/clientes").header("Authorization", token)
@@ -212,8 +206,6 @@ class ClienteApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("El cajero sí puede registrar un cliente")
     void elCajeroRegistraClientes() throws Exception {
-        // A diferencia de proveedores, esto es trabajo de mostrador: quien
-        // cobra es quien tiene al cliente delante pidiendo su boleta.
         String cajero = Sesiones.tokenDe(mvc, Sesiones.CAJERO, Sesiones.CLAVE_DEMO);
 
         mvc.perform(post("/api/clientes").header("Authorization", cajero)
@@ -228,8 +220,6 @@ class ClienteApiTest extends PruebaIntegracion {
         int id = crear("DNI", dni(), "No lo borra el cajero");
         String cajero = Sesiones.tokenDe(mvc, Sesiones.CAJERO, Sesiones.CLAVE_DEMO);
 
-        // Puede crearlos y corregirlos, pero no hacerlos desaparecer: dar de
-        // baja a un cliente es borrarlo de las listas de quien vende.
         mvc.perform(delete("/api/clientes/" + id).header("Authorization", cajero))
                 .andExpect(status().isForbidden());
     }

@@ -13,21 +13,8 @@ import pe.suiteretail.producto.ProductoRepository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/**
- * El aislamiento entre empresas, comprobado contra PostgreSQL.
- *
- * <p>Esta es la prueba que más importa de todo el proyecto. Si falla, da
- * igual lo bien que funcione el resto: una empresa estaría viendo los datos
- * de otra.
- *
- * <p>Se comprueba el comportamiento, no la existencia de las políticas.
- * Preguntarle a PostgreSQL si hay políticas creadas no prueba nada —  las
- * teníamos creadas y activas mientras no filtraban absolutamente nada, porque
- * la aplicación se conectaba como superusuario. Aquí se intenta ver y escribir
- * datos ajenos, y se verifica que no se puede.
- */
+/** El aislamiento entre empresas, comprobado contra PostgreSQL. */
 class AislamientoTenantTest extends PruebaIntegracion {
-
     private static final String RUC_RIVAL = "20987654321";
 
     @Autowired private JdbcTemplate jdbc;
@@ -44,7 +31,6 @@ class AislamientoTenantTest extends PruebaIntegracion {
         empresaPropia = jdbc.queryForObject(
                 "SELECT id FROM empresas WHERE ruc = '20512345678'", Long.class);
 
-        // La segunda empresa se crea una sola vez y se reutiliza.
         jdbc.update("""
                 INSERT INTO empresas (razon_social, nombre_comercial, ruc, rubro_id, plan_id, igv)
                 SELECT 'Ferreteria Rival S.A.C.', 'Rival', ?, r.id, p.id, 18.00
@@ -74,8 +60,6 @@ class AislamientoTenantTest extends PruebaIntegracion {
     @Test
     @DisplayName("Sin contexto de empresa no se ve ninguna fila")
     void sinContextoNoSeVeNada() {
-        // Falla cerrado: ante la duda, cero filas. Lo contrario —  devolver
-        // todo cuando falta el contexto— sería la peor fuga posible.
         assertThat(contarProductos()).isZero();
         assertThat(contarEmpresas()).isZero();
     }
@@ -105,8 +89,6 @@ class AislamientoTenantTest extends PruebaIntegracion {
 
         TenantContext.fijarEmpresa(empresaPropia);
 
-        // Pasa por el repositorio JPA, no por SQL suelto: es el camino que
-        // usa el servicio, y el que acaba devolviendo un 404.
         assertThat(productos.findByIdAndEliminadoEnIsNull(idAjeno)).isEmpty();
     }
 
@@ -119,10 +101,6 @@ class AislamientoTenantTest extends PruebaIntegracion {
                 "INSERT INTO productos (empresa_id, codigo, nombre) VALUES (?, 'ROBO', 'Infiltrado')",
                 empresaRival))
                 .isInstanceOf(DataAccessException.class)
-                // El mensaje de la excepción de Spring solo lleva el SQL; el
-                // motivo lo pone PostgreSQL en la causa raíz. Comprobarlo ahí
-                // distingue "lo rechazó la política" de "falló por otra cosa",
-                // que es justo lo que esta prueba tiene que afirmar.
                 .rootCause()
                 .hasMessageContaining("row-level security");
     }
@@ -142,9 +120,6 @@ class AislamientoTenantTest extends PruebaIntegracion {
     @Test
     @DisplayName("La vista de stock también filtra por empresa")
     void laVistaDeStockNoSeSaltaLasPoliticas() {
-        // Una vista normal se ejecuta con los permisos de su dueño y se
-        // convierte en un agujero. vw_stock_producto se declaró con
-        // security_invoker para que aplique el RLS de quien consulta.
         TenantContext.fijarEmpresa(empresaPropia);
         long filasPropias = jdbc.queryForObject(
                 "SELECT count(*) FROM vw_stock_producto", Long.class);

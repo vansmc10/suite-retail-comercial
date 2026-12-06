@@ -1,14 +1,7 @@
 package pe.suiteretail.inventario;
 
-/**
- * De dónde viene un movimiento de stock.
- *
- * <p>Se guarda en {@code movimientos_kardex.origen} y es lo que permite
- * responder "¿por qué cambió este stock?" sin ambigüedad. Los valores
- * coinciden con los que documenta el esquema.
- */
+/** De dónde viene un movimiento de stock. */
 public enum Origen {
-
     VENTA("venta", "Ventas"),
     COMPRA("compra", "Compras"),
     DEVOLUCION("devolucion", "Devoluciones"),
@@ -31,12 +24,7 @@ public enum Origen {
         return valor;
     }
 
-    /**
-     * Cómo se nombra en pantalla.
-     *
-     * <p>Vive aquí y no en el frontend para que añadir un origen nuevo sea
-     * tocar un solo sitio. El desplegable del kardex se arma con esta lista.
-     */
+    /** Cómo se nombra en pantalla. */
     public String etiqueta() {
         return etiqueta;
     }

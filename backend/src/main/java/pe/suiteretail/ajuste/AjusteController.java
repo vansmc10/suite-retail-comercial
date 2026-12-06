@@ -14,17 +14,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * API de Ajustes de inventario.
- *
- * <p>No hay edición ni borrado, y no es un descuido: un ajuste es un asiento
- * del kardex, y un asiento no se corrige editándolo sino con otro en sentido
- * contrario. Por eso las únicas operaciones son registrar y consultar.
- */
+/** API de Ajustes de inventario. */
 @RestController
 @RequestMapping("/api/ajustes")
 public class AjusteController {
-
     private static final int MAXIMO_POR_PAGINA = 200;
 
     private final AjusteService servicio;
@@ -33,14 +26,7 @@ public class AjusteController {
         this.servicio = servicio;
     }
 
-    /**
-     * Registra un ajuste.
-     *
-     * <p>Exige permiso de <em>anular</em> y no de crear. Mover inventario a
-     * mano es la operación con la que se puede tapar un faltante, así que
-     * corresponde al permiso más restringido del módulo: en los roles de
-     * sistema, el almacenero lo tiene y el cajero no.
-     */
+    /** Registra un ajuste. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("@permisos.puede('ajustes','anular')")
@@ -54,9 +40,6 @@ public class AjusteController {
             @RequestParam(required = false) Long productoId,
             @RequestParam(defaultValue = "0") int pagina,
             @RequestParam(defaultValue = "25") int tamano) {
-
-        // Siempre por fecha descendente: en un historial, lo último es lo
-        // que se mira. No hay nada que elegir aquí.
         return servicio.historial(productoId,
                 PageRequest.of(Math.max(pagina, 0),
                                Math.clamp(tamano, 1, MAXIMO_POR_PAGINA),

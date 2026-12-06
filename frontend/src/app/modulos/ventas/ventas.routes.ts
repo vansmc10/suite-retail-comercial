@@ -12,7 +12,6 @@ export const rutas: Routes = [
     loadComponent: () => import('./formulario/formulario').then((m) => m.FormularioVenta),
     title: 'Nueva venta · Suite Retail',
   },
-  // Una venta no se edita: ':id' es el comprobante, no un formulario.
   {
     path: ':id',
     loadComponent: () => import('./detalle/detalle').then((m) => m.DetalleVenta),

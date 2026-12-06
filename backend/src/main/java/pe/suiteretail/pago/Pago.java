@@ -14,18 +14,11 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 
-/**
- * Un cobro que la plataforma recibió de una empresa cliente.
- *
- * <p>Lo crea una suscripción al emitirse, o el superadministrador a mano
- * cuando un cliente paga un mes sin renovar. No se borra: si se registró por
- * error se anula, con su motivo, y deja de sumar.
- */
+/** Un cobro que la plataforma recibió de una empresa cliente. */
 @Entity
 @Table(name = "pagos")
 @DynamicUpdate
 public class Pago extends EntidadAuditable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -46,7 +39,7 @@ public class Pago extends EntidadAuditable {
     @Column(nullable = false, precision = 10, scale = 2, updatable = false)
     private BigDecimal monto;
 
-    /** El mes que paga, AAAA-MM. Puede no coincidir con la fecha del cobro. */
+    /** El mes que paga, AAAA-MM. */
     @Column(nullable = false, length = 7, updatable = false)
     private String periodo;
 

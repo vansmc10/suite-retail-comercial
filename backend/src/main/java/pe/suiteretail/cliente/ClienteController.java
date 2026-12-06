@@ -24,10 +24,9 @@ import java.util.Set;
 @RestController
 @RequestMapping("/api/clientes")
 public class ClienteController {
-
     private static final int MAXIMO_POR_PAGINA = 200;
 
-    /** Sin cualificar: Spring Data antepone el alias de la consulta. */
+    /** Sin cualificar. */
     private static final Set<String> ORDENABLES =
             Set.of("nombre", "numero_documento", "credito_limite", "activo");
 
@@ -47,7 +46,6 @@ public class ClienteController {
             @RequestParam(defaultValue = "25") int tamano,
             @RequestParam(defaultValue = "nombre") String ordenarPor,
             @RequestParam(defaultValue = "asc") String direccion) {
-
         String columna = ORDENABLES.contains(ordenarPor) ? ordenarPor : "nombre";
         Sort.Direction sentido = "desc".equalsIgnoreCase(direccion)
                 ? Sort.Direction.DESC
@@ -86,7 +84,7 @@ public class ClienteController {
         return servicio.actualizar(id, datos);
     }
 
-    /** Baja lógica: sus ventas lo siguen nombrando. */
+    /** Baja lógica. */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("@permisos.puede('clientes','anular')")

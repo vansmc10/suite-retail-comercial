@@ -18,18 +18,9 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/**
- * Reglas de la consola del superadministrador del SaaS: alta y edición de
- * empresas cliente, los módulos que ve cada una y sus usuarios.
- *
- * <p>Todo esto corre con el contexto de superadministrador que fija el filtro
- * JWT, así que la RLS deja ver y escribir en cualquier empresa. Por eso cada
- * operación sobre un usuario comprueba que sea de la empresa indicada en la
- * ruta: aquí la base no lo haría por nosotros.
- */
+/** Reglas de la consola del superadministrador del SaaS. */
 @Service
 public class EmpresaService {
-
     /** Para pasar a {@code IN (:visibles)} cuando no se marca ninguno. */
     private static final List<String> NINGUNO = List.of("-");
 
@@ -48,10 +39,6 @@ public class EmpresaService {
         this.roles = roles;
         this.passwordEncoder = passwordEncoder;
     }
-
-    // ------------------------------------------------------------------
-    //  Catálogos y empresas
-    // ------------------------------------------------------------------
 
     @Transactional(readOnly = true)
     public EmpresaDtos.Catalogos catalogos() {
@@ -73,15 +60,7 @@ public class EmpresaService {
         return detalle(buscarViva(id));
     }
 
-    /**
-     * Da de alta un negocio con todo lo que necesita para empezar a operar
-     * el mismo día: la empresa, su almacén principal, las unidades de medida,
-     * los correlativos, la configuración de facturación (desactivada) y su
-     * administrador inicial.
-     *
-     * <p>Es una sola transacción: si el correo del administrador está
-     * repetido, no queda una empresa a medias.
-     */
+    /** Da de alta un negocio con todo lo que necesita para empezar a operar el mismo día. */
     @Transactional
     public EmpresaDtos.Detalle crear(EmpresaDtos.Alta alta) {
         EmpresaDtos.Guardar datos = alta.empresa();
@@ -120,8 +99,6 @@ public class EmpresaService {
         comprobarRuc(ruc, id);
 
         aplicar(empresa, datos, ruc);
-        // Los nombres de rubro y plan salen de una consulta nativa: hay que
-        // escribir antes el cambio para no devolver los anteriores.
         empresas.flush();
         return detalle(empresa);
     }
@@ -133,23 +110,13 @@ public class EmpresaService {
         return detalle(empresa);
     }
 
-    // ------------------------------------------------------------------
-    //  Módulos
-    // ------------------------------------------------------------------
-
     @Transactional(readOnly = true)
     public List<EmpresaDtos.ModuloEmpresa> modulos(Long id) {
         buscarViva(id);
         return opcionales(id);
     }
 
-    /**
-     * Fija a mano qué módulos opcionales ve la empresa.
-     *
-     * <p>Solo se puede marcar lo que entra en su plan: mostrar un módulo no
-     * contratado sería regalarlo. Lo que no se marca queda oculto, aunque el
-     * rubro lo trajera.
-     */
+    /** Fija a mano qué módulos opcionales ve la empresa. */
     @Transactional
     public List<EmpresaDtos.ModuloEmpresa> grabarModulos(Long id, EmpresaDtos.Seleccion seleccion) {
         buscarViva(id);
@@ -183,17 +150,13 @@ public class EmpresaService {
         return opcionales(id);
     }
 
-    /** Quita la selección manual: la empresa vuelve a ver lo que trae su rubro. */
+    /** Quita la selección manual. */
     @Transactional
     public List<EmpresaDtos.ModuloEmpresa> segunRubro(Long id) {
         buscarViva(id);
         modulos.borrarSeleccion(id);
         return opcionales(id);
     }
-
-    // ------------------------------------------------------------------
-    //  Usuarios
-    // ------------------------------------------------------------------
 
     @Transactional(readOnly = true)
     public List<EmpresaDtos.UsuarioEmpresa> usuarios(Long id) {
@@ -231,7 +194,6 @@ public class EmpresaService {
         }
 
         if (activo) {
-            // Reactivar ocupa un cupo del plan igual que crear uno nuevo.
             comprobarCupo(id);
         } else if (esAdministrador(usuario)
                 && usuarios.contarAdministradoresActivos(id) <= 1) {
@@ -243,8 +205,6 @@ public class EmpresaService {
         usuario.cambiarEstado(activo);
         return EmpresaDtos.UsuarioEmpresa.de(usuario);
     }
-
-    // ------------------------------------------------------------------
 
     private Empresa buscarViva(Long id) {
         return empresas.findByIdAndEliminadoEnIsNull(id)
@@ -268,11 +228,6 @@ public class EmpresaService {
                 .toList();
     }
 
-    /**
-     * @param planActual el plan que ya tiene la empresa, o nulo al crearla.
-     *                   Un plan desactivado deja de ofrecerse, pero quien ya
-     *                   lo tiene puede conservarlo al editar sus datos.
-     */
     private void comprobarCatalogos(EmpresaDtos.Guardar datos, Long planActual) {
         if (!modulos.existeRubro(datos.rubroId())) {
             throw new ReglaNegocioException("El rubro elegido no existe.");
@@ -289,7 +244,6 @@ public class EmpresaService {
         }
     }
 
-    /** @return el correo limpio, en minúsculas */
     private String comprobarEmailLibre(String email) {
         String limpio = email.trim().toLowerCase();
         if (usuarios.existeEmail(limpio)) {

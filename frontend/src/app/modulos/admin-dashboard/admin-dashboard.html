@@ -11,7 +11,6 @@
   <p class="aviso">Cargando…</p>
 } @else if (datos(); as d) {
 
-  <!-- Lo único con voz alta: clientes que hay que llamar esta semana. -->
   @if (d.porVencer.length > 0) {
     <section class="panel panel--accion">
       <header class="panel__cabecera">
@@ -65,8 +64,6 @@
   </section>
 
   <div class="columnas">
-    <!-- Barras horizontales de una sola serie: un solo tono, el valor escrito
-         al lado y la escala desde cero. Sin leyenda: el título nombra la serie. -->
     <section class="panel">
       <h2>Empresas por plan</h2>
       <ul class="barras">

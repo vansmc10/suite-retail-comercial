@@ -9,13 +9,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { AvisoService } from '../../../core/ui/aviso.service';
 import { CompraDetalle as Compra } from '../../../core/modelos/compra.modelos';
 
-/**
- * El documento de una compra, en solo lectura.
- *
- * <p>No es un formulario y no hay forma de editarlo: una compra registrada
- * movió stock y ocupa un correlativo. Lo único que se puede hacer es
- * anularla, que escribe los movimientos de vuelta y la deja marcada.
- */
+/** El documento de una compra, en solo lectura. */
 @Component({
   selector: 'app-detalle-compra',
   imports: [RouterLink, DatePipe, DecimalPipe],
@@ -23,7 +17,6 @@ import { CompraDetalle as Compra } from '../../../core/modelos/compra.modelos';
   styleUrl: './detalle.scss',
 })
 export class DetalleCompra {
-
   private readonly api = inject(CompraService);
   private readonly menu = inject(MenuService);
   private readonly auth = inject(AuthService);
@@ -66,14 +59,7 @@ export class DetalleCompra {
     });
   }
 
-  /**
-   * Anula la compra.
-   *
-   * <p>Se advierte de lo que va a pasar con el stock antes de preguntar,
-   * porque es la consecuencia que no se ve: lo que uno cree que está
-   * haciendo es «marcar un documento», y lo que ocurre de verdad es que
-   * sale mercadería del almacén.
-   */
+  /** Anula la compra. */
   anular(): void {
     const compra = this.compra();
     if (compra == null || !this.sePuedeAnular()) {

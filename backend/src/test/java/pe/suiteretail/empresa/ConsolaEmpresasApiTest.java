@@ -22,16 +22,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Consola del superadministrador: alta de empresas cliente, sus módulos y sus
- * usuarios.
- *
- * <p>Cada prueba crea sus propias empresas con RUC y correos únicos, porque
- * el contenedor de PostgreSQL es el mismo para toda la suite.
- */
+/** Consola del superadministrador. */
 @AutoConfigureMockMvc
 class ConsolaEmpresasApiTest extends PruebaIntegracion {
-
     private static final String CLAVE_INICIAL = "clave-inicial-1";
     private static final AtomicInteger SECUENCIA = new AtomicInteger();
 
@@ -101,8 +94,6 @@ class ConsolaEmpresasApiTest extends PruebaIntegracion {
         return JsonPath.<Number>read(json, "$[0].id").longValue();
     }
 
-    // ------------------------------------------------------------------
-
     @Test
     @DisplayName("Solo el superadministrador entra a la consola")
     void soloElSuperadminEntra() throws Exception {
@@ -119,8 +110,6 @@ class ConsolaEmpresasApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("El superadministrador no opera los módulos de ningún negocio")
     void elSuperadminNoOperaNegocios() throws Exception {
-        // Para él la RLS no filtra: si pudiera leer productos, vería los de
-        // todas las empresas mezclados.
         mvc.perform(get("/api/productos").header("Authorization", superadmin))
                 .andExpect(status().isForbidden());
 
@@ -141,13 +130,10 @@ class ConsolaEmpresasApiTest extends PruebaIntegracion {
 
         String token = Sesiones.tokenDe(mvc, empresa.emailAdmin(), CLAVE_INICIAL);
 
-        // Empieza vacía y no ve el catálogo de ninguna otra empresa.
         mvc.perform(get("/api/productos").header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalElements").value(0));
 
-        // Ferretería en plan Profesional: Unidades sí (rubro y plan),
-        // Almacenes no (lo trae el rubro, pero no entra en el plan).
         assertThat(menuDe(token)).contains("productos", "unidades").doesNotContain("almacenes");
     }
 
@@ -235,8 +221,6 @@ class ConsolaEmpresasApiTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$[?(@.slug=='almacenes')].enPlan").value(false))
                 .andExpect(jsonPath("$[?(@.slug=='lotes')].visible").value(false));
 
-        // Lotes no lo trae el rubro, pero entra en el plan: se puede añadir.
-        // Unidades, al no marcarse, queda oculto.
         mvc.perform(put(base).header("Authorization", superadmin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"visibles\": [\"lotes\"]}"))
@@ -247,7 +231,6 @@ class ConsolaEmpresasApiTest extends PruebaIntegracion {
         String token = Sesiones.tokenDe(mvc, empresa.emailAdmin(), CLAVE_INICIAL);
         assertThat(menuDe(token)).contains("lotes", "productos").doesNotContain("unidades");
 
-        // Rutas no entra en el plan Profesional: no se puede regalar.
         mvc.perform(put(base).header("Authorization", superadmin)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"visibles\": [\"rutas\"]}"))
@@ -299,7 +282,6 @@ class ConsolaEmpresasApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("El plan limita cuántos usuarios activos tiene la empresa")
     void limiteDelPlan() throws Exception {
-        // Básico: tres usuarios. El administrador ya ocupa uno.
         Creada empresa = crearEmpresa("kiosco", "basico");
         String base = "/api/admin/empresas/" + empresa.id() + "/usuarios";
 

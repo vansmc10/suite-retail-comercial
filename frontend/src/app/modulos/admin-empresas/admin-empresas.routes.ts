@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-/** Consola del superadministrador: empresas cliente, cargada en diferido. */
+/** Consola del superadministrador. */
 export const rutas: Routes = [
   {
     path: '',

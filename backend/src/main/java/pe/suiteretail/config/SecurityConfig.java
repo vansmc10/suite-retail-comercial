@@ -23,7 +23,6 @@ import java.util.List;
 @EnableWebSecurity
 @EnableMethodSecurity
 public class SecurityConfig {
-
     private final JwtAuthenticationFilter jwtFilter;
     private final CorsProperties corsProperties;
 
@@ -35,8 +34,6 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
-            // La API no usa cookies de sesión, así que CSRF no aplica:
-            // el token viaja en una cabecera que un sitio externo no puede fijar.
             .csrf(csrf -> csrf.disable())
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -50,7 +47,6 @@ public class SecurityConfig {
                         "/swagger-ui.html").permitAll()
                 .requestMatchers("/api/admin/**").hasRole("SUPERADMIN")
                 .anyRequest().authenticated())
-            // 401 en vez del formulario de login, que aquí no existe.
             .exceptionHandling(e -> e.authenticationEntryPoint(
                     new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
@@ -60,9 +56,6 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        // Coste 12: lento a propósito. Cada comprobación tarda unos cientos
-        // de milisegundos, lo que no se nota al entrar y hace inviable
-        // probar contraseñas a fuerza bruta.
         return new BCryptPasswordEncoder(12);
     }
 

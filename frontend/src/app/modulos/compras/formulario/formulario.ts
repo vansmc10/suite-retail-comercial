@@ -22,19 +22,12 @@ interface LineaEnCurso {
   actualizarPrecio: boolean;
 }
 
-/** Redondeo a céntimos. El épsilon evita que 1.005 caiga para abajo. */
+/** Redondeo a céntimos. */
 function aCentimos(valor: number): number {
   return Math.round((valor + Number.EPSILON) * 100) / 100;
 }
 
-/**
- * Registro de una compra.
- *
- * <p>Los totales que se ven aquí son una previsión: el servidor los vuelve a
- * calcular y lo que guarda es lo suyo. Se muestran igualmente porque quien
- * tiene la factura delante necesita comprobar que cuadra <em>antes</em> de
- * guardar, no después.
- */
+/** Registro de una compra. */
 @Component({
   selector: 'app-formulario-compra',
   imports: [FormsModule, RouterLink, DecimalPipe],
@@ -42,7 +35,6 @@ function aCentimos(valor: number): number {
   styleUrl: './formulario.scss',
 })
 export class FormularioCompra {
-
   private readonly api = inject(CompraService);
   private readonly productos = inject(ProductoService);
   private readonly proveedoresApi = inject(ProveedorService);
@@ -52,7 +44,6 @@ export class FormularioCompra {
 
   protected readonly tiposDocumento = TIPOS_DOCUMENTO_COMPRA;
 
-  // --- cabecera ---
   protected proveedorId: number | null = null;
   protected tipoDocumento = 'factura';
   protected documentoProveedor = '';
@@ -61,13 +52,11 @@ export class FormularioCompra {
 
   protected readonly proveedores = signal<OpcionProveedor[]>([]);
 
-  // --- líneas ---
   protected readonly lineas = signal<LineaEnCurso[]>([]);
   protected termino = '';
   protected readonly sugerencias = signal<ProductoResumen[]>([]);
   protected readonly buscando = signal(false);
 
-  // --- totales ---
   protected totalDocumento: number | null = null;
 
   protected readonly guardando = signal(false);
@@ -78,13 +67,13 @@ export class FormularioCompra {
   protected readonly simbolo = computed(() =>
     this.auth.empresa()?.simboloMoneda ?? 'S/');
 
-  /** Tasa de IGV de la empresa. Viene en la respuesta del login. */
+  /** Tasa de IGV de la empresa. */
   protected readonly tasaIgv = computed(() => this.auth.empresa()?.igv ?? 18);
 
   protected readonly subtotal = computed(() =>
     aCentimos(this.lineas().reduce((suma, l) => suma + this.importe(l), 0)));
 
-  /** Solo lo gravado —  código 10 del catálogo 07— paga IGV. */
+  /** Solo lo gravado (código 10 del catálogo 07) paga IGV. */
   protected readonly igv = computed(() => {
     const base = this.lineas()
       .filter((l) => l.producto.tipoAfectacionIgv === '10')
@@ -103,7 +92,7 @@ export class FormularioCompra {
     return aCentimos(this.totalDocumento - this.totalCalculado());
   });
 
-  /** Más de un sol no es un redondeo. Es el mismo criterio del servidor. */
+  /** Más de un sol no es un redondeo. */
   protected readonly diferenciaGrande = computed(() =>
     Math.abs(this.diferencia()) > 1);
 
@@ -119,13 +108,9 @@ export class FormularioCompra {
   constructor() {
     this.proveedoresApi.opciones().subscribe({
       next: (lista) => this.proveedores.set(lista),
-      // Sin proveedores la compra se puede registrar igual: el campo es
-      // opcional en el modelo y no vale bloquear la pantalla por esto.
       error: () => this.proveedores.set([]),
     });
   }
-
-  // ------------------------------------------------------------------ líneas
 
   protected importe(linea: LineaEnCurso): number {
     if (linea.cantidad == null || linea.costoUnitario == null) {
@@ -134,7 +119,7 @@ export class FormularioCompra {
     return aCentimos(linea.cantidad * linea.costoUnitario);
   }
 
-  /** ¿El costo escrito difiere del que tiene el producto en el catálogo? */
+  /** ¿El costo escrito difiere del que tiene el producto en el catálogo?. */
   protected precioDistinto(linea: LineaEnCurso): boolean {
     return linea.costoUnitario != null
         && aCentimos(linea.costoUnitario) !== aCentimos(linea.producto.precioCompra);
@@ -163,19 +148,11 @@ export class FormularioCompra {
     }, 300);
   }
 
-  /**
-   * Añade el producto como una línea nueva.
-   *
-   * <p>No se agrupa con una línea existente del mismo producto a propósito:
-   * una factura puede traerlo dos veces a precios distintos, y sumarlas
-   * obligaría a inventar un costo único que no figura en ningún sitio.
-   */
+  /** Añade el producto como una línea nueva. */
   agregar(producto: ProductoResumen): void {
     this.lineas.update((actuales) => [...actuales, {
       producto,
       cantidad: 1,
-      // Se precarga con el precio del catálogo: casi siempre es el correcto
-      // y, cuando no lo es, la diferencia salta a la vista al corregirlo.
       costoUnitario: producto.precioCompra,
       actualizarPrecio: false,
     }]);
@@ -187,7 +164,7 @@ export class FormularioCompra {
     this.lineas.update((actuales) => actuales.filter((_, i) => i !== indice));
   }
 
-  /** Mismo criterio que en Ventas: el salto es también el mínimo. */
+  /** Mismo criterio que en Ventas. */
   protected salto(producto: ProductoResumen): number {
     return saltoDeCantidad(producto);
   }
@@ -206,8 +183,6 @@ export class FormularioCompra {
     this.lineas.update((actuales) => actuales.map((l, i) =>
       i === indice ? { ...l, actualizarPrecio: !l.actualizarPrecio } : l));
   }
-
-  // ----------------------------------------------------------------- guardar
 
   registrar(): void {
     if (!this.puedeGuardar()) {

@@ -12,24 +12,16 @@ import pe.suiteretail.common.EntidadAuditable;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 
-/**
- * Categoría de productos. Catálogo propio de cada empresa.
- *
- * <p>Vive en su propio paquete y no dentro de {@code producto} porque es un
- * módulo con su propia entrada de menú, sus propios permisos y sus propias
- * reglas. Que un producto la referencie no la convierte en parte de
- * Productos.
- */
+/** Categoría de productos. */
 @Entity
 @Table(name = "categorias")
 @DynamicUpdate
 public class Categoria extends EntidadAuditable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /** Invariante: una categoría no cambia de empresa. */
+    /** Invariante. */
     @Column(name = "empresa_id", nullable = false, updatable = false)
     private Long empresaId;
 
@@ -43,12 +35,7 @@ public class Categoria extends EntidadAuditable {
     @Column(nullable = false, length = 20)
     private String color = "#10b981";
 
-    /**
-     * Nombre del icono. Está previsto para el punto de venta, donde ayuda a
-     * reconocer la categoría de un golpe de vista, pero la interfaz de
-     * gestión las distingue por color: montar un selector de iconos sin
-     * tener el juego completo solo serviría para mostrar huecos.
-     */
+    /** Nombre del icono. */
     @Column(nullable = false, length = 60)
     private String icono = "tag";
 
@@ -74,11 +61,7 @@ public class Categoria extends EntidadAuditable {
         this.activo = activo;
     }
 
-    /**
-     * Baja lógica. El servicio solo la permite si ninguna ficha de producto
-     * activa la está usando, de modo que no queden productos apuntando a una
-     * categoría que ya no aparece en ninguna lista.
-     */
+    /** Baja lógica. */
     public void eliminar() {
         this.eliminadoEn = OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS);
         this.activo = false;

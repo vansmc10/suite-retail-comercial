@@ -6,6 +6,13 @@
 /*.txt
 /informe/
 /suite-retail/
+/docs/
+
+# Paquetes y documentos de trabajo
+*.zip
+*.patch
+*.docx
+*.pptx
 
 # Archivos que crea Postman en modo local
 /postman/.postman/

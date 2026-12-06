@@ -14,10 +14,9 @@ import {
   UsuarioEmpresa,
 } from '../modelos/empresa-admin.modelos';
 
-/** Acceso a la consola del superadministrador: /api/admin/empresas. */
+/** Acceso a la consola del superadministrador. */
 @Injectable({ providedIn: 'root' })
 export class EmpresaAdminService {
-
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/admin/empresas`;
 

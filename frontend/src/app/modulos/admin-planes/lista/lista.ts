@@ -8,12 +8,7 @@ import { PlataformaService } from '../../../core/api/plataforma.service';
 import { PlanResumen, nombreDeCiclo } from '../../../core/modelos/plataforma.modelos';
 import { mensajeDeCarga } from '../../../core/ui/mensajes';
 
-/**
- * Los planes que vende la plataforma, como tarjetas.
- *
- * <p>No hay «eliminar»: un plan con historia se desactiva y deja de
- * ofrecerse, sin tocar a las empresas que ya lo tienen.
- */
+/** Los planes que vende la plataforma, como tarjetas. */
 @Component({
   selector: 'app-lista-planes',
   imports: [DecimalPipe, RouterLink],
@@ -21,7 +16,6 @@ import { mensajeDeCarga } from '../../../core/ui/mensajes';
   styleUrl: './lista.scss',
 })
 export class ListaPlanes {
-
   private readonly api = inject(PlataformaService);
   private readonly avisos = inject(AvisoService);
 

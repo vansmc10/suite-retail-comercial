@@ -11,17 +11,9 @@ import java.time.OffsetDateTime;
 
 /** Lo que entra y sale del módulo de Ajustes de inventario. */
 public final class AjusteDtos {
-
     private AjusteDtos() { }
 
-    /**
-     * Qué clase de ajuste se está haciendo.
-     *
-     * <p>{@code CONTEO} existe porque es el caso real más frecuente: alguien
-     * cuenta el estante, encuentra 37 donde el sistema dice 40, y lo que
-     * sabe es el número contado — no la diferencia. Pedirle que calcule el
-     * -3 de cabeza es pedirle que se equivoque.
-     */
+    /** Qué clase de ajuste se está haciendo. */
     public enum Tipo {
         ENTRADA, SALIDA, CONTEO
     }
@@ -41,14 +33,11 @@ public final class AjusteDtos {
                     message = "La cantidad admite como mucho tres decimales.")
             BigDecimal cantidad,
 
-            // Cabe en movimientos_kardex.referencia, que es varchar(50). Es
-            // obligatorio: un ajuste sin motivo es un descuadre sin explicar,
-            // y dentro de seis meses nadie recordará por qué se hizo.
             @NotBlank(message = "Explica el motivo del ajuste.")
             @Size(max = 50, message = "El motivo no puede pasar de 50 caracteres.")
             String motivo,
 
-            /** Opcional: si no llega, se usa el almacén principal. */
+            /** Opcional. */
             Long almacenId) {
     }
 

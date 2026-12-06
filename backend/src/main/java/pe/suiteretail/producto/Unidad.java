@@ -8,18 +8,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import pe.suiteretail.common.EntidadAuditable;
 
-/**
- * Unidad de medida (unidad, kilogramo, litro...).
- *
- * <p>{@code codigoSunat} es el código del catálogo 03 de SUNAT —  NIU, KGM,
- * MTR, LTR— y es obligatorio: va literalmente en el XML de la factura
- * electrónica. Un producto con la unidad mal codificada hace que SUNAT
- * rechace el comprobante, así que no es un adorno del formulario.
- */
+/** Unidad de medida (unidad, kilogramo, litro...). */
 @Entity
 @Table(name = "unidades")
 public class Unidad extends EntidadAuditable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

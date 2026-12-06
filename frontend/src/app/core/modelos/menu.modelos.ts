@@ -13,11 +13,7 @@ export interface ModuloMenu {
   icono: string;
   ruta: string;
   nucleo: boolean;
-  /**
-   * Permisos del usuario sobre este módulo. Sirven para no mostrar botones
-   * que van a dar 403 — comodidad visual, nunca seguridad: la autorización
-   * de verdad la aplica el backend en cada endpoint.
-   */
+  /** Permisos del usuario sobre este módulo. */
   permisos: Permisos;
 }
 

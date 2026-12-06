@@ -19,10 +19,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Proveedores: el catálogo de a quién se le compra. */
+/** Proveedores. */
 @AutoConfigureMockMvc
 class ProveedorApiTest extends PruebaIntegracion {
-
     @Autowired private MockMvc mvc;
 
     private String token;
@@ -70,8 +69,6 @@ class ProveedorApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("Un RUC debe tener once dígitos")
     void elRucTieneOnceDigitos() throws Exception {
-        // Ocho dígitos es un DNI correcto y un RUC equivocado: la validación
-        // depende de los dos campos a la vez, no solo del número.
         mvc.perform(post("/api/proveedores").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo("RUC", "12345678", "Bodega Pepe")))
@@ -94,8 +91,6 @@ class ProveedorApiTest extends PruebaIntegracion {
     @Test
     @DisplayName("Un proveedor puede no tener documento")
     void elDocumentoEsOpcional() throws Exception {
-        // Hay proveedores a los que se les compra sin comprobante. Obligarlo
-        // haría que alguien inventara un número para poder guardar.
         mvc.perform(post("/api/proveedores").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -128,8 +123,6 @@ class ProveedorApiTest extends PruebaIntegracion {
         mvc.perform(delete("/api/proveedores/" + id).header("Authorization", token))
                 .andExpect(status().isNoContent());
 
-        // Es la razón de que V7 sea un índice parcial y no un UNIQUE normal:
-        // dar de baja a alguien por error no puede bloquear su RUC para siempre.
         mvc.perform(post("/api/proveedores").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo("RUC", documento, "El proveedor de verdad")))
@@ -180,8 +173,6 @@ class ProveedorApiTest extends PruebaIntegracion {
         String documento = ruc();
         int id = crear("RUC", documento, "Nombre viejo");
 
-        // El mismo documento, otro nombre: la comprobación de duplicado debe
-        // excluirse a sí misma o nunca se podría editar nada.
         mvc.perform(put("/api/proveedores/" + id).header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo("RUC", documento, "Nombre corregido")))

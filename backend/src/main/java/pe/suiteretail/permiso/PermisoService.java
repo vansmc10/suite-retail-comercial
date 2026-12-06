@@ -12,26 +12,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
-/**
- * Responde a "¿puede este usuario hacer esto en este módulo?".
- *
- * <p>Se declara con el nombre {@code permisos} para poder escribir en los
- * controladores:
- *
- * <pre>{@code @PreAuthorize("@permisos.puede('productos','crear')")}</pre>
- *
- * <p><b>Por qué los permisos no viajan en el token.</b> Meterlos dentro del
- * JWT sería más rápido, pero un token dura ocho horas: si un administrador
- * le quita a alguien el permiso de anular ventas, ese cambio no surtiría
- * efecto hasta que la persona volviera a entrar. Se consultan a la base y se
- * cachean un minuto, que es el equilibrio entre no castigar cada petición
- * con una consulta y que un cambio de permisos se note enseguida.
- *
- * <p>La caché es por rol, no por usuario: cien cajeros comparten una entrada.
- */
+/** Responde a "¿puede este usuario hacer esto en este módulo?". */
 @Service("permisos")
 public class PermisoService {
-
     /** Cuánto se fía de lo cacheado antes de volver a preguntar. */
     private static final Duration VIGENCIA = Duration.ofMinutes(1);
 
@@ -48,12 +31,7 @@ public class PermisoService {
         this.modulos = modulos;
     }
 
-    /**
-     * Comprueba un permiso para el usuario de la petición en curso.
-     *
-     * @param moduloSlug slug del módulo, tal como está en {@code modulos.slug}
-     * @param accion     leer, crear, editar o anular
-     */
+    /** Comprueba un permiso para el usuario de la petición en curso. */
     public boolean puede(String moduloSlug, String accion) {
         return permisosSobre(moduloSlug).permite(Permisos.Accion.desde(accion));
     }
@@ -64,18 +42,10 @@ public class PermisoService {
         if (usuario == null) {
             return Permisos.NINGUNO;
         }
-        // El superadministrador del SaaS no tiene rol ni empresa, y no opera
-        // los módulos de negocio: lo suyo es la consola /api/admin, que se
-        // protege por su rol y no por rol_permisos. Concederle todo aquí le
-        // daba acceso a los datos de todas las empresas a la vez, porque
-        // para él la RLS no filtra; y cualquier alta suya fallaría igual,
-        // al no tener empresa a la que asignar el registro.
         if (usuario.superadmin()) {
             return Permisos.NINGUNO;
         }
         if (usuario.rolId() == null) {
-            // Usuario sin rol asignado: no puede nada. Es un dato incompleto,
-            // y ante la duda se deniega.
             return Permisos.NINGUNO;
         }
         return permisosDeRol(usuario.rolId()).getOrDefault(moduloSlug, Permisos.NINGUNO);
@@ -90,7 +60,7 @@ public class PermisoService {
         return permisosDeRol(usuario.rolId());
     }
 
-    /** Olvida lo cacheado de un rol. Se llama al editar sus permisos. */
+    /** Olvida lo cacheado de un rol. */
     public void invalidar(Long rolId) {
         cache.remove(rolId);
     }

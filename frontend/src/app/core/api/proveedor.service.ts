@@ -11,7 +11,7 @@ import {
   ProveedorResumen,
 } from '../modelos/proveedor.modelos';
 
-/** Filtros del listado. Todos opcionales. */
+/** Filtros del listado. */
 export interface FiltroProveedores {
   texto?: string;
   activos?: boolean | null;
@@ -24,7 +24,6 @@ export interface FiltroProveedores {
 /** Acceso a la API de proveedores. */
 @Injectable({ providedIn: 'root' })
 export class ProveedorService {
-
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/proveedores`;
 
@@ -58,7 +57,7 @@ export class ProveedorService {
     return this.http.put<ProveedorDetalle>(`${this.base}/${id}`, datos);
   }
 
-  /** Baja lógica: sus compras siguen nombrándolo. */
+  /** Baja lógica. */
   eliminar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.base}/${id}`);
   }

@@ -5,12 +5,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Consola del superadministrador: el tablero de toda la plataforma. */
+/** Consola del superadministrador. */
 @RestController
 @RequestMapping("/api/admin/dashboard")
 @PreAuthorize("hasRole('SUPERADMIN')")
 public class PlataformaController {
-
     private final PlataformaService servicio;
 
     public PlataformaController(PlataformaService servicio) {

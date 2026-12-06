@@ -11,8 +11,6 @@
   &:hover { color: var(--texto); }
 }
 
-// El carrito manda y el cobro acompaña: dos columnas, con el total siempre
-// a la vista mientras se pasan artículos.
 .mostrador {
   display: grid;
   grid-template-columns: 1fr 310px;
@@ -29,10 +27,6 @@
   box-shadow: var(--sombra);
 }
 
-// ------------------------------------------------------------- buscador
-
-// Más alto y más grande que un campo normal: es donde vive el cursor
-// durante toda la venta y donde entra cada lectura del escáner.
 .buscador {
   width: 100%;
   height: 42px;
@@ -81,8 +75,6 @@
   color: var(--texto-suave);
   font-size: 12.5px;
 }
-
-// ---------------------------------------------------------------- tabla
 
 .tabla {
   width: 100%;
@@ -136,8 +128,6 @@
   text-align: right;
 }
 
-// Una línea que pide más de lo que hay se marca con el filo en el canto,
-// igual que las filas por reponer: señala sin teñir la fila entera.
 .fila--sin-stock td:first-child {
   box-shadow: inset 3px 0 0 var(--error);
 }
@@ -175,10 +165,6 @@
   text-align: center;
 }
 
-// ----------------------------------------------------------------- cobro
-
-// El total es lo único que de verdad se mira mientras se cobra, así que es
-// lo más grande de la pantalla.
 .total {
   display: flex;
   align-items: baseline;
@@ -237,7 +223,6 @@
   line-height: 1.4;
 }
 
-// El vuelto se dice en voz alta, así que se lee de un golpe.
 .vuelto {
   display: flex;
   align-items: baseline;
@@ -308,8 +293,6 @@
   clip-path: inset(50%);
 }
 
-// En pantalla estrecha el cobro pasa debajo del carrito; el total sigue
-// siendo lo primero de su bloque.
 @media (max-width: 900px) {
   .mostrador { grid-template-columns: 1fr; }
 }

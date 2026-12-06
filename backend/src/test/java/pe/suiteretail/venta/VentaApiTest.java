@@ -23,16 +23,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/**
- * Ventas.
- *
- * <p>Tres cosas se prueban aquí que no son «guardar filas»: que el IGV se
- * extraiga de dentro del precio y no se sume encima, que un doble clic no
- * cobre dos veces, y que quien cobra no pueda deshacer el cobro.
- */
+/** Ventas. */
 @AutoConfigureMockMvc
 class VentaApiTest extends PruebaIntegracion {
-
     @Autowired private MockMvc mvc;
 
     private String token;
@@ -112,7 +105,6 @@ class VentaApiTest extends PruebaIntegracion {
     void elPrecioIncluyeElIgv() throws Exception {
         int id = producto("10", "9.00", 10);
 
-        // Lo que dice la etiqueta es lo que paga el cliente: 9.00, no 10.62.
         String creada = mvc.perform(post("/api/ventas").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(venta(id, "1", "")))
@@ -159,8 +151,6 @@ class VentaApiTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.total").value(8.00))
                 .andReturn().getResponse().getContentAsString();
 
-        // El precio sigue siendo el del catálogo: la rebaja va aparte y se
-        // puede medir. Un precio editado no dejaría rastro de cuánto se bajó.
         int idVenta = JsonPath.read(creada, "$.id");
         mvc.perform(get("/api/ventas/" + idVenta).header("Authorization", token))
                 .andExpect(jsonPath("$.descuento").value(1.00))
@@ -206,14 +196,12 @@ class VentaApiTest extends PruebaIntegracion {
     void laFacturaExigeRuc() throws Exception {
         int id = producto("10", "9.00", 10);
 
-        // Sin cliente.
         mvc.perform(post("/api/ventas").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(venta(id, "1", "\"tipoComprobante\":\"factura\",")))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail", containsString("RUC")));
 
-        // Con cliente, pero con DNI.
         String conDni = mvc.perform(post("/api/clientes").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -256,8 +244,6 @@ class VentaApiTest extends PruebaIntegracion {
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
 
-        // Copiados en la venta, no leídos del cliente al consultarla: un
-        // comprobante emitido no puede cambiar si el cliente se renombra.
         int idVenta = JsonPath.read(creada, "$.id");
         mvc.perform(get("/api/ventas/" + idVenta).header("Authorization", token))
                 .andExpect(jsonPath("$.clienteNombre").value("Bodega Santa Rosa S.A.C."))
@@ -278,12 +264,6 @@ class VentaApiTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.repetida").value(false))
                 .andReturn().getResponse().getContentAsString();
 
-        // El doble clic: se devuelve la misma venta, sin cobrar ni descontar
-        // stock otra vez.
-        // La referencia se saca a una variable con tipo: JsonPath.read declara
-        // <T> T read(...), así que pasarla directa a value(...) hace que Java
-        // deduzca T = Matcher para encajar con la otra sobrecarga, y revienta
-        // en ejecución con un ClassCastException.
         String referencia = JsonPath.read(primera, "$.referencia");
 
         mvc.perform(post("/api/ventas").header("Authorization", token)
@@ -292,7 +272,6 @@ class VentaApiTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.repetida").value(true))
                 .andExpect(jsonPath("$.referencia").value(referencia));
 
-        // Un solo movimiento de kardex, no dos.
         mvc.perform(get("/api/kardex?productoId=" + id + "&origen=venta")
                         .header("Authorization", token))
                 .andExpect(jsonPath("$.totalElements").value(1));
@@ -303,9 +282,6 @@ class VentaApiTest extends PruebaIntegracion {
     void dosVentasSinClaveNoChocan() throws Exception {
         int id = producto("10", "9.00", 10);
 
-        // La restricción del esquema es UNIQUE NULLS NOT DISTINCT: si el
-        // servicio dejara la clave nula, la segunda venta de la empresa
-        // fallaría. Por eso siempre genera una.
         mvc.perform(post("/api/ventas").header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON).content(venta(id, "1", "")))
                 .andExpect(status().isCreated());
@@ -330,10 +306,6 @@ class VentaApiTest extends PruebaIntegracion {
                 .andExpect(jsonPath("$.vuelto").value(2.00))
                 .andReturn().getResponse().getContentAsString();
 
-        // Se vuelve a pedir la venta al servidor en vez de creer la respuesta
-        // del POST: esa se arma en memoria y daría el vuelto correcto aunque
-        // en la base se hubiera guardado cero. Lo que vale es lo almacenado,
-        // porque es lo que verá quien abra el comprobante después.
         int idVenta = JsonPath.read(creada, "$.id");
         mvc.perform(get("/api/ventas/" + idVenta).header("Authorization", token))
                 .andExpect(status().isOk())
@@ -396,8 +368,6 @@ class VentaApiTest extends PruebaIntegracion {
                 .andReturn().getResponse().getContentAsString();
         int idVenta = JsonPath.read(creada, "$.id");
 
-        // Anular una venta es con lo que se tapa un faltante de caja. Que lo
-        // decida quien cobra elimina el control cruzado.
         mvc.perform(post("/api/ventas/" + idVenta + "/anular").header("Authorization", cajero))
                 .andExpect(status().isForbidden());
 

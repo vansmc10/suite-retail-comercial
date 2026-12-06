@@ -13,18 +13,11 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 
-/**
- * Cliente del negocio.
- *
- * <p>Como el proveedor, es un dato histórico: cada venta apunta a él. Se da
- * de baja lógicamente y nunca se borra, porque una venta del año pasado tiene
- * que seguir diciendo a quién se le hizo.
- */
+/** Cliente del negocio. */
 @Entity
 @Table(name = "clientes")
 @DynamicUpdate
 public class Cliente extends EntidadAuditable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -32,14 +25,11 @@ public class Cliente extends EntidadAuditable {
     @Column(name = "empresa_id", nullable = false, updatable = false)
     private Long empresaId;
 
-    /** DNI por defecto: en un minorista, la mayoría de clientes son personas. */
+    /** DNI por defecto. */
     @Column(name = "tipo_documento", nullable = false, length = 20)
     private String tipoDocumento = "DNI";
 
-    /**
-     * Opcional, y es lo normal: en el mostrador se vende sin pedir documento
-     * constantemente. Exigirlo convertiría cada venta en un interrogatorio.
-     */
+    /** Opcional, y es lo normal. */
     @Column(name = "numero_documento", length = 20)
     private String numeroDocumento;
 
@@ -55,10 +45,7 @@ public class Cliente extends EntidadAuditable {
     @Column(length = 255)
     private String direccion;
 
-    /**
-     * Cuánto se le fía. Cero significa que solo compra al contado, que es el
-     * caso por defecto: el crédito se concede, no se presupone.
-     */
+    /** Cuánto se le fía. */
     @Column(name = "credito_limite", nullable = false, precision = 12, scale = 2)
     private BigDecimal creditoLimite = BigDecimal.ZERO;
 
@@ -90,7 +77,7 @@ public class Cliente extends EntidadAuditable {
         this.activo = activo;
     }
 
-    /** Baja lógica. Sus ventas lo siguen nombrando. */
+    /** Baja lógica. */
     public void eliminar() {
         this.eliminadoEn = OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS);
         this.activo = false;

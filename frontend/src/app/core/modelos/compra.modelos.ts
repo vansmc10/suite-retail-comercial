@@ -3,7 +3,7 @@ export interface CompraResumen {
   id: number;
   serie: string;
   numero: number;
-  /** Cómo se nombra el documento: C001-15. */
+  /** Cómo se nombra el documento. */
   referencia: string;
   tipoDocumento: string;
   documentoProveedor: string | null;
@@ -58,7 +58,7 @@ export interface GuardarCompra {
   proveedorId: number | null;
   tipoDocumento: string;
   documentoProveedor: string | null;
-  /** aaaa-mm-dd. Si no va, el servidor usa el instante actual. */
+  /** aaaa-mm-dd. */
   fecha: string | null;
   observacion: string | null;
   /** Total impreso en la factura, si difiere por redondeo. */
@@ -75,12 +75,7 @@ export interface ResultadoCompra {
   preciosActualizados: number;
 }
 
-/**
- * Tipos de documento de compra.
- *
- * Los valores coinciden con los que acepta el backend; cambiar uno aquí sin
- * cambiarlo allá produce un 400 que no dice gran cosa.
- */
+/** Tipos de documento de compra. */
 export const TIPOS_DOCUMENTO_COMPRA = [
   { valor: 'factura', nombre: 'Factura' },
   { valor: 'boleta',  nombre: 'Boleta' },

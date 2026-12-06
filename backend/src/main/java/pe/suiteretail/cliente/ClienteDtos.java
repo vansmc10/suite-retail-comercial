@@ -11,7 +11,6 @@ import java.math.BigDecimal;
 
 /** Lo que entra y sale del módulo de Clientes. */
 public final class ClienteDtos {
-
     private ClienteDtos() { }
 
     /** Una fila del listado. */
@@ -24,7 +23,6 @@ public final class ClienteDtos {
             String email,
             BigDecimal creditoLimite,
             boolean activo) {
-
         static Resumen de(ClienteRepository.FilaCliente f) {
             return new Resumen(f.getId(), f.getTipoDocumento(), f.getNumeroDocumento(),
                                f.getNombre(), f.getTelefono(), f.getEmail(),
@@ -43,7 +41,6 @@ public final class ClienteDtos {
             String direccion,
             BigDecimal creditoLimite,
             boolean activo) {
-
         static Detalle de(Cliente c) {
             return new Detalle(c.getId(), c.getTipoDocumento(), c.getNumeroDocumento(),
                                c.getNombre(), c.getTelefono(), c.getEmail(),
@@ -58,8 +55,6 @@ public final class ClienteDtos {
 
     /** Lo que llega al crear o editar. */
     public record Guardar(
-            // Los valores coinciden con el CHECK de la tabla. Uno distinto
-            // lo rechazaría la base con un mensaje que no dice gran cosa.
             @Pattern(regexp = "DNI|RUC|CE|PASAPORTE|OTRO",
                      message = "El tipo de documento debe ser DNI, RUC, CE, PASAPORTE u OTRO.")
             String tipoDocumento,

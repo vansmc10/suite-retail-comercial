@@ -9,13 +9,7 @@ import { CategoriaService } from '../../../core/api/categoria.service';
 import { MenuService } from '../../../core/api/menu.service';
 import { CategoriaResumen } from '../../../core/modelos/categoria.modelos';
 
-/**
- * Listado de categorías.
- *
- * Mismo patrón que Productos: estado en señales, búsqueda con espera y
- * filtrado en el servidor. Un minimarket tendrá diez categorías y un
- * distribuidor doscientas; la pantalla no debería notar la diferencia.
- */
+/** Listado de categorías. */
 @Component({
   selector: 'app-lista-categorias',
   imports: [FormsModule, RouterLink],
@@ -23,7 +17,6 @@ import { CategoriaResumen } from '../../../core/modelos/categoria.modelos';
   styleUrl: './lista.scss',
 })
 export class ListaCategorias {
-
   private readonly api = inject(CategoriaService);
   private readonly avisos = inject(AvisoService);
   private readonly menu = inject(MenuService);
@@ -89,13 +82,7 @@ export class ListaCategorias {
     }
   }
 
-  /**
-   * Da de baja una categoría.
-   *
-   * No se pregunta "¿seguro?" cuando la categoría tiene productos: el botón
-   * ni siquiera aparece, porque el servidor lo va a rechazar de todas formas.
-   * Preguntar para después negar es hacerle perder el tiempo a alguien.
-   */
+  /** Da de baja una categoría. */
   eliminar(categoria: CategoriaResumen, evento: Event): void {
     evento.stopPropagation();
 

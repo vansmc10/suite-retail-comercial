@@ -12,19 +12,11 @@ import pe.suiteretail.common.EntidadAuditable;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 
-/**
- * Cabecera de una venta.
- *
- * <p>Guarda el nombre y el documento del cliente <b>copiados en el momento</b>
- * además de su id. No es redundancia: un comprobante dice a quién se le
- * emitió, y si el cliente cambia de nombre o se da de baja, la boleta del
- * mes pasado no puede cambiar con él.
- */
+/** Cabecera de una venta. */
 @Entity
 @Table(name = "ventas")
 @DynamicUpdate
 public class Venta extends EntidadAuditable {
-
     public static final String PAGADA = "pagada";
     public static final String ANULADA = "anulada";
 
@@ -41,7 +33,7 @@ public class Venta extends EntidadAuditable {
     @Column(name = "user_id", nullable = false, updatable = false)
     private Long usuarioId;
 
-    /** Sesión de caja. Nulo mientras no exista el módulo de Caja. */
+    /** Sesión de caja. */
     @Column(name = "caja_id", updatable = false)
     private Long cajaId;
 
@@ -97,14 +89,7 @@ public class Venta extends EntidadAuditable {
     @Column(nullable = false, length = 20)
     private String estado = PAGADA;
 
-    /**
-     * Clave que identifica el intento, no la venta.
-     *
-     * <p><b>Nunca puede ser nula.</b> La restricción del esquema es
-     * {@code UNIQUE NULLS NOT DISTINCT}, así que dos ventas sin clave
-     * chocarían entre sí: la segunda venta de la empresa fallaría. El
-     * servicio genera una cuando quien llama no la manda.
-     */
+    /** Clave que identifica el intento, no la venta. */
     @Column(name = "idempotency_key", nullable = false, length = 64, updatable = false)
     private String claveIdempotencia;
 
@@ -130,9 +115,6 @@ public class Venta extends EntidadAuditable {
         v.tipoComprobante = tipoComprobante;
         v.fecha = fecha;
         v.metodoPago = metodoPago;
-        // Se fijan aquí y no con un método aparte: la columna es
-        // updatable = false, así que Hibernate nunca emitiría el UPDATE y
-        // se quedarían en cero en la base.
         v.montoRecibido = montoRecibido;
         v.vuelto = vuelto;
         v.claveIdempotencia = claveIdempotencia;
@@ -147,13 +129,7 @@ public class Venta extends EntidadAuditable {
         this.descuento = descuento;
     }
 
-    /**
-     * Marca la venta como anulada.
-     *
-     * <p>El comprobante no se borra ni se edita: conserva su número y sus
-     * líneas. Un correlativo con huecos no sirve para cuadrar nada, y ante
-     * SUNAT un comprobante emitido se anula, no desaparece.
-     */
+    /** Marca la venta como anulada. */
     public void anular() {
         this.estado = ANULADA;
     }
@@ -162,7 +138,7 @@ public class Venta extends EntidadAuditable {
         return ANULADA.equals(estado);
     }
 
-    /** El comprobante tal como se nombra: {@code B001-15}. */
+    /** El comprobante tal como se nombra. */
     public String referencia() {
         return serie + "-" + numero;
     }

@@ -8,12 +8,7 @@ import { EmpresaAdminService } from '../../../core/api/empresa-admin.service';
 import { EmpresaResumenAdmin } from '../../../core/modelos/empresa-admin.modelos';
 import { mensajeDeCarga } from '../../../core/ui/mensajes';
 
-/**
- * Listado de empresas cliente de la plataforma.
- *
- * <p>Sin paginación: una plataforma de este tamaño tiene decenas de clientes,
- * y el superadministrador quiere verlos todos de un vistazo.
- */
+/** Listado de empresas cliente de la plataforma. */
 @Component({
   selector: 'app-lista-empresas',
   imports: [FormsModule, RouterLink],
@@ -21,7 +16,6 @@ import { mensajeDeCarga } from '../../../core/ui/mensajes';
   styleUrl: './lista.scss',
 })
 export class ListaEmpresas {
-
   private readonly api = inject(EmpresaAdminService);
   private readonly avisos = inject(AvisoService);
   private readonly router = inject(Router);
@@ -78,12 +72,7 @@ export class ListaEmpresas {
     this.router.navigate(['/admin/empresas', empresa.id]);
   }
 
-  /**
-   * Activa o desactiva una empresa desde el listado.
-   *
-   * <p>Desactivar se confirma porque deja a todos sus usuarios fuera en el
-   * acto; reactivar no hace daño a nadie y va directo.
-   */
+  /** Activa o desactiva una empresa desde el listado. */
   alternarEstado(empresa: EmpresaResumenAdmin, evento: Event): void {
     evento.stopPropagation();
     const activar = !empresa.activo;

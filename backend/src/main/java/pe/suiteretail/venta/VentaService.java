@@ -33,29 +33,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/**
- * Registro y anulación de ventas.
- *
- * <p>Como Compras y Ajustes, no toca el stock por su cuenta: cada línea sale
- * del almacén por {@link InventarioService}, con origen {@code venta}. Esa
- * es la regla que mantiene el kardex capaz de explicar el stock actual.
- *
- * <p><b>El precio del catálogo incluye el IGV.</b> Es la convención de precio
- * de venta al público en el Perú: lo que dice la etiqueta es lo que paga el
- * cliente. Por eso el impuesto se extrae de dentro del importe y no se suma
- * por encima — al revés que en Compras, donde la factura del proveedor
- * separa el valor y el IGV.
- */
+/** Registro y anulación de ventas. */
 @Service
 public class VentaService {
-
-    /**
-     * Una serie por tipo de comprobante, cada una con su propio correlativo.
-     *
-     * <p>Es como lo exige SUNAT. Aunque la facturación electrónica quede
-     * fuera del alcance, numerar los tres tipos en un solo contador
-     * obligaría a renumerarlo todo el día que entre.
-     */
+    /** Una serie por tipo de comprobante, cada una con su propio correlativo. */
     private static final Map<String, String> SERIES = Map.of(
             "ticket", "T001",
             "boleta", "B001",
@@ -90,15 +71,10 @@ public class VentaService {
         this.kardex = kardex;
     }
 
-    // -------------------------------------------------------------- registro
-
     @Transactional
     public VentaDtos.Resultado registrar(VentaDtos.Guardar datos) {
         String clave = claveDe(datos);
 
-        // Idempotencia: si esta petición ya se atendió, se devuelve aquella
-        // venta en vez de cobrar otra vez. Un doble clic en el mostrador no
-        // puede convertirse en dos comprobantes y dos salidas de stock.
         var yaRegistrada = ventas.findByClaveIdempotencia(clave);
         if (yaRegistrada.isPresent()) {
             Venta v = yaRegistrada.get();
@@ -137,7 +113,6 @@ public class VentaService {
             }
         }
 
-        // El IGV sale de dentro del importe, no se suma encima.
         BigDecimal igv = igvContenidoEn(baseGravada, tasaIgv);
         BigDecimal subtotal = total.subtract(igv);
 
@@ -146,7 +121,6 @@ public class VentaService {
                 : datos.montoRecibido();
         BigDecimal vuelto = calcularVuelto(metodo, recibido, total);
 
-        // --- cabecera ---
         String serie = SERIES.get(tipo);
         ventas.tomarTurnoDeNumeracion("ventas:" + TenantContext.empresaId() + ":" + serie);
         long numero = ventas.siguienteNumero(serie);
@@ -163,15 +137,12 @@ public class VentaService {
 
         venta.asignarImportes(subtotal, igv, total, descuentoTotal);
 
-        // --- líneas y salida de stock ---
         for (VentaDtos.LineaGuardar linea : datos.lineas()) {
             Producto producto = catalogo.get(linea.productoId());
 
             detalles.save(VentaDetalle.de(
                     TenantContext.empresaId(), venta.getId(), producto.getId(),
                     producto.getCodigo(), producto.getNombre(),
-                    // La unidad SUNAT se queda en su valor por omisión hasta
-                    // que exista facturación electrónica, que es quien la usa.
                     "NIU", producto.getTipoAfectacionIgv(),
                     linea.cantidad(), producto.getPrecioVenta(),
                     descuentoDe(linea), importeDe(linea, producto)));
@@ -180,8 +151,6 @@ public class VentaService {
                 inventario.mover(almacenId, producto.getId(), linea.cantidad().negate(),
                                  Origen.VENTA, venta.referencia(), venta.getId());
             } catch (ReglaNegocioException e) {
-                // El mensaje de InventarioService no nombra el producto, y
-                // con diez líneas en pantalla eso no sirve de nada.
                 throw new ReglaNegocioException(
                         "No hay stock de '" + producto.getNombre() + "'. " + e.getMessage());
             }
@@ -191,15 +160,7 @@ public class VentaService {
                                        vuelto, datos.lineas().size(), false);
     }
 
-    // ------------------------------------------------------------- anulación
-
-    /**
-     * Anula una venta y devuelve la mercadería al almacén.
-     *
-     * <p>Exige el permiso de anular, que el cajero no tiene: anular una venta
-     * es con lo que se tapa un faltante de caja, así que lo decide un
-     * administrador.
-     */
+    /** Anula una venta y devuelve la mercadería al almacén. */
     @Transactional
     public void anular(Long id) {
         Venta venta = ventas.findById(id)
@@ -219,8 +180,6 @@ public class VentaService {
         venta.anular();
     }
 
-    // --------------------------------------------------------------- consulta
-
     @Transactional(readOnly = true)
     public Page<VentaDtos.Resumen> buscar(Long clienteId, String estado, String tipo,
                                           LocalDate desde, LocalDate hasta,
@@ -231,7 +190,6 @@ public class VentaService {
 
         return ventas.buscar(clienteId, estadoValido, tipoValido,
                         desde == null ? null : instanteDe(desde),
-                        // Límite exclusivo: «hasta el 26» incluye todo el 26.
                         hasta == null ? null : instanteDe(hasta.plusDays(1)),
                         pagina)
                 .map(f -> new VentaDtos.Resumen(
@@ -264,15 +222,7 @@ public class VentaService {
                 usuario, lineas);
     }
 
-    // ------------------------------------------------------------ auxiliares
-
-    /**
-     * La clave del intento.
-     *
-     * <p>Nunca puede quedar nula: la restricción del esquema es
-     * {@code UNIQUE NULLS NOT DISTINCT}, de modo que dos ventas sin clave
-     * chocarían entre sí y la segunda venta de la empresa fallaría.
-     */
+    /** La clave del intento. */
     private static String claveDe(VentaDtos.Guardar datos) {
         String clave = datos.claveIdempotencia();
         return clave == null || clave.isBlank()
@@ -288,13 +238,7 @@ public class VentaService {
                 .orElseThrow(() -> new RecursoNoEncontradoException("Cliente", clienteId));
     }
 
-    /**
-     * Reglas del comprobante frente al cliente.
-     *
-     * <p>Una factura se emite a nombre de una empresa, y eso significa RUC.
-     * Emitir una factura sin RUC produce un comprobante que SUNAT rechaza,
-     * así que se impide antes de que se emita y no después.
-     */
+    /** Reglas del comprobante frente al cliente. */
     private static void comprobarComprobante(String tipo, Cliente cliente) {
         if (!"factura".equals(tipo)) {
             return;
@@ -347,13 +291,7 @@ public class VentaService {
         return importe;
     }
 
-    /**
-     * El IGV contenido en un importe que ya lo incluye.
-     *
-     * <p>Con 18%: {@code igv = importe - importe / 1.18}. Dividir y restar,
-     * no multiplicar: multiplicar por 0,18 daría el IGV de un valor neto,
-     * que es un 18% del precio final y no del valor de venta.
-     */
+    /** El IGV contenido en un importe que ya lo incluye. */
     private static BigDecimal igvContenidoEn(BigDecimal importe, BigDecimal tasa) {
         BigDecimal factor = BigDecimal.ONE.add(tasa.divide(new BigDecimal("100"), 6,
                                                            RoundingMode.HALF_UP));
@@ -361,20 +299,13 @@ public class VentaService {
         return importe.subtract(valorVenta);
     }
 
-    /**
-     * El vuelto, solo en efectivo.
-     *
-     * <p>Con tarjeta o transferencia se cobra el importe exacto, así que no
-     * hay vuelto que calcular ni monto que comprobar.
-     */
+    /** El vuelto, solo en efectivo. */
     private static BigDecimal calcularVuelto(String metodo, BigDecimal recibido,
                                              BigDecimal total) {
         if (!"efectivo".equals(metodo)) {
             return BigDecimal.ZERO;
         }
         if (recibido.signum() == 0) {
-            // No se exige declarar el monto: quien cobra justo no tiene por
-            // qué escribirlo. Solo se calcula vuelto si se declaró.
             return BigDecimal.ZERO;
         }
         if (recibido.compareTo(total) < 0) {

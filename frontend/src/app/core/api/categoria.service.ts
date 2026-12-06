@@ -17,10 +17,9 @@ export interface FiltroCategorias {
   tamano?: number;
 }
 
-/** Acceso a la API de categorías. Mismo patrón que ProductoService. */
+/** Acceso a la API de categorías. */
 @Injectable({ providedIn: 'root' })
 export class CategoriaService {
-
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiUrl}/categorias`;
 

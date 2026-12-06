@@ -11,25 +11,10 @@ import pe.suiteretail.tenant.TenantContext;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Reglas del módulo de Proveedores.
- *
- * <p>Como en el resto del sistema, no comprueba en ninguna parte que el
- * proveedor sea de la empresa del usuario: con RLS activa, un id ajeno
- * sencillamente no aparece y el resultado es un 404 — que además es la
- * respuesta correcta, porque confirmar «existe pero no es tuyo» ya filtra
- * información.
- */
+/** Reglas del módulo de Proveedores. */
 @Service
 public class ProveedorService {
-
-    /**
-     * Longitud exacta de cada documento peruano.
-     *
-     * <p>Comprobarla aquí y no con una anotación es necesario porque depende
-     * de dos campos a la vez: un número de ocho dígitos es un DNI correcto y
-     * un RUC equivocado.
-     */
+    /** Longitud exacta de cada documento peruano. */
     private static final Map<String, Integer> DIGITOS = Map.of(
             "RUC", 11,
             "DNI", 8);
@@ -80,31 +65,18 @@ public class ProveedorService {
         return ProveedorDtos.Detalle.de(proveedor);
     }
 
-    /**
-     * Da de baja un proveedor.
-     *
-     * <p>No se comprueba si tiene compras registradas, al revés que con las
-     * categorías. Un proveedor es un dato histórico: sus compras siguen
-     * apuntando a él y siguen mostrando su razón social. Darlo de baja solo
-     * significa que deja de ofrecerse al registrar compras nuevas.
-     */
+    /** Da de baja un proveedor. */
     @Transactional
     public void eliminar(Long id) {
         buscarVivo(id).eliminar();
     }
-
-    // ------------------------------------------------------------------
 
     private Proveedor buscarVivo(Long id) {
         return proveedores.findByIdAndEliminadoEnIsNull(id)
                 .orElseThrow(() -> new RecursoNoEncontradoException("Proveedor", id));
     }
 
-    /**
-     * Normaliza el documento y comprueba que sea válido y que esté libre.
-     *
-     * @return el documento ya limpio, o {@code null} si no se indicó
-     */
+    /** Normaliza el documento y comprueba que sea válido y que esté libre. */
     private String comprobarDocumento(ProveedorDtos.Guardar datos, Long idExcluido) {
         String documento = datos.numeroDocumento() == null
                 ? null
@@ -125,8 +97,6 @@ public class ProveedorService {
         }
 
         if (proveedores.existeDocumento(documento, idExcluido)) {
-            // Se nombra al otro proveedor: lo primero que se pregunta quien
-            // recibe este error es "¿y quién lo tiene?".
             String quien = proveedores.quienUsaElDocumento(documento).orElse(null);
             throw new ReglaNegocioException(
                     "El documento " + documento + " ya está registrado"

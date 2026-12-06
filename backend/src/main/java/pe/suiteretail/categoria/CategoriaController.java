@@ -17,16 +17,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * API del módulo de Categorías.
- *
- * <p>Mismo patrón que Productos: permisos declarados por operación, tope de
- * paginación y lista cerrada de columnas de orden.
- */
+/** API del módulo de Categorías. */
 @RestController
 @RequestMapping("/api/categorias")
 public class CategoriaController {
-
     private static final int MAXIMO_POR_PAGINA = 200;
 
     private final CategoriaService servicio;
@@ -44,7 +38,6 @@ public class CategoriaController {
             @RequestParam(defaultValue = "50") int tamano,
             @RequestParam(defaultValue = "nombre") String ordenarPor,
             @RequestParam(defaultValue = "asc") String direccion) {
-
         Sort orden = Sort.by(
                 "desc".equalsIgnoreCase(direccion) ? Sort.Direction.DESC : Sort.Direction.ASC,
                 columnaOrden(ordenarPor));
@@ -82,14 +75,7 @@ public class CategoriaController {
         servicio.eliminar(id);
     }
 
-    /**
-     * Columnas por las que se permite ordenar, sin cualificar.
-     *
-     * <p>No se puede ordenar por número de productos: es una subconsulta del
-     * SELECT, y Spring Data antepondría el alias de la tabla generando
-     * {@code c.productos}, que no existe. Misma razón que el stock en
-     * Productos.
-     */
+    /** Columnas por las que se permite ordenar, sin cualificar. */
     private static String columnaOrden(String pedido) {
         return switch (pedido == null ? "" : pedido.toLowerCase()) {
             case "activo", "activas" -> "activo";

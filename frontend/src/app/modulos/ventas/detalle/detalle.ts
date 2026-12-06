@@ -9,13 +9,7 @@ import { AuthService } from '../../../core/auth/auth.service';
 import { AvisoService } from '../../../core/ui/aviso.service';
 import { VentaDetalle as Venta } from '../../../core/modelos/venta.modelos';
 
-/**
- * El comprobante de una venta, en solo lectura.
- *
- * <p>No es un formulario: una venta emitió un comprobante, movió stock y
- * ocupó un correlativo. Lo único que se puede hacer es anularla, y eso lo
- * decide un administrador.
- */
+/** El comprobante de una venta, en solo lectura. */
 @Component({
   selector: 'app-detalle-venta',
   imports: [RouterLink, DatePipe, DecimalPipe],
@@ -23,7 +17,6 @@ import { VentaDetalle as Venta } from '../../../core/modelos/venta.modelos';
   styleUrl: './detalle.scss',
 })
 export class DetalleVenta {
-
   private readonly api = inject(VentaService);
   private readonly menu = inject(MenuService);
   private readonly auth = inject(AuthService);
@@ -67,7 +60,7 @@ export class DetalleVenta {
     });
   }
 
-  /** Imprime solo el comprobante: lo demás está oculto al imprimir. */
+  /** Imprime solo el comprobante. */
   imprimir(): void {
     window.print();
   }

@@ -15,36 +15,16 @@ import pe.suiteretail.common.EntidadAuditable;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 
-/**
- * Usuario del sistema.
- *
- * <p>{@code @DynamicUpdate} hace que Hibernate genere el {@code UPDATE} solo
- * con las columnas que realmente cambiaron. Sin esta anotación, un login
- * —que únicamente toca {@code ultimo_acceso_at} e {@code intentos_fallidos}—
- * reescribía las catorce columnas de la fila, {@code password_hash} incluida.
- * Además de ser tráfico inútil, abría la puerta a que cualquier error futuro
- * sobrescribiera el hash de la contraseña con un valor obsoleto leído en otra
- * transacción.
- */
+/** Usuario del sistema. */
 @Entity
 @Table(name = "users")
 @DynamicUpdate
 public class Usuario extends EntidadAuditable {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /**
-     * Empresa a la que pertenece el usuario. {@code null} solo en superadmins.
-     *
-     * <p>{@code updatable = false}: un usuario nunca cambia de empresa. Si
-     * hiciera falta moverlo, se crea uno nuevo en la empresa destino y se da
-     * de baja el anterior, porque sus ventas, cajas y movimientos quedan
-     * atados a la empresa original. Hibernate ya no emitirá jamás esta
-     * columna en un {@code UPDATE}, así que ni un error de código puede
-     * reasignar a alguien de inquilino.
-     */
+    /** Empresa a la que pertenece el usuario. */
     @Column(name = "empresa_id", updatable = false)
     private Long empresaId;
 
@@ -87,12 +67,7 @@ public class Usuario extends EntidadAuditable {
 
     protected Usuario() { }
 
-    /**
-     * Usuario nuevo de una empresa.
-     *
-     * <p>Recibe el hash ya calculado, nunca la contraseña en claro: así esta
-     * clase no puede, ni por error, guardar una contraseña sin cifrar.
-     */
+    /** Usuario nuevo de una empresa. */
     public static Usuario nuevo(Long empresaId, Rol rol, String nombre, String email,
                                 String passwordHash, String cargo) {
         Usuario u = new Usuario();
@@ -107,10 +82,7 @@ public class Usuario extends EntidadAuditable {
         return u;
     }
 
-    /**
-     * Repone la contraseña y levanta un posible bloqueo por intentos fallidos:
-     * quien pide una clave nueva suele ser justo quien se quedó bloqueado.
-     */
+    /** Repone la contraseña y levanta un posible bloqueo por intentos fallidos. */
     public void cambiarClave(String passwordHash) {
         this.passwordHash = passwordHash;
         this.intentosFallidos = 0;
@@ -121,24 +93,18 @@ public class Usuario extends EntidadAuditable {
         this.activo = activo;
     }
 
-    /** ¿La cuenta está bloqueada por intentos fallidos en este momento? */
+    /** ¿La cuenta está bloqueada por intentos fallidos en este momento?. */
     public boolean estaBloqueado() {
         return bloqueadoHasta != null && bloqueadoHasta.isAfter(OffsetDateTime.now());
     }
 
     public void registrarAccesoCorrecto() {
-        // Microsegundos: es la precisión real de timestamptz en PostgreSQL.
-        // Guardar nanosegundos haría que la entidad en memoria dejara de
-        // coincidir con la fila recién escrita.
         this.ultimoAccesoEn = OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS);
         this.intentosFallidos = 0;
         this.bloqueadoHasta = null;
     }
 
-    /**
-     * Suma un intento fallido y bloquea la cuenta al alcanzar el máximo.
-     * Sin esto, una contraseña débil cae por fuerza bruta en minutos.
-     */
+    /** Suma un intento fallido y bloquea la cuenta al alcanzar el máximo. */
     public void registrarAccesoFallido(int maxIntentos, java.time.Duration bloqueo) {
         this.intentosFallidos++;
         if (this.intentosFallidos >= maxIntentos) {

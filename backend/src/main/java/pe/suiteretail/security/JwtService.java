@@ -14,24 +14,13 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
 
-/**
- * Emite y valida los JWT de acceso.
- *
- * <p>El token lleva la empresa del usuario. Ese dato es el que termina
- * alimentando las políticas RLS de PostgreSQL, así que no puede venir de
- * una cabecera ni de un parámetro: solo de un token firmado por el servidor.
- */
+/** Emite y valida los JWT de acceso. */
 @Service
 public class JwtService {
-
     public static final String CLAIM_EMPRESA = "empresa_id";
     public static final String CLAIM_SUPERADMIN = "superadmin";
     public static final String CLAIM_ROL = "rol";
-    /**
-     * Identificador del rol. Va en el token para poder resolver permisos sin
-     * volver a cargar el usuario en cada petición; los permisos en sí NO
-     * viajan aquí, se consultan a la base (ver {@code PermisoService}).
-     */
+    /** Identificador del rol. */
     public static final String CLAIM_ROL_ID = "rol_id";
     public static final String CLAIM_NOMBRE = "nombre";
 
@@ -41,7 +30,6 @@ public class JwtService {
     public JwtService(
             @Value("${app.jwt.secreto}") String secreto,
             @Value("${app.jwt.vigencia:PT8H}") Duration vigencia) {
-
         byte[] bytes = secreto.getBytes(StandardCharsets.UTF_8);
         if (bytes.length < 32) {
             throw new IllegalStateException(
@@ -73,11 +61,7 @@ public class JwtService {
         return constructor.compact();
     }
 
-    /**
-     * Valida la firma y la vigencia del token.
-     *
-     * @throws JwtException si el token es inválido, está manipulado o venció
-     */
+    /** Valida la firma y la vigencia del token. */
     public Claims leer(String token) {
         return Jwts.parser()
                 .verifyWith(clave)

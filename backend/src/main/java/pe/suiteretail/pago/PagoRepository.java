@@ -10,13 +10,7 @@ import java.util.List;
 
 /** Acceso a los cobros de la plataforma. */
 public interface PagoRepository extends JpaRepository<Pago, Long> {
-
-    /**
-     * El historial de cobros, del más reciente al más antiguo, con el nombre
-     * de la empresa. Los anulados también salen: dejan rastro.
-     *
-     * <p>Con {@code id} devuelve solo ese pago, ya con el nombre de su empresa.
-     */
+    /** El historial de cobros, del más reciente al más antiguo, con el nombre de la empresa. */
     @Query(value = """
             SELECT g.id               AS id,
                    g.empresa_id       AS empresa_id,
@@ -40,7 +34,7 @@ public interface PagoRepository extends JpaRepository<Pago, Long> {
     List<FilaPago> listar(@Param("periodo") String periodo, @Param("empresaId") Long empresaId,
                           @Param("id") Long id);
 
-    /** Los tres indicadores de la pantalla de pagos. Los anulados no suman. */
+    /** Los tres indicadores de la pantalla de pagos. */
     @Query(value = """
             SELECT
               (SELECT coalesce(sum(monto), 0) FROM pagos

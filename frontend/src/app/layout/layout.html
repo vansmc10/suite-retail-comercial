@@ -50,10 +50,6 @@
                 <span>{{ modulo.nombre }}</span>
               </a>
             } @else {
-              <!-- Sin pantalla todavía: se muestra para que se vea hacia
-                   dónde va el sistema, pero no se puede pulsar. Un enlace
-                   que rebota al Dashboard en silencio deja a la persona
-                   sin saber si hizo algo mal. -->
               <span class="opcion opcion--pronto" aria-disabled="true">
                 <app-icono [nombre]="modulo.icono" class="glifo" />
                 <span class="nombre">{{ modulo.nombre }}</span>
@@ -70,8 +66,6 @@
 
   <div class="principal">
     <header class="barra">
-      <!-- Solo se ve en pantallas estrechas, donde la barra lateral se
-           convierte en un cajón. -->
       <button
         type="button"
         class="menu-boton"
@@ -99,14 +93,10 @@
     </main>
   </div>
 
-  <!-- Cubre el contenido mientras el cajón está abierto: tocar fuera lo
-       cierra, que es como se espera que funcione un cajón. -->
   @if (menuAbierto()) {
     <button type="button" class="telon" (click)="cerrarMenu()"
             aria-label="Cerrar el menú"></button>
   }
 
-  <!-- Una sola vez para toda la aplicación: los avisos tienen que
-       sobrevivir al cambio de pantalla, que es justo cuando hacen falta. -->
   <app-avisos />
 </div>

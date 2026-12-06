@@ -20,23 +20,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-/**
- * API del módulo de Productos.
- *
- * <p>Cada operación declara qué permiso exige sobre el módulo
- * {@code productos}. Los permisos se leen de {@code rol_permisos}, así que un
- * administrador puede cambiar quién hace qué desde la propia aplicación sin
- * tocar código ni volver a desplegar. Escribirlos a mano en cada pantalla
- * obligaría a un despliegue por cada cambio de responsabilidades.
- *
- * <p>El tope de 200 elementos por página no es decorativo: sin él, un
- * {@code ?size=100000} convierte cualquier listado en una forma cómoda de
- * tumbar el servidor.
- */
+/** API del módulo de Productos. */
 @RestController
 @RequestMapping("/api/productos")
 public class ProductoController {
-
     private static final int MAXIMO_POR_PAGINA = 200;
 
     private final ProductoService servicio;
@@ -62,7 +49,6 @@ public class ProductoController {
             @RequestParam(defaultValue = "20") int tamano,
             @RequestParam(defaultValue = "nombre") String ordenarPor,
             @RequestParam(defaultValue = "asc") String direccion) {
-
         Sort orden = Sort.by(
                 "desc".equalsIgnoreCase(direccion) ? Sort.Direction.DESC : Sort.Direction.ASC,
                 columnaOrden(ordenarPor));
@@ -93,12 +79,7 @@ public class ProductoController {
         return servicio.actualizar(id, datos);
     }
 
-    /**
-     * Baja lógica. Exige permiso de anular, no de editar: dar de baja un
-     * producto no es lo mismo que corregirle el precio, y hay roles —  el
-     * almacenero, sin ir más lejos— que deben poder lo segundo y no lo
-     * primero.
-     */
+    /** Baja lógica. */
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("@permisos.puede('productos','anular')")
@@ -126,26 +107,7 @@ public class ProductoController {
                 .toList();
     }
 
-    /**
-     * Solo se permite ordenar por columnas conocidas.
-     *
-     * <p>El nombre llega por parámetro y termina dentro de un ORDER BY, así
-     * que aceptar cualquier texto sería abrir la puerta a inyección. Lo que
-     * no esté en la lista cae a 'nombre' en vez de dar error: ordenar distinto
-     * de lo pedido es preferible a romperle el listado a nadie.
-     *
-     * <p>Devuelve nombres de COLUMNA SIN cualificar. La consulta del listado
-     * es nativa y Spring Data antepone por su cuenta el alias de la consulta
-     * a cada propiedad del {@code Sort}: pasar {@code p.nombre} produce
-     * {@code order by p.p.nombre} y PostgreSQL lo rechaza.
-     *
-     * <p>No se puede ordenar por stock, y conviene saber por qué: el stock no
-     * es una columna de {@code productos} sino el total de la vista, así que
-     * Spring Data generaría {@code p.stock}, que no existe. Para el caso de
-     * uso real —  saber qué hay que reponer— está el filtro
-     * {@code bajoMinimo}, que además es más útil que ordenar: devuelve
-     * exactamente los productos por debajo de su mínimo.
-     */
+    /** Solo se permite ordenar por columnas conocidas. */
     private static String columnaOrden(String pedido) {
         return switch (pedido == null ? "" : pedido.toLowerCase()) {
             case "codigo"       -> "codigo";

@@ -16,7 +16,6 @@ import { TIPOS_DOCUMENTO_CLIENTE } from '../../../core/modelos/cliente.modelos';
   styleUrl: './formulario.scss',
 })
 export class FormularioCliente {
-
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(ClienteService);
   private readonly avisos = inject(AvisoService);
@@ -52,7 +51,7 @@ export class FormularioCliente {
     return this.tipos.find((t) => t.valor === valor) ?? this.tipos[0];
   });
 
-  /** ¿El documento escrito tiene la longitud que pide su tipo? */
+  /** ¿El documento escrito tiene la longitud que pide su tipo?. */
   protected readonly documentoIncompleto = computed(() => {
     this.cambios();
     const { digitos } = this.tipoActual();
@@ -64,7 +63,7 @@ export class FormularioCliente {
     return !new RegExp(`^\\d{${digitos}}$`).test(numero);
   });
 
-  /** Se le fía: el formulario lo dice con palabras, no con un número suelto. */
+  /** Se le fía. */
   protected readonly tieneCredito = computed(() => {
     this.cambios();
     return Number(this.formulario.getRawValue().creditoLimite) > 0;

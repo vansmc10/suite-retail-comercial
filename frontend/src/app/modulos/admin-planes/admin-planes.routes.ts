@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-/** Consola del superadministrador: planes de la plataforma. */
+/** Consola del superadministrador. */
 export const rutas: Routes = [
   {
     path: '',

@@ -18,16 +18,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalDate;
 
-/**
- * API de Ventas.
- *
- * <p>Sin PUT ni DELETE: una venta emitió un comprobante, movió stock y ocupó
- * un correlativo. Se anula, no se edita ni se borra.
- */
+/** API de Ventas. */
 @RestController
 @RequestMapping("/api/ventas")
 public class VentaController {
-
     private static final int MAXIMO_POR_PAGINA = 200;
 
     private final VentaService servicio;
@@ -36,7 +30,7 @@ public class VentaController {
         this.servicio = servicio;
     }
 
-    /** Registrar una venta es trabajo de cajero: exige el permiso de crear. */
+    /** Registrar una venta es trabajo de cajero. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     @PreAuthorize("@permisos.puede('ventas','crear')")
@@ -44,12 +38,7 @@ public class VentaController {
         return servicio.registrar(datos);
     }
 
-    /**
-     * Anula una venta y devuelve la mercadería.
-     *
-     * <p>Exige el permiso de anular, que el cajero no tiene. Era uno de los
-     * huecos que este sistema cierra: quien cobra no puede deshacer un cobro.
-     */
+    /** Anula una venta y devuelve la mercadería. */
     @PostMapping("/{id}/anular")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("@permisos.puede('ventas','anular')")
@@ -69,7 +58,6 @@ public class VentaController {
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate hasta,
             @RequestParam(defaultValue = "0") int pagina,
             @RequestParam(defaultValue = "25") int tamano) {
-
         return servicio.buscar(clienteId, estado, tipo, desde, hasta,
                 PageRequest.of(Math.max(pagina, 0),
                                Math.clamp(tamano, 1, MAXIMO_POR_PAGINA),

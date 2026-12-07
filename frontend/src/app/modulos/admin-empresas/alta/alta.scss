@@ -130,34 +130,6 @@
   gap: 8px;
 }
 
-.boton {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: var(--radio);
-  font-size: 13.5px;
-  font-weight: 500;
-  text-decoration: none;
-
-  &--principal {
-    background: var(--color-marca);
-    color: #fff;
-
-    &:hover:not(:disabled) { background: var(--color-marca-oscuro); }
-    &:disabled { opacity: 0.4; cursor: default; }
-  }
-
-  &--sutil {
-    background: var(--superficie);
-    border-color: var(--borde);
-    color: var(--texto-medio);
-
-    &:hover { border-color: var(--borde-fuerte); color: var(--texto); }
-  }
-}
-
 .explicacion {
   margin: -4px 0 12px;
   color: var(--texto-suave);

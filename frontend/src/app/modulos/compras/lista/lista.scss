@@ -241,26 +241,6 @@ select.campo { padding-right: 6px; }
   color: var(--borde-fuerte);
 }
 
-.boton {
-  display: inline-flex;
-  align-items: center;
-  height: 34px;
-  padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: var(--radio);
-  font-size: 13.5px;
-  font-weight: 500;
-
-  &--sutil {
-    background: var(--superficie);
-    border-color: var(--borde);
-    color: var(--texto-medio);
-
-    &:hover:not(:disabled) { border-color: var(--borde-fuerte); color: var(--texto); }
-    &:disabled { opacity: 0.4; cursor: default; }
-  }
-}
-
 .paginacion {
   display: flex;
   align-items: center;
@@ -334,12 +314,6 @@ select.campo { padding-right: 6px; }
   color: var(--texto-suave);
   font-variant-numeric: tabular-nums;
   font-size: 12.5px;
-}
-
-.boton--principal {
-  background: var(--color-marca);
-  color: #fff;
-  &:hover { background: var(--color-marca-oscuro); }
 }
 
 .cabecera { justify-content: space-between; }

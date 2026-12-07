@@ -75,12 +75,63 @@ input, select, textarea { font: inherit; color: inherit; }
   border-radius: 3px;
 }
 
+input, select, textarea {
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
   outline: none;
   border-color: var(--color-marca) !important;
-  box-shadow: 0 0 0 3px rgb(15 157 110 / 20%);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-marca) 22%, transparent);
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radio);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease,
+    box-shadow 150ms ease, transform 150ms ease;
+
+  &:active:not(:disabled) { transform: scale(0.97); }
+  &:disabled { opacity: 0.4; cursor: default; }
+
+  &--principal {
+    background: var(--color-marca);
+    color: #fff;
+
+    &:hover:not(:disabled) {
+      background: var(--color-marca-oscuro);
+      box-shadow: 0 1px 3px rgb(22 33 28 / 18%);
+    }
+  }
+
+  &--sutil {
+    background: var(--superficie);
+    border-color: var(--borde);
+    color: var(--texto-medio);
+
+    &:hover:not(:disabled) {
+      border-color: var(--borde-fuerte);
+      color: var(--texto);
+      box-shadow: var(--sombra);
+    }
+  }
+
+  &--anular {
+    background: var(--superficie);
+    border-color: #eccbc7;
+    color: var(--error);
+
+    &:hover:not(:disabled) { background: var(--error-suave); }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -88,6 +139,8 @@ textarea:focus-visible {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+
+  .boton:active:not(:disabled) { transform: none; }
 }
 
 @media print {
